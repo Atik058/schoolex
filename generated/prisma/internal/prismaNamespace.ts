@@ -421,7 +421,8 @@ export const ModelName = {
   PromotionBatchItem: 'PromotionBatchItem',
   Announcement: 'Announcement',
   AnnouncementRoleAudience: 'AnnouncementRoleAudience',
-  AnnouncementClassAudience: 'AnnouncementClassAudience'
+  AnnouncementClassAudience: 'AnnouncementClassAudience',
+  AccountInvitation: 'AccountInvitation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -437,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "student" | "guardian" | "studentGuardian" | "teacher" | "academicYear" | "class" | "section" | "subject" | "classSubject" | "enrollment" | "teacherAssignment" | "period" | "timetableEntry" | "attendance" | "examination" | "examinationClass" | "examinationSubject" | "studentMark" | "annualResult" | "promotionBatch" | "promotionBatchItem" | "announcement" | "announcementRoleAudience" | "announcementClassAudience"
+    modelProps: "user" | "student" | "guardian" | "studentGuardian" | "teacher" | "academicYear" | "class" | "section" | "subject" | "classSubject" | "enrollment" | "teacherAssignment" | "period" | "timetableEntry" | "attendance" | "examination" | "examinationClass" | "examinationSubject" | "studentMark" | "annualResult" | "promotionBatch" | "promotionBatchItem" | "announcement" | "announcementRoleAudience" | "announcementClassAudience" | "accountInvitation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2291,6 +2292,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AccountInvitation: {
+      payload: Prisma.$AccountInvitationPayload<ExtArgs>
+      fields: Prisma.AccountInvitationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccountInvitationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccountInvitationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        findFirst: {
+          args: Prisma.AccountInvitationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccountInvitationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        findMany: {
+          args: Prisma.AccountInvitationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>[]
+        }
+        create: {
+          args: Prisma.AccountInvitationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        createMany: {
+          args: Prisma.AccountInvitationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AccountInvitationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>[]
+        }
+        delete: {
+          args: Prisma.AccountInvitationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        update: {
+          args: Prisma.AccountInvitationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccountInvitationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccountInvitationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AccountInvitationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>[]
+        }
+        upsert: {
+          args: Prisma.AccountInvitationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountInvitationPayload>
+        }
+        aggregate: {
+          args: Prisma.AccountInvitationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccountInvitation>
+        }
+        groupBy: {
+          args: Prisma.AccountInvitationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountInvitationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccountInvitationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountInvitationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2645,6 +2720,24 @@ export const AnnouncementClassAudienceScalarFieldEnum = {
 export type AnnouncementClassAudienceScalarFieldEnum = (typeof AnnouncementClassAudienceScalarFieldEnum)[keyof typeof AnnouncementClassAudienceScalarFieldEnum]
 
 
+export const AccountInvitationScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  role: 'role',
+  profileType: 'profileType',
+  profileId: 'profileId',
+  clerkInvitationId: 'clerkInvitationId',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AccountInvitationScalarFieldEnum = (typeof AccountInvitationScalarFieldEnum)[keyof typeof AccountInvitationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2819,6 +2912,34 @@ export type EnumPromotionItemStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
  * Reference to a field of type 'PromotionItemStatus[]'
  */
 export type ListEnumPromotionItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PromotionItemStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AccountProfileType'
+ */
+export type EnumAccountProfileTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountProfileType'>
+    
+
+
+/**
+ * Reference to a field of type 'AccountProfileType[]'
+ */
+export type ListEnumAccountProfileTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountProfileType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AccountInvitationStatus'
+ */
+export type EnumAccountInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountInvitationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AccountInvitationStatus[]'
+ */
+export type ListEnumAccountInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountInvitationStatus[]'>
     
 
 
@@ -3011,6 +3132,7 @@ export type GlobalOmitConfig = {
   announcement?: Prisma.AnnouncementOmit
   announcementRoleAudience?: Prisma.AnnouncementRoleAudienceOmit
   announcementClassAudience?: Prisma.AnnouncementClassAudienceOmit
+  accountInvitation?: Prisma.AccountInvitationOmit
 }
 
 /* Types for Logging */

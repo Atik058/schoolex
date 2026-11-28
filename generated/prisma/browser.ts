@@ -142,3 +142,8 @@ export type AnnouncementRoleAudience = Prisma.AnnouncementRoleAudienceModel
  * 
  */
 export type AnnouncementClassAudience = Prisma.AnnouncementClassAudienceModel
+/**
+ * Model AccountInvitation
+ * 
+ */
+export type AccountInvitation = Prisma.AccountInvitationModel

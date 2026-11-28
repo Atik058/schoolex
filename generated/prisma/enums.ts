@@ -68,3 +68,23 @@ export const Weekday = {
 } as const
 
 export type Weekday = (typeof Weekday)[keyof typeof Weekday]
+
+
+export const AccountInvitationStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  EXPIRED: 'EXPIRED',
+  REVOKED: 'REVOKED',
+  FAILED: 'FAILED'
+} as const
+
+export type AccountInvitationStatus = (typeof AccountInvitationStatus)[keyof typeof AccountInvitationStatus]
+
+
+export const AccountProfileType = {
+  TEACHER: 'TEACHER',
+  STUDENT: 'STUDENT',
+  GUARDIAN: 'GUARDIAN'
+} as const
+
+export type AccountProfileType = (typeof AccountProfileType)[keyof typeof AccountProfileType]

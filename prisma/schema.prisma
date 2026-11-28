@@ -490,3 +490,38 @@ model AnnouncementClassAudience {
 
     @@id([announcementId, sectionId])
 }
+
+enum AccountInvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+  FAILED
+}
+
+enum AccountProfileType {
+  TEACHER
+  STUDENT
+  GUARDIAN
+}
+
+model AccountInvitation {
+  id                String                   @id @default(uuid()) @db.Uuid
+  email             String                   @db.VarChar(255)
+  role              UserRole
+  profileType       AccountProfileType
+  profileId         String                   @db.Uuid
+
+  clerkInvitationId String?                  @unique
+  status            AccountInvitationStatus @default(PENDING)
+
+  expiresAt         DateTime?
+  acceptedAt        DateTime?
+  createdById       String                   @db.Uuid
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([profileType, profileId])
+}

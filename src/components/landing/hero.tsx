@@ -41,7 +41,7 @@ export default function Hero() {
           {/* ACTION BUTTONS */}
           <div className="mt-9 flex flex-wrap gap-4">
             <Link
-              href= {role}
+              href= 'dashboard'
               className="flex items-center gap-2 rounded-lg bg-primary px-6 py-4 text-sm font-semibold text-white shadow-xl shadow-primary/20 transition hover:-translate-y-1 hover:bg-secondary"
             >
               Get Started

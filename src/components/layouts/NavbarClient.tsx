@@ -39,64 +39,60 @@ export default function NavbarClient({
   const { signOut } = useClerk();
   const { user } = useUser();
 
-  const displayName =
-    user?.fullName || profile?.name || "User";
+  const displayName = user?.fullName || profile?.name || "User";
 
   const displayRole = profile?.role
-    ? profile.role.charAt(0) +
-      profile.role.slice(1).toLowerCase()
+    ? profile.role.charAt(0) + profile.role.slice(1).toLowerCase()
     : "Account unavailable";
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-5 px-5 lg:px-8">
+      <div className="mx-auto flex h-[76px] w-full max-w-7xl items-center gap-3 px-4 sm:px-5 lg:gap-5 lg:px-8">
 
-        {/* LEFT: NAVIGATION */}
-        <nav className="hidden items-center gap-7 md:flex">
+        {/* LEFT: DESKTOP NAVIGATION */}
+        <nav className="hidden shrink-0 items-center gap-4 md:flex lg:gap-6">
           {navigation.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className="text-sm font-medium text-foreground/70 transition hover:text-primary"
+              className="whitespace-nowrap text-sm font-medium text-foreground/70 transition hover:text-primary"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        {/* CENTER: SEARCH */}
-        <div className="hidden max-w-md flex-1 md:block">
-          <div className="relative">
+        {/* SEARCH: FLEXIBLE BUT BOUNDED */}
+        <div className="hidden min-w-0 flex-1 md:block">
+          <div className="relative mx-auto w-full max-w-[220px] lg:max-w-[280px] xl:max-w-[340px]">
             <Search
-              size={19}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+              size={18}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
 
             <input
               type="search"
-              placeholder="Search anything..."
+              placeholder="Search..."
               aria-label="Search"
-              className="h-11 w-full rounded-xl border border-border bg-muted/50 pl-11 pr-4 text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/10"
+              className="h-10 w-full rounded-xl border border-border bg-muted/50 pl-10 pr-3 text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/10 lg:h-11"
             />
 
-            <kbd className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-background px-2 py-1 text-[10px] text-muted-foreground lg:block">
+            <kbd className="absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground xl:block">
               /
             </kbd>
           </div>
         </div>
 
         {/* RIGHT: USER ACTIONS */}
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
 
           {isSignedIn ? (
             <>
-              {/* NOTIFICATIONS */}
-              <div className="relative">
+              {/* NOTIFICATIONS: TABLET AND DESKTOP */}
+              <div className="relative hidden md:block">
                 <button
                   type="button"
-                  onClick={() =>
-                    setNotificationsOpen(!notificationsOpen)
-                  }
+                  onClick={() => setNotificationsOpen(!notificationsOpen)}
                   aria-label="Notifications"
                   aria-expanded={notificationsOpen}
                   className="relative flex h-10 w-10 items-center justify-center rounded-xl text-foreground/70 transition hover:bg-muted hover:text-primary"
@@ -108,9 +104,7 @@ export default function NavbarClient({
 
                 {notificationsOpen && (
                   <div className="absolute right-0 top-14 z-50 w-72 rounded-xl border border-border bg-surface p-4 shadow-xl">
-                    <h3 className="font-semibold">
-                      Notifications
-                    </h3>
+                    <h3 className="font-semibold">Notifications</h3>
                     <p className="mt-2 text-sm text-muted-foreground">
                       No new notifications.
                     </p>
@@ -118,29 +112,28 @@ export default function NavbarClient({
                 )}
               </div>
 
-              {/* USER PROFILE */}
-              <div className="relative">
+              {/* USER PROFILE: TABLET AND DESKTOP */}
+              <div className="relative hidden md:block">
                 <button
                   type="button"
-                  onClick={() =>
-                    setProfileOpen(!profileOpen)
-                  }
+                  onClick={() => setProfileOpen(!profileOpen)}
                   aria-expanded={profileOpen}
-                  className="flex items-center gap-2.5 rounded-xl p-1.5 transition hover:bg-muted"
+                  className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-muted lg:gap-2.5"
                 >
                   {user?.imageUrl ? (
                     <img
                       src={user.imageUrl}
                       alt={displayName}
-                      className="h-10 w-10 rounded-full object-cover"
+                      className="h-9 w-9 rounded-full object-cover lg:h-10 lg:w-10"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary lg:h-10 lg:w-10">
                       {displayName.charAt(0).toUpperCase()}
                     </div>
                   )}
 
-                  <div className="hidden text-left sm:block">
+                  {/* Hide profile text on medium screens */}
+                  <div className="hidden text-left lg:block">
                     <p className="max-w-32 truncate text-sm font-semibold">
                       {displayName}
                     </p>
@@ -151,7 +144,7 @@ export default function NavbarClient({
 
                   <ChevronDown
                     size={16}
-                    className="hidden text-muted-foreground sm:block"
+                    className="hidden text-muted-foreground lg:block"
                   />
                 </button>
 
@@ -168,9 +161,7 @@ export default function NavbarClient({
 
                     <button
                       type="button"
-                      onClick={() =>
-                        signOut({ redirectUrl: "/" })
-                      }
+                      onClick={() => signOut({ redirectUrl: "/" })}
                       className="mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-danger transition hover:bg-danger/10"
                     >
                       <LogOut size={17} />
@@ -183,13 +174,13 @@ export default function NavbarClient({
           ) : (
             <Link
               href="/sign-in"
-              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-secondary"
+              className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-secondary sm:px-5"
             >
               Sign in
             </Link>
           )}
 
-          {/* MOBILE MENU */}
+          {/* MOBILE MENU BUTTON */}
           <button
             type="button"
             onClick={() => setMobileMenu(!mobileMenu)}
@@ -204,43 +195,77 @@ export default function NavbarClient({
 
       {/* MOBILE MENU */}
       {mobileMenu && (
-        <div className="border-t border-border bg-surface px-5 py-5 md:hidden">
+        <div className="border-t border-border bg-surface px-4 py-5 sm:px-5 md:hidden">
+
+          {/* Mobile search */}
           <div className="relative mb-4">
             <Search
               size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
+
             <input
               type="search"
-              placeholder="Search anything..."
+              placeholder="Search..."
               aria-label="Search"
               className="h-11 w-full rounded-xl border border-border bg-muted/50 pl-10 pr-4 text-sm outline-none focus:border-primary"
             />
           </div>
 
+          {/* Mobile navigation */}
           <nav className="space-y-1">
-            {navigation.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileMenu(false)}
-                className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 hover:bg-muted hover:text-primary"
-              >
-                <item.icon size={18} />
-                {item.label}
-              </Link>
-            ))}
+            {navigation.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileMenu(false)}
+                  className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-foreground/70 transition hover:bg-muted hover:text-primary"
+                >
+                  <Icon size={18} />
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
+          {/* Mobile signed-in account */}
           {isSignedIn && (
-            <button
-              type="button"
-              onClick={() => signOut({ redirectUrl: "/" })}
-              className="mt-4 flex w-full items-center gap-3 rounded-lg border-t border-border px-3 py-4 text-sm font-semibold text-danger"
-            >
-              <LogOut size={18} />
-              Sign out
-            </button>
+            <div className="mt-4 border-t border-border pt-4">
+              <div className="mb-3 flex items-center gap-3 px-3">
+                {user?.imageUrl ? (
+                  <img
+                    src={user.imageUrl}
+                    alt={displayName}
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
+                    {displayName.charAt(0).toUpperCase()}
+                  </div>
+                )}
+
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">
+                    {displayName}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {displayRole}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => signOut({ redirectUrl: "/" })}
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-danger transition hover:bg-danger/10"
+              >
+                <LogOut size={18} />
+                Sign out
+              </button>
+            </div>
           )}
         </div>
       )}

@@ -1,7 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -16,15 +18,15 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  Menu,
 } from "lucide-react";
+import Logo from "./logo";
 
-import { useState } from "react";
-import { role } from "@/src/lib/data";
 
 const menuItems = [
   {
     title: "Dashboard",
-    href: `/${role}`,
+    href: "/dashboard",
     icon: LayoutDashboard,
   },
   {
@@ -77,22 +79,50 @@ const menuItems = [
 type SidebarProps = {
   mobileOpen?: boolean;
   onClose?: () => void;
+  onOpen?: () => void;
 };
 
 export default function Sidebar({
-  mobileOpen = false,
+  mobileOpen,
   onClose,
+  onOpen,
 }: SidebarProps) {
   const pathname = usePathname();
+
   const [collapsed, setCollapsed] = useState(false);
+  const [internalMobileOpen, setInternalMobileOpen] = useState(false);
+
+  // Supports both controlled and standalone usage.
+  const isMobileOpen = mobileOpen ?? internalMobileOpen;
+
+  function openMobileSidebar() {
+    setInternalMobileOpen(true);
+    onOpen?.();
+  }
+
+  function closeMobileSidebar() {
+    setInternalMobileOpen(false);
+    onClose?.();
+  }
 
   return (
     <>
+      {/* Mobile menu button */}
+      <button
+        type="button"
+        onClick={openMobileSidebar}
+        aria-label="Open sidebar"
+        aria-expanded={isMobileOpen}
+        className="fixed left-4 top-4 z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface text-foreground shadow-md md:hidden"
+      >
+        <Menu size={22} />
+      </button>
+
       {/* Mobile overlay */}
-      {mobileOpen && (
+      {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-          onClick={onClose}
+          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          onClick={closeMobileSidebar}
         />
       )}
 
@@ -101,33 +131,31 @@ export default function Sidebar({
           fixed left-0 top-0 z-50 flex h-screen flex-col
           border-r border-border bg-surface
           transition-all duration-300
-          ${collapsed ? "w-[76px]" : "w-[260px]"}
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
-          lg:translate-x-0
+          w-[260px]
+          md:w-[76px]
+          lg:w-[260px]
+          ${collapsed ? "lg:w-[76px]" : ""}
+          ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
+          md:translate-x-0
         `}
       >
         {/* Logo */}
-        <div className="flex h-[76px] items-center justify-between border-b border-border px-5">
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-3 overflow-hidden"
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-              <GraduationCap size={23} />
-            </div>
+        <div className="flex h-[76px] items-center justify-between border-b border-border px-5 md:justify-center md:px-3 lg:justify-between lg:px-5">
+          <div className="hidden lg:block">
+            <Logo showName={!collapsed} />
+          </div>
 
-            {!collapsed && (
-              <span className="text-xl font-bold tracking-tight text-foreground">
-                Schoolex
-              </span>
-            )}
-          </Link>
+          {/* Icon-only logo on medium screens */}
+          <div className="lg:hidden">
+            <Logo showName={false} />
+          </div>
 
           {/* Mobile close button */}
           <button
-            onClick={onClose}
-            className="rounded-lg p-2 text-foreground/60 hover:bg-muted lg:hidden"
+            type="button"
+            onClick={closeMobileSidebar}
             aria-label="Close sidebar"
+            className="rounded-lg p-2 text-foreground/60 hover:bg-muted md:hidden"
           >
             <X size={20} />
           </button>
@@ -135,11 +163,9 @@ export default function Sidebar({
 
         {/* Navigation */}
         <div className="flex-1 overflow-y-auto px-3 py-6">
-          {!collapsed && (
-            <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-foreground/40">
-              Main Menu
-            </p>
-          )}
+          <p className="mb-4 hidden px-3 text-xs font-semibold uppercase tracking-wider text-foreground/40 lg:block">
+            {!collapsed && "Main Menu"}
+          </p>
 
           <nav className="space-y-1">
             {menuItems.map((item) => {
@@ -154,8 +180,8 @@ export default function Sidebar({
                 <Link
                   key={item.title}
                   href={item.href}
-                  onClick={onClose}
-                  title={collapsed ? item.title : undefined}
+                  onClick={closeMobileSidebar}
+                  title={item.title}
                   className={`
                     group flex items-center gap-3 rounded-xl px-3 py-3
                     text-sm font-medium transition-all duration-200
@@ -164,6 +190,9 @@ export default function Sidebar({
                         ? "bg-primary text-white shadow-sm"
                         : "text-foreground/65 hover:bg-muted hover:text-primary"
                     }
+                    md:justify-center
+                    lg:justify-start
+                    ${collapsed ? "lg:justify-center" : ""}
                   `}
                 >
                   <Icon
@@ -172,18 +201,26 @@ export default function Sidebar({
                     strokeWidth={1.8}
                   />
 
-                  {!collapsed && (
-                    <span className="truncate">{item.title}</span>
-                  )}
+                  <span
+                    className={`
+                      truncate
+                      md:hidden
+                      lg:inline
+                      ${collapsed ? "lg:hidden" : ""}
+                    `}
+                  >
+                    {item.title}
+                  </span>
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        {/* Collapse button - Desktop */}
+        {/* Collapse button - Large screens only */}
         <div className="hidden border-t border-border p-3 lg:block">
           <button
+            type="button"
             onClick={() => setCollapsed(!collapsed)}
             className="flex w-full items-center justify-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground/60 transition hover:bg-muted hover:text-primary"
           >

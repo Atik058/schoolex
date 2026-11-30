@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/src/modules/auth/services/auth.service";
 
 export default async function Page() {
+
     const user = await getCurrentUser();
     return (
         <div>

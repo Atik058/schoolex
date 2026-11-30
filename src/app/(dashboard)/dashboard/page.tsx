@@ -1,8 +1,9 @@
 import { getCurrentUser } from "@/src/modules/auth/services/auth.service";
 import { redirect } from "next/navigation";
-
+import { connection } from "next/server";
 
 export default async function DashboardPage() {
+  await connection();
   const user = await getCurrentUser();
 
   if (!user) {

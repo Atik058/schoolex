@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/src/lib/prisma";
 
 export async function getCurrentUser() {
+
   const { userId } = await auth();
 
   // Not signed in through Clerk

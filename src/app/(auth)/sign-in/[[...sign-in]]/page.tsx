@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -36,11 +35,11 @@ export default function SignInPage() {
           session: result.createdSessionId,
         });
 
-        router.replace("/admin");
+        router.replace("/dashboard");
         router.refresh();
       } else {
         setError(
-          "Additional verification is required. Please complete the required verification."
+          "Additional verification is required. Please complete the required verification.",
         );
       }
     } catch (err: unknown) {
@@ -54,7 +53,7 @@ export default function SignInPage() {
       setError(
         clerkError.errors?.[0]?.longMessage ||
           clerkError.errors?.[0]?.message ||
-          "Unable to sign in. Please check your email and password."
+          "Unable to sign in. Please check your email and password.",
       );
     } finally {
       setLoading(false);
@@ -64,7 +63,6 @@ export default function SignInPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-md">
-
         {/* Heading */}
         <div className="mb-8 text-center">
           <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20">
@@ -83,7 +81,6 @@ export default function SignInPage() {
         {/* Form Card */}
         <div className="rounded-card border border-border bg-surface p-6 shadow-sm sm:p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
-
             {/* Email */}
             <div>
               <label
@@ -141,16 +138,10 @@ export default function SignInPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-foreground/40 transition hover:text-foreground"
                 >
-                  {showPassword ? (
-                    <EyeOff size={18} />
-                  ) : (
-                    <Eye size={18} />
-                  )}
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
 
@@ -181,11 +172,7 @@ export default function SignInPage() {
               disabled={!isLoaded || loading}
               className="flex h-12 w-full items-center justify-center rounded-button bg-primary px-4 text-sm font-semibold text-white transition hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {!isLoaded
-                ? "Loading..."
-                : loading
-                  ? "Signing in..."
-                  : "Sign in"}
+              {!isLoaded ? "Loading..." : loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
         </div>

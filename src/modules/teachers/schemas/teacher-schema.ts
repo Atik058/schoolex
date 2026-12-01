@@ -46,6 +46,14 @@ export const createTeacherSchema = z.object({
     .or(z.literal("")),
 });
 
+
+export const credentialsSchema = z.object({
+  password: z.string().min(8, "Password must be at least 8 characters."),
+  confirmPassword: z
+    .string()
+    .min(8, "Please confirm the password."),
+});
+
 export type CreateTeacherInput = z.infer<
   typeof createTeacherSchema
 >;

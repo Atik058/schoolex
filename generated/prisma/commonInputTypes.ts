@@ -412,40 +412,6 @@ export type EnumPromotionItemStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumPromotionItemStatusFilter<$PrismaModel>
 }
 
-export type EnumAccountProfileTypeFilter<$PrismaModel = never> = {
-  equals?: $Enums.AccountProfileType | Prisma.EnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.AccountProfileType[] | Prisma.ListEnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AccountProfileType[] | Prisma.ListEnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAccountProfileTypeFilter<$PrismaModel> | $Enums.AccountProfileType
-}
-
-export type EnumAccountInvitationStatusFilter<$PrismaModel = never> = {
-  equals?: $Enums.AccountInvitationStatus | Prisma.EnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.AccountInvitationStatus[] | Prisma.ListEnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AccountInvitationStatus[] | Prisma.ListEnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAccountInvitationStatusFilter<$PrismaModel> | $Enums.AccountInvitationStatus
-}
-
-export type EnumAccountProfileTypeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.AccountProfileType | Prisma.EnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.AccountProfileType[] | Prisma.ListEnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AccountProfileType[] | Prisma.ListEnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAccountProfileTypeWithAggregatesFilter<$PrismaModel> | $Enums.AccountProfileType
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumAccountProfileTypeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumAccountProfileTypeFilter<$PrismaModel>
-}
-
-export type EnumAccountInvitationStatusWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.AccountInvitationStatus | Prisma.EnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.AccountInvitationStatus[] | Prisma.ListEnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AccountInvitationStatus[] | Prisma.ListEnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAccountInvitationStatusWithAggregatesFilter<$PrismaModel> | $Enums.AccountInvitationStatus
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumAccountInvitationStatusFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumAccountInvitationStatusFilter<$PrismaModel>
-}
-
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -851,40 +817,6 @@ export type NestedEnumPromotionItemStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPromotionItemStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPromotionItemStatusFilter<$PrismaModel>
-}
-
-export type NestedEnumAccountProfileTypeFilter<$PrismaModel = never> = {
-  equals?: $Enums.AccountProfileType | Prisma.EnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.AccountProfileType[] | Prisma.ListEnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AccountProfileType[] | Prisma.ListEnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAccountProfileTypeFilter<$PrismaModel> | $Enums.AccountProfileType
-}
-
-export type NestedEnumAccountInvitationStatusFilter<$PrismaModel = never> = {
-  equals?: $Enums.AccountInvitationStatus | Prisma.EnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.AccountInvitationStatus[] | Prisma.ListEnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AccountInvitationStatus[] | Prisma.ListEnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAccountInvitationStatusFilter<$PrismaModel> | $Enums.AccountInvitationStatus
-}
-
-export type NestedEnumAccountProfileTypeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.AccountProfileType | Prisma.EnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.AccountProfileType[] | Prisma.ListEnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AccountProfileType[] | Prisma.ListEnumAccountProfileTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAccountProfileTypeWithAggregatesFilter<$PrismaModel> | $Enums.AccountProfileType
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumAccountProfileTypeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumAccountProfileTypeFilter<$PrismaModel>
-}
-
-export type NestedEnumAccountInvitationStatusWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.AccountInvitationStatus | Prisma.EnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.AccountInvitationStatus[] | Prisma.ListEnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AccountInvitationStatus[] | Prisma.ListEnumAccountInvitationStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAccountInvitationStatusWithAggregatesFilter<$PrismaModel> | $Enums.AccountInvitationStatus
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumAccountInvitationStatusFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumAccountInvitationStatusFilter<$PrismaModel>
 }
 
 

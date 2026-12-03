@@ -198,16 +198,16 @@ export type SubjectOrderByWithRelationInput = {
 
 export type SubjectWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  name?: string
   code?: string
   AND?: Prisma.SubjectWhereInput | Prisma.SubjectWhereInput[]
   OR?: Prisma.SubjectWhereInput[]
   NOT?: Prisma.SubjectWhereInput | Prisma.SubjectWhereInput[]
+  name?: Prisma.StringFilter<"Subject"> | string
   createdAt?: Prisma.DateTimeFilter<"Subject"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Subject"> | Date | string
   classSubjects?: Prisma.ClassSubjectListRelationFilter
   examinationSubjects?: Prisma.ExaminationSubjectListRelationFilter
-}, "id" | "name" | "code">
+}, "id" | "code">
 
 export type SubjectOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

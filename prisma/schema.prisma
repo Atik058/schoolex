@@ -59,19 +59,20 @@ enum Weekday {
 // -----------------------------------------------------
 
 model User {
-    id           String    @id @default(uuid()) @db.Uuid
-    username     String    @unique @db.VarChar(50)
-    email        String?   @unique @db.VarChar(255)
-    clerkId      String   @unique
-    role         UserRole
-    isActive     Boolean   @default(true)
-    lastLoginAt  DateTime?
-    createdAt    DateTime  @default(now())
-    updatedAt    DateTime  @updatedAt
-    student  Student?
-    guardian Guardian?
-    teacher  Teacher?
+    id                   String         @id @default(uuid()) @db.Uuid
+    username             String         @unique @db.VarChar(50)
+    email                String?        @unique @db.VarChar(255)
+    clerkId              String         @unique
+    role                 UserRole
+    isActive             Boolean        @default(true)
+    lastLoginAt          DateTime?
+    createdAt            DateTime       @default(now())
+    updatedAt            DateTime       @updatedAt
+    student              Student?
+    guardian             Guardian?
+    teacher              Teacher?
     createdAnnouncements Announcement[] @relation("AnnouncementCreator")
+
     @@index([role])
     @@index([isActive])
 }
@@ -202,7 +203,7 @@ model Section {
 
 model Subject {
     id        String   @id @default(uuid()) @db.Uuid
-    name      String   @unique @db.VarChar(100)
+    name      String   @db.VarChar(100)
     code      String   @unique @db.VarChar(30)
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -491,37 +492,37 @@ model AnnouncementClassAudience {
     @@id([announcementId, sectionId])
 }
 
-enum AccountInvitationStatus {
-  PENDING
-  ACCEPTED
-  EXPIRED
-  REVOKED
-  FAILED
-}
+// enum AccountInvitationStatus {
+//     PENDING
+//     ACCEPTED
+//     EXPIRED
+//     REVOKED
+//     FAILED
+// }
 
 enum AccountProfileType {
-  TEACHER
-  STUDENT
-  GUARDIAN
+    TEACHER
+    STUDENT
+    GUARDIAN
 }
 
-model AccountInvitation {
-  id                String                   @id @default(uuid()) @db.Uuid
-  email             String                   @db.VarChar(255)
-  role              UserRole
-  profileType       AccountProfileType
-  profileId         String                   @db.Uuid
+// model AccountInvitation {
+//     id          String             @id @default(uuid()) @db.Uuid
+//     email       String             @db.VarChar(255)
+//     role        UserRole
+//     profileType AccountProfileType
+//     profileId   String             @db.Uuid
 
-  clerkInvitationId String?                  @unique
-  status            AccountInvitationStatus @default(PENDING)
+//     clerkInvitationId String?                 @unique
+//     status            AccountInvitationStatus @default(PENDING)
 
-  expiresAt         DateTime?
-  acceptedAt        DateTime?
-  createdById       String                   @db.Uuid
-  createdAt         DateTime                 @default(now())
-  updatedAt         DateTime                 @updatedAt
+//     expiresAt   DateTime?
+//     acceptedAt  DateTime?
+//     createdById String    @db.Uuid
+//     createdAt   DateTime  @default(now())
+//     updatedAt   DateTime  @updatedAt
 
-  @@index([email])
-  @@index([status])
-  @@index([profileType, profileId])
-}
+//     @@index([email])
+//     @@index([status])
+//     @@index([profileType, profileId])
+// }

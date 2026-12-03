@@ -75,8 +75,7 @@ export const ModelName = {
   PromotionBatchItem: 'PromotionBatchItem',
   Announcement: 'Announcement',
   AnnouncementRoleAudience: 'AnnouncementRoleAudience',
-  AnnouncementClassAudience: 'AnnouncementClassAudience',
-  AccountInvitation: 'AccountInvitation'
+  AnnouncementClassAudience: 'AnnouncementClassAudience'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -408,24 +407,6 @@ export const AnnouncementClassAudienceScalarFieldEnum = {
 } as const
 
 export type AnnouncementClassAudienceScalarFieldEnum = (typeof AnnouncementClassAudienceScalarFieldEnum)[keyof typeof AnnouncementClassAudienceScalarFieldEnum]
-
-
-export const AccountInvitationScalarFieldEnum = {
-  id: 'id',
-  email: 'email',
-  role: 'role',
-  profileType: 'profileType',
-  profileId: 'profileId',
-  clerkInvitationId: 'clerkInvitationId',
-  status: 'status',
-  expiresAt: 'expiresAt',
-  acceptedAt: 'acceptedAt',
-  createdById: 'createdById',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type AccountInvitationScalarFieldEnum = (typeof AccountInvitationScalarFieldEnum)[keyof typeof AccountInvitationScalarFieldEnum]
 
 
 export const SortOrder = {

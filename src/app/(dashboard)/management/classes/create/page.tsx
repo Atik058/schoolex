@@ -1,8 +1,17 @@
-﻿export default function CreateClassesPage() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Create Classes</h1>
-      <p className="mt-2 text-sm text-foreground/60">Fill in the details below to add a new classes.</p>
-    </div>
-  );
+﻿import { prisma } from "@/src/lib/prisma";
+import CreateSectionForm from "@/src/modules/classes/components/create-section";
+
+
+export default async function CreateSectionPage() {
+  const classes = await prisma.class.findMany({
+    select: {
+      id: true,
+      name: true,
+    },
+    orderBy: {
+      sortOrder: "asc",
+    },
+  });
+
+  return <CreateSectionForm classes={classes} />;
 }

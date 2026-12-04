@@ -2,8 +2,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+
+import { useTableParams } from "@/src/hooks/use-table-params";
+
+import SearchInput from "@/src/components/shared/data-table/search-input";
+import Pagination from "@/src/components/shared/data-table/pagination";
+import PageSizeSelect from "@/src/components/shared/data-table/page-size-select";
+import SortSelect from "@/src/components/shared/data-table/sort-select";
+import EmptyState from "@/src/components/shared/feedback/empty-state";
 
 type Section = {
   id: string;
@@ -33,34 +39,13 @@ type AdminClassListProps = {
 export default function AdminClassList({
   result,
 }: AdminClassListProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
+  const { searchParams, updateParam, isPending } = useTableParams();
 
   const { data: classes, pagination } = result;
 
-  function updateQuery(key: string, value: string) {
-    const params = new URLSearchParams(searchParams.toString());
-
-    if (value) {
-      params.set(key, value);
-    } else {
-      params.delete(key);
-    }
-
-    // Reset pagination when filters change.
-    if (key !== "page") {
-      params.set("page", "1");
-    }
-
-    startTransition(() => {
-      router.push(`${pathname}?${params.toString()}`);
-    });
-  }
-
   return (
     <div className="space-y-6">
+
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -80,6 +65,12 @@ export default function AdminClassList({
             Create Class
           </Link>
 
+          <Link
+            href="/management/sections/create"
+            className="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
+          >
+            Create Section
+          </Link>
         </div>
       </div>
 
@@ -91,61 +82,55 @@ export default function AdminClassList({
         </p>
       </div>
 
-      {/* Filters */}
+      {/* Search and Filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          type="search"
+
+        <SearchInput
+          value={searchParams.get("search") ?? ""}
+          onSearch={(value) => updateParam("search", value)}
           placeholder="Search classes..."
-          defaultValue={searchParams.get("search") ?? ""}
-          onChange={(event) => {
-            updateQuery("search", event.target.value);
-          }}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-sm outline-none focus:border-primary sm:max-w-sm"
         />
 
-        <select
+        <SortSelect
           value={searchParams.get("sort") ?? "asc"}
-          onChange={(event) => updateQuery("sort", event.target.value)}
-          className="rounded-lg border border-border bg-surface px-3 py-2.5 text-sm outline-none focus:border-primary"
-        >
-          <option value="asc">Grade: Low to High</option>
-          <option value="desc">Grade: High to Low</option>
-        </select>
+          onChange={(value) => updateParam("sort", value)}
+          disabled={isPending}
+          options={[
+            { label: "Grade: Low to High", value: "asc" },
+            { label: "Grade: High to Low", value: "desc" },
+          ]}
+        />
 
-        <select
-          value={String(pagination.limit)}
-          onChange={(event) => updateQuery("limit", event.target.value)}
-          className="rounded-lg border border-border bg-surface px-3 py-2.5 text-sm outline-none focus:border-primary"
-        >
-          <option value="10">10 per page</option>
-          <option value="20">20 per page</option>
-          <option value="50">50 per page</option>
-        </select>
+        <PageSizeSelect
+          value={pagination.limit}
+          onChange={(value) => updateParam("limit", value)}
+          disabled={isPending}
+        />
+
       </div>
 
       {/* Class List */}
       <div className="space-y-4">
+
         {classes.length === 0 ? (
-          <div className="rounded-xl border border-border bg-surface p-10 text-center">
-            <h2 className="font-medium text-foreground">
-              No classes found
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Try changing your search or create a new class.
-            </p>
-          </div>
+          <EmptyState
+            title="No classes found"
+            description="Try changing your search or create a new class."
+          />
         ) : (
           classes.map((classItem) => (
             <div
               key={classItem.id}
               className="overflow-hidden rounded-xl border border-border bg-surface"
             >
+
               {/* Class Header */}
               <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="font-semibold text-foreground">
                     {classItem.name}
                   </h2>
+
                   <p className="mt-1 text-sm text-muted-foreground">
                     {classItem.sections.length}{" "}
                     {classItem.sections.length === 1
@@ -187,47 +172,20 @@ export default function AdminClassList({
                   </div>
                 )}
               </div>
+
             </div>
           ))
         )}
+
       </div>
 
       {/* Pagination */}
-      {pagination.totalPages > 1 && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">
-            Page {pagination.page} of {pagination.totalPages}
-            {" · "}
-            {pagination.total} classes
-          </p>
+      <Pagination
+        pagination={pagination}
+        onPageChange={(page) => updateParam("page", String(page))}
+        isPending={isPending}
+      />
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={pagination.page <= 1 || isPending}
-              onClick={() =>
-                updateQuery("page", String(pagination.page - 1))
-              }
-              className="rounded-lg border border-border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Previous
-            </button>
-
-            <button
-              type="button"
-              disabled={
-                pagination.page >= pagination.totalPages || isPending
-              }
-              onClick={() =>
-                updateQuery("page", String(pagination.page + 1))
-              }
-              className="rounded-lg border border-border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

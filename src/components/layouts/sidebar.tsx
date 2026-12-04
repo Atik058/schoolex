@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -21,7 +20,6 @@ import {
   Menu,
 } from "lucide-react";
 import Logo from "./logo";
-
 
 const menuItems = [
   {
@@ -60,6 +58,11 @@ const menuItems = [
     icon: School,
   },
   {
+    title: "Sections",
+    href: "/management/sections",
+    icon: ClipboardList,
+  },
+  {
     title: "Subjects",
     href: "/management/subjects",
     icon: BookOpen,
@@ -82,11 +85,7 @@ type SidebarProps = {
   onOpen?: () => void;
 };
 
-export default function Sidebar({
-  mobileOpen,
-  onClose,
-  onOpen,
-}: SidebarProps) {
+export default function Sidebar({ mobileOpen, onClose, onOpen }: SidebarProps) {
   const pathname = usePathname();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -195,11 +194,7 @@ export default function Sidebar({
                     ${collapsed ? "lg:justify-center" : ""}
                   `}
                 >
-                  <Icon
-                    size={20}
-                    className="shrink-0"
-                    strokeWidth={1.8}
-                  />
+                  <Icon size={20} className="shrink-0" strokeWidth={1.8} />
 
                   <span
                     className={`

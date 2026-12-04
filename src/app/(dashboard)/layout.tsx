@@ -13,7 +13,7 @@ export default function DashboardLayout({
 
       <div className="min-w-0 md:ml-[76px] lg:ml-[260px]">
         <Navbar />
-        <main className="min-h-screen min-w-0">
+        <main className="min-h-screen min-w-0 m-4">
           {children}
         </main>
       </div>

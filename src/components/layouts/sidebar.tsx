@@ -59,7 +59,7 @@ const menuItems = [
   },
   {
     title: "Sections",
-    href: "/management/sections",
+    href: "/management/section",
     icon: ClipboardList,
   },
   {

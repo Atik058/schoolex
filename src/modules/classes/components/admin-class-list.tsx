@@ -182,8 +182,6 @@ export default function AdminClassList({
       {/* Pagination */}
       <Pagination
         pagination={pagination}
-        onPageChange={(page) => updateParam("page", String(page))}
-        isPending={isPending}
       />
 
     </div>

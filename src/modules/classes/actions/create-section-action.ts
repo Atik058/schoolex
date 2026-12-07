@@ -7,11 +7,8 @@ import { requireAdmin } from "../../auth/services/authorization.service";
 import { createSectionSchema } from "../schemas/section-schema";
 import { createSectionService } from "../services/create-section.service";
 import type { SectionFormState } from "../types/section-form-state";
+import { getFormString } from "@/src/lib/form";
 
-function getFormString(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
-}
 
 export async function createSectionAction(
   _previousState: SectionFormState,

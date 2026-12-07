@@ -1,4 +1,3 @@
-
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -16,6 +15,8 @@ import {
   updateSectionService,
   SectionServiceError,
 } from "../services/section.service";
+import { redirect } from "next/navigation";
+import { getFormString } from "@/src/lib/form";
 
 // -----------------------------------------------------------------------------
 // Types
@@ -31,17 +32,12 @@ export type SectionActionState = {
 // Constants
 // -----------------------------------------------------------------------------
 
-const SECTION_LIST_PATH = "/management/sections";
+const SECTION_LIST_PATH = "/management/section";
 
 // -----------------------------------------------------------------------------
 // Helpers
 // -----------------------------------------------------------------------------
 
-function getFormString(formData: FormData, field: string): string {
-  const value = formData.get(field);
-
-  return typeof value === "string" ? value : "";
-}
 
 /**
  * Converts an optional capacity field from FormData.
@@ -51,9 +47,7 @@ function getFormString(formData: FormData, field: string): string {
  * Numeric string -> number
  * Invalid value -> NaN (Zod will reject it)
  */
-function getFormCapacity(
-  formData: FormData,
-): number | null | undefined {
+function getFormCapacity(formData: FormData): number | null | undefined {
   const value = formData.get("capacity");
 
   if (value === null) {
@@ -73,9 +67,7 @@ function getFormCapacity(
   return Number(trimmedValue);
 }
 
-function getFieldErrors(
-  error: z.ZodError,
-): Record<string, string[]> {
+function getFieldErrors(error: z.ZodError): Record<string, string[]> {
   const fieldErrors: Record<string, string[]> = {};
 
   for (const issue of error.issues) {
@@ -135,14 +127,6 @@ export async function createSectionAction(
   // 4. Execute the business operation.
   try {
     await createSectionService(validation.data);
-
-    // 5. Refresh the section listing.
-    revalidatePath(SECTION_LIST_PATH);
-
-    return {
-      success: true,
-      message: "Section created successfully.",
-    };
   } catch (error) {
     console.error("[createSectionAction]", error);
 
@@ -151,6 +135,8 @@ export async function createSectionAction(
       message: getActionErrorMessage(error),
     };
   }
+  revalidatePath(SECTION_LIST_PATH);
+  redirect(SECTION_LIST_PATH);
 }
 
 // -----------------------------------------------------------------------------
@@ -158,65 +144,61 @@ export async function createSectionAction(
 // -----------------------------------------------------------------------------
 
 export async function updateSectionAction(
-  _previousState: SectionActionState,
-  formData: FormData,
+  _prevState: SectionActionState,
+  formData: FormData
 ): Promise<SectionActionState> {
-  // 1. Authorize the administrator.
   await requireAdmin();
 
-  // 2. Validate the section ID.
-  const id = getFormString(formData, "id");
+  const id = formData.get("id");
+  const name = formData.get("name");
+  const capacityValue = formData.get("capacity");
 
-  const idValidation = z.uuid().safeParse(id);
+  if (typeof id !== "string" || !id) {
+    return { success: false, message: "Invalid section." };
+  }
 
-  if (!idValidation.success) {
+  const parsed = updateSectionSchema.safeParse({
+    name,
+    capacity:
+      typeof capacityValue !== "string" || capacityValue === ""
+        ? null
+        : Number(capacityValue),
+  });
+
+  if (!parsed.success) {
     return {
       success: false,
-      message: "Invalid section ID.",
-      fieldErrors: {
-        id: ["Please provide a valid section ID."],
-      },
+      message: "Please correct the form errors.",
+      fieldErrors: parsed.error.flatten().fieldErrors,
     };
   }
 
-  // 3. Convert FormData into the expected input structure.
-  const input = {
-    ...(formData.has("name")
-      ? { name: getFormString(formData, "name") }
-      : {}),
-    ...(formData.has("capacity")
-      ? { capacity: getFormCapacity(formData) }
-      : {}),
-  };
-
-  // 4. Validate submitted data.
-  const validation = updateSectionSchema.safeParse(input);
-
-  if (!validation.success) {
-    return {
-      success: false,
-      message: getValidationMessage(validation.error),
-      fieldErrors: getFieldErrors(validation.error),
-    };
-  }
-
-  // 5. Execute the business operation.
   try {
-    await updateSectionService(idValidation.data, validation.data);
+    await updateSectionService(id, parsed.data);
 
-    // 6. Refresh the section listing.
-    revalidatePath(SECTION_LIST_PATH);
+    revalidatePath("/management/section");
 
     return {
       success: true,
       message: "Section updated successfully.",
     };
   } catch (error) {
-    console.error("[updateSectionAction]", error);
+    if (error instanceof SectionServiceError) {
+      switch (error.code) {
+        case "SECTION_NOT_FOUND":
+          return { success: false, message: "Section not found." };
+        case "SECTION_ALREADY_EXISTS":
+          return {
+            success: false,
+            message: "A section with this name already exists in this class.",
+            fieldErrors: { name: ["This section name already exists in this class."] },
+          };
+        default:
+          return { success: false, message: "Unable to update the section." };
+      }
+    }
 
-    return {
-      success: false,
-      message: getActionErrorMessage(error),
-    };
+    console.error("Update section error:", error);
+    return { success: false, message: "Something went wrong. Please try again." };
   }
 }

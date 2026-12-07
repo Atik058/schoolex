@@ -1,9 +1,9 @@
-
 import Link from "next/link";
 
 import type { AdminSectionListItem } from "../../repositories/section.repository";
 import type { TableColumn } from "@/src/components/shared/TableColumn";
 import Table from "@/src/components/shared/Table";
+import SectionActions from "./section-actions";
 
 const columns: TableColumn<AdminSectionListItem>[] = [
   { header: "Section", accessor: "name" },
@@ -49,13 +49,15 @@ export default function SectionTable({ sections }: SectionTableProps) {
             })}
           </td>
 
-          <td className="whitespace-nowrap px-5 py-4 text-right">
-            <Link
-              href={`/management/section/${section.id}/edit`}
-              className="inline-flex items-center rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted"
-            >
-              Edit
-            </Link>
+          <td className="px-4 py-3 text-right">
+            <SectionActions
+              section={{
+                id: section.id,
+                name: section.name,
+                capacity: section.capacity,
+                className: section.class.name,
+              }}
+            />
           </td>
         </tr>
       )}

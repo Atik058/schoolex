@@ -1,14 +1,11 @@
 "use server";
 
+import { getFormString } from "@/src/lib/form";
 import { requireAdmin } from "../../auth/services/authorization.service";
 import { createTeacherSchema, credentialsSchema } from "../schemas/teacher-schema";
 import { createTeacherAccount } from "../services/create-teacher.service";
 import type { TeacherFormState } from "../types/teacher-form-state";
 
-function getFormString(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
-}
 
 export async function createTeacherAction(
   _previousState: TeacherFormState,

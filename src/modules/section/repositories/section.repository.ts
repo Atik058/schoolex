@@ -180,6 +180,7 @@ export async function getSectionById(id: string) {
       name: true,
       classId: true,
       capacity: true,
+      createdAt: true,
 
       class: {
         select: {

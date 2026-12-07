@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState} from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -45,13 +45,6 @@ export default function SectionForm({
     action,
     initialState,
   );
-
-  useEffect(() => {
-    if (state.success) {
-      router.push("/management/section");
-      router.refresh();
-    }
-  }, [state.success, router]);
 
   const isEdit = mode === "edit";
 

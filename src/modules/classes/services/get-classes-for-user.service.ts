@@ -1,28 +1,34 @@
+import { redirect } from "next/navigation";
 
 import { getAdminClasses } from "./admin-class.service";
-// import { getTeacherClasses } from "./teacher-class.service";
-// import { getStudentClass } from "./student-class.service";
 
-import type { ClassQueryParams } from "../types/class-query-params";
+import type { ClassQueryInput } from "../schemas/class.schema";
+import type { User } from "@/generated/prisma/client";
 
 export async function getClassesForUser(
-  user: {
-    id: string;
-    role: string;
-  },
-  params: ClassQueryParams,
+  user: User,
+  params: ClassQueryInput,
 ) {
   switch (user.role) {
-    case "ADMIN":
-      return getAdminClasses(params);
+    case "ADMIN": {
+      const result = await getAdminClasses(params);
 
-    // case "TEACHER":
-    //   return getTeacherClasses(user.id, params);
+      return {
+        role: "ADMIN" as const,
+        result,
+      };
+    }
 
-    // case "STUDENT":
-    //   return getStudentClass(user.id);
+    case "TEACHER":
+      redirect("/unauthorized");
+
+    case "STUDENT":
+      redirect("/unauthorized");
+
+    case "GUARDIAN":
+      redirect("/unauthorized");
 
     default:
-      throw new Error("UNAUTHORIZED");
+      redirect("/unauthorized");
   }
 }

@@ -1,3 +1,4 @@
+
 # Modular Development Guide
 
 This document outlines the architectural patterns for the **Schoolex** project. All new features and modules should adhere to these conventions to maintain consistency.

@@ -1,8 +1,33 @@
-﻿export default function CreateSubjectsPage() {
+﻿
+import Link from "next/link";
+
+import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
+import SubjectForm from "@/src/modules/subject/components/admin/subject-form";
+
+
+export default async function CreateSubjectPage() {
+  await requireAdmin();
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Create Subjects</h1>
-      <p className="mt-2 text-sm text-foreground/60">Fill in the details below to add a new subjects.</p>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div>
+        <Link
+          href="/management/subjects"
+          className="text-sm text-muted-foreground transition hover:text-primary"
+        >
+          ← Back to Subjects
+        </Link>
+
+        <h1 className="mt-3 text-page-heading font-semibold text-foreground">
+          Create Subject
+        </h1>
+
+        <p className="mt-1 text-sm text-muted-foreground">
+          Add a new subject to the school subject catalog.
+        </p>
+      </div>
+
+      <SubjectForm mode="create" />
     </div>
   );
 }

@@ -4,8 +4,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 
-import { createSectionAction } from "../actions/create-section-action";
-import type { SectionFormState } from "../types/section-form-state";
+import { createSectionAction } from "../../actions/create-section-action";
+import type { SectionFormState } from "../../types/section-form-state";
 
 type ClassOption = {
   id: string;

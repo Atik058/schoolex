@@ -1,13 +1,11 @@
 
 import { redirect } from "next/navigation";
 
-
-
 // import TeacherClassList from "@/src/features/classes/components/teacher-class-list";
 // import StudentClassView from "@/src/features/classes/components/student-class-view";
 import { getCurrentUser } from "@/src/modules/auth/services/auth.service";
 import { getClassesForUser } from "@/src/modules/classes/services/get-classes-for-user.service";
-import AdminClassList from "@/src/modules/classes/components/admin-class-list";
+import AdminClassList from "@/src/modules/classes/components/admin/admin-class-list";
 
 type Props = {
   searchParams: Promise<{
@@ -37,17 +35,11 @@ export default async function ClassesPage({ searchParams }: Props) {
 
   const result = await getClassesForUser(user, params);
 
-  switch (user.role) {
-    case "ADMIN":
-      return <AdminClassList result={result} />;
+ switch (result.role) {
+  case "ADMIN":
+    return <AdminClassList result={result.result} />;
 
-    // case "TEACHER":
-    //   return <TeacherClassList result={result} />;
-
-    // case "STUDENT":
-    //   return <StudentClassView studentClass={result} />;
-
-    default:
-      redirect("/unauthorized");
-  }
+  default:
+    redirect("/unauthorized");
+}
 }

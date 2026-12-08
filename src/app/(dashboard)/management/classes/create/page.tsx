@@ -1,5 +1,5 @@
 ﻿import { prisma } from "@/src/lib/prisma";
-import CreateSectionForm from "@/src/modules/classes/components/create-section";
+import CreateSectionForm from "@/src/modules/classes/components/admin/create-section";
 
 
 export default async function CreateSectionPage() {

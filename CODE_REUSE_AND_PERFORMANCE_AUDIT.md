@@ -1,4 +1,4 @@
-# Schoolex — Code Reuse & Performance Audit
+<!-- # Schoolex — Code Reuse & Performance Audit
 
 This document reports concrete duplications, missed reuse opportunities, and performance bottlenecks found inside `src/` of the Schoolex codebase. Each finding is grounded in actual files (with line references) and includes a suggested fix. Findings are ranked by impact.
 
@@ -254,7 +254,7 @@ The `useTableParams` hook is the shared one (per `src/modules/CLAUDE.md` §2.D),
 
 The `AdminClassList` component is passing `onPageChange` and `isPending` props that `Pagination` ignores. This is dead code that suggests the `Pagination` API was changed at some point and `AdminClassList` wasn't updated. Either the props should be honoured, or the call site should be cleaned up.
 
-**Suggested fix:** Decide on one API. Since `Pagination` already manages URL state via `useRouter`/`useSearchParams`, the `onPageChange`/`isPending` props are redundant. Remove them from `AdminClassList`.
+**Suggested fix:** Decide on one API. Since `Pagination` already manages URL state via `useRouter`/`useSearchParams`, the `onPageChange`/`isPending` props are redundant. Remove them from `AdminClassList`. -->
 
 ---
 

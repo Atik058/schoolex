@@ -142,3 +142,18 @@ export type AnnouncementRoleAudience = Prisma.AnnouncementRoleAudienceModel
  * 
  */
 export type AnnouncementClassAudience = Prisma.AnnouncementClassAudienceModel
+/**
+ * Model AdmissionApplication
+ * 
+ */
+export type AdmissionApplication = Prisma.AdmissionApplicationModel
+/**
+ * Model AdmissionDocument
+ * 
+ */
+export type AdmissionDocument = Prisma.AdmissionDocumentModel
+/**
+ * Model AdmissionPayment
+ * 
+ */
+export type AdmissionPayment = Prisma.AdmissionPaymentModel

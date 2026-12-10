@@ -77,3 +77,41 @@ export const AccountProfileType = {
 } as const
 
 export type AccountProfileType = (typeof AccountProfileType)[keyof typeof AccountProfileType]
+
+
+export const AdmissionApplicationStatus = {
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  APPROVED_AWAITING_PAYMENT: 'APPROVED_AWAITING_PAYMENT',
+  PAYMENT_COMPLETED: 'PAYMENT_COMPLETED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type AdmissionApplicationStatus = (typeof AdmissionApplicationStatus)[keyof typeof AdmissionApplicationStatus]
+
+
+export const AdmissionDocumentType = {
+  STUDENT_PHOTO: 'STUDENT_PHOTO',
+  SUPPORTING_DOCUMENT: 'SUPPORTING_DOCUMENT'
+} as const
+
+export type AdmissionDocumentType = (typeof AdmissionDocumentType)[keyof typeof AdmissionDocumentType]
+
+
+export const AdmissionPaymentStatus = {
+  PENDING: 'PENDING',
+  INITIATED: 'INITIATED',
+  PAID: 'PAID',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+  REFUND_PENDING: 'REFUND_PENDING',
+  REFUNDED: 'REFUNDED'
+} as const
+
+export type AdmissionPaymentStatus = (typeof AdmissionPaymentStatus)[keyof typeof AdmissionPaymentStatus]
+
+
+export const PaymentGateway = {
+  SSLCOMMERZ: 'SSLCOMMERZ'
+} as const
+
+export type PaymentGateway = (typeof PaymentGateway)[keyof typeof PaymentGateway]

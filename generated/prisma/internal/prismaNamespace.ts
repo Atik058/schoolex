@@ -421,7 +421,10 @@ export const ModelName = {
   PromotionBatchItem: 'PromotionBatchItem',
   Announcement: 'Announcement',
   AnnouncementRoleAudience: 'AnnouncementRoleAudience',
-  AnnouncementClassAudience: 'AnnouncementClassAudience'
+  AnnouncementClassAudience: 'AnnouncementClassAudience',
+  AdmissionApplication: 'AdmissionApplication',
+  AdmissionDocument: 'AdmissionDocument',
+  AdmissionPayment: 'AdmissionPayment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -437,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "student" | "guardian" | "studentGuardian" | "teacher" | "academicYear" | "class" | "section" | "subject" | "classSubject" | "enrollment" | "teacherAssignment" | "period" | "timetableEntry" | "attendance" | "examination" | "examinationClass" | "examinationSubject" | "studentMark" | "annualResult" | "promotionBatch" | "promotionBatchItem" | "announcement" | "announcementRoleAudience" | "announcementClassAudience"
+    modelProps: "user" | "student" | "guardian" | "studentGuardian" | "teacher" | "academicYear" | "class" | "section" | "subject" | "classSubject" | "enrollment" | "teacherAssignment" | "period" | "timetableEntry" | "attendance" | "examination" | "examinationClass" | "examinationSubject" | "studentMark" | "annualResult" | "promotionBatch" | "promotionBatchItem" | "announcement" | "announcementRoleAudience" | "announcementClassAudience" | "admissionApplication" | "admissionDocument" | "admissionPayment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2291,6 +2294,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AdmissionApplication: {
+      payload: Prisma.$AdmissionApplicationPayload<ExtArgs>
+      fields: Prisma.AdmissionApplicationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdmissionApplicationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdmissionApplicationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        findFirst: {
+          args: Prisma.AdmissionApplicationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdmissionApplicationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        findMany: {
+          args: Prisma.AdmissionApplicationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>[]
+        }
+        create: {
+          args: Prisma.AdmissionApplicationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        createMany: {
+          args: Prisma.AdmissionApplicationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdmissionApplicationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>[]
+        }
+        delete: {
+          args: Prisma.AdmissionApplicationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        update: {
+          args: Prisma.AdmissionApplicationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdmissionApplicationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdmissionApplicationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdmissionApplicationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdmissionApplicationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionApplicationPayload>
+        }
+        aggregate: {
+          args: Prisma.AdmissionApplicationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdmissionApplication>
+        }
+        groupBy: {
+          args: Prisma.AdmissionApplicationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdmissionApplicationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdmissionApplicationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdmissionApplicationCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdmissionDocument: {
+      payload: Prisma.$AdmissionDocumentPayload<ExtArgs>
+      fields: Prisma.AdmissionDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdmissionDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdmissionDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.AdmissionDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdmissionDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.AdmissionDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.AdmissionDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.AdmissionDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdmissionDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.AdmissionDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload>
+        }
+        update: {
+          args: Prisma.AdmissionDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdmissionDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdmissionDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdmissionDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdmissionDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.AdmissionDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdmissionDocument>
+        }
+        groupBy: {
+          args: Prisma.AdmissionDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdmissionDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdmissionDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdmissionDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdmissionPayment: {
+      payload: Prisma.$AdmissionPaymentPayload<ExtArgs>
+      fields: Prisma.AdmissionPaymentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdmissionPaymentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdmissionPaymentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload>
+        }
+        findFirst: {
+          args: Prisma.AdmissionPaymentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdmissionPaymentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload>
+        }
+        findMany: {
+          args: Prisma.AdmissionPaymentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload>[]
+        }
+        create: {
+          args: Prisma.AdmissionPaymentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload>
+        }
+        createMany: {
+          args: Prisma.AdmissionPaymentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdmissionPaymentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload>[]
+        }
+        delete: {
+          args: Prisma.AdmissionPaymentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload>
+        }
+        update: {
+          args: Prisma.AdmissionPaymentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdmissionPaymentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdmissionPaymentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdmissionPaymentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdmissionPaymentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdmissionPaymentPayload>
+        }
+        aggregate: {
+          args: Prisma.AdmissionPaymentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdmissionPayment>
+        }
+        groupBy: {
+          args: Prisma.AdmissionPaymentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdmissionPaymentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdmissionPaymentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdmissionPaymentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2357,7 +2582,8 @@ export const StudentScalarFieldEnum = {
   address: 'address',
   admissionDate: 'admissionDate',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  admissionApplicationId: 'admissionApplicationId'
 } as const
 
 export type StudentScalarFieldEnum = (typeof StudentScalarFieldEnum)[keyof typeof StudentScalarFieldEnum]
@@ -2645,6 +2871,85 @@ export const AnnouncementClassAudienceScalarFieldEnum = {
 export type AnnouncementClassAudienceScalarFieldEnum = (typeof AnnouncementClassAudienceScalarFieldEnum)[keyof typeof AnnouncementClassAudienceScalarFieldEnum]
 
 
+export const AdmissionApplicationScalarFieldEnum = {
+  id: 'id',
+  applicantClerkId: 'applicantClerkId',
+  applicantEmail: 'applicantEmail',
+  requestedClassId: 'requestedClassId',
+  studentFirstName: 'studentFirstName',
+  studentLastName: 'studentLastName',
+  dateOfBirth: 'dateOfBirth',
+  gender: 'gender',
+  studentPhone: 'studentPhone',
+  presentAddress: 'presentAddress',
+  permanentAddress: 'permanentAddress',
+  previousSchool: 'previousSchool',
+  previousClass: 'previousClass',
+  guardianFirstName: 'guardianFirstName',
+  guardianLastName: 'guardianLastName',
+  relationship: 'relationship',
+  guardianPhone: 'guardianPhone',
+  guardianOccupation: 'guardianOccupation',
+  guardianAddress: 'guardianAddress',
+  status: 'status',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason',
+  adminNotes: 'adminNotes',
+  admissionFee: 'admissionFee',
+  currency: 'currency',
+  submittedAt: 'submittedAt',
+  approvedAt: 'approvedAt',
+  rejectedAt: 'rejectedAt',
+  paidAt: 'paidAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  studentId: 'studentId',
+  userId: 'userId'
+} as const
+
+export type AdmissionApplicationScalarFieldEnum = (typeof AdmissionApplicationScalarFieldEnum)[keyof typeof AdmissionApplicationScalarFieldEnum]
+
+
+export const AdmissionDocumentScalarFieldEnum = {
+  id: 'id',
+  applicationId: 'applicationId',
+  type: 'type',
+  originalName: 'originalName',
+  storagePath: 'storagePath',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  createdAt: 'createdAt'
+} as const
+
+export type AdmissionDocumentScalarFieldEnum = (typeof AdmissionDocumentScalarFieldEnum)[keyof typeof AdmissionDocumentScalarFieldEnum]
+
+
+export const AdmissionPaymentScalarFieldEnum = {
+  id: 'id',
+  applicationId: 'applicationId',
+  gateway: 'gateway',
+  status: 'status',
+  amount: 'amount',
+  currency: 'currency',
+  transactionId: 'transactionId',
+  sessionKey: 'sessionKey',
+  validationId: 'validationId',
+  bankTranId: 'bankTranId',
+  initiatedAt: 'initiatedAt',
+  paidAt: 'paidAt',
+  failedAt: 'failedAt',
+  refundReference: 'refundReference',
+  refundAmount: 'refundAmount',
+  refundedAt: 'refundedAt',
+  gatewayResponseCode: 'gatewayResponseCode',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdmissionPaymentScalarFieldEnum = (typeof AdmissionPaymentScalarFieldEnum)[keyof typeof AdmissionPaymentScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2819,6 +3124,62 @@ export type EnumPromotionItemStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
  * Reference to a field of type 'PromotionItemStatus[]'
  */
 export type ListEnumPromotionItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PromotionItemStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AdmissionApplicationStatus'
+ */
+export type EnumAdmissionApplicationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionApplicationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AdmissionApplicationStatus[]'
+ */
+export type ListEnumAdmissionApplicationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionApplicationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AdmissionDocumentType'
+ */
+export type EnumAdmissionDocumentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionDocumentType'>
+    
+
+
+/**
+ * Reference to a field of type 'AdmissionDocumentType[]'
+ */
+export type ListEnumAdmissionDocumentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionDocumentType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentGateway'
+ */
+export type EnumPaymentGatewayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentGateway'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentGateway[]'
+ */
+export type ListEnumPaymentGatewayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentGateway[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AdmissionPaymentStatus'
+ */
+export type EnumAdmissionPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionPaymentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AdmissionPaymentStatus[]'
+ */
+export type ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionPaymentStatus[]'>
     
 
 
@@ -3011,6 +3372,9 @@ export type GlobalOmitConfig = {
   announcement?: Prisma.AnnouncementOmit
   announcementRoleAudience?: Prisma.AnnouncementRoleAudienceOmit
   announcementClassAudience?: Prisma.AnnouncementClassAudienceOmit
+  admissionApplication?: Prisma.AdmissionApplicationOmit
+  admissionDocument?: Prisma.AdmissionDocumentOmit
+  admissionPayment?: Prisma.AdmissionPaymentOmit
 }
 
 /* Types for Logging */

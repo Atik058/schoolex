@@ -37,6 +37,7 @@ export type AdmissionApplicationSumAggregateOutputType = {
 export type AdmissionApplicationMinAggregateOutputType = {
   id: string | null
   applicantClerkId: string | null
+  uploadBatchId: string | null
   applicantEmail: string | null
   requestedClassId: string | null
   studentFirstName: string | null
@@ -67,13 +68,13 @@ export type AdmissionApplicationMinAggregateOutputType = {
   paidAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
-  studentId: string | null
   userId: string | null
 }
 
 export type AdmissionApplicationMaxAggregateOutputType = {
   id: string | null
   applicantClerkId: string | null
+  uploadBatchId: string | null
   applicantEmail: string | null
   requestedClassId: string | null
   studentFirstName: string | null
@@ -104,13 +105,13 @@ export type AdmissionApplicationMaxAggregateOutputType = {
   paidAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
-  studentId: string | null
   userId: string | null
 }
 
 export type AdmissionApplicationCountAggregateOutputType = {
   id: number
   applicantClerkId: number
+  uploadBatchId: number
   applicantEmail: number
   requestedClassId: number
   studentFirstName: number
@@ -141,7 +142,6 @@ export type AdmissionApplicationCountAggregateOutputType = {
   paidAt: number
   createdAt: number
   updatedAt: number
-  studentId: number
   userId: number
   _all: number
 }
@@ -158,6 +158,7 @@ export type AdmissionApplicationSumAggregateInputType = {
 export type AdmissionApplicationMinAggregateInputType = {
   id?: true
   applicantClerkId?: true
+  uploadBatchId?: true
   applicantEmail?: true
   requestedClassId?: true
   studentFirstName?: true
@@ -188,13 +189,13 @@ export type AdmissionApplicationMinAggregateInputType = {
   paidAt?: true
   createdAt?: true
   updatedAt?: true
-  studentId?: true
   userId?: true
 }
 
 export type AdmissionApplicationMaxAggregateInputType = {
   id?: true
   applicantClerkId?: true
+  uploadBatchId?: true
   applicantEmail?: true
   requestedClassId?: true
   studentFirstName?: true
@@ -225,13 +226,13 @@ export type AdmissionApplicationMaxAggregateInputType = {
   paidAt?: true
   createdAt?: true
   updatedAt?: true
-  studentId?: true
   userId?: true
 }
 
 export type AdmissionApplicationCountAggregateInputType = {
   id?: true
   applicantClerkId?: true
+  uploadBatchId?: true
   applicantEmail?: true
   requestedClassId?: true
   studentFirstName?: true
@@ -262,7 +263,6 @@ export type AdmissionApplicationCountAggregateInputType = {
   paidAt?: true
   createdAt?: true
   updatedAt?: true
-  studentId?: true
   userId?: true
   _all?: true
 }
@@ -356,6 +356,7 @@ export type AdmissionApplicationGroupByArgs<ExtArgs extends runtime.Types.Extens
 export type AdmissionApplicationGroupByOutputType = {
   id: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail: string | null
   requestedClassId: string
   studentFirstName: string
@@ -386,7 +387,6 @@ export type AdmissionApplicationGroupByOutputType = {
   paidAt: Date | null
   createdAt: Date
   updatedAt: Date
-  studentId: string | null
   userId: string | null
   _count: AdmissionApplicationCountAggregateOutputType | null
   _avg: AdmissionApplicationAvgAggregateOutputType | null
@@ -416,6 +416,7 @@ export type AdmissionApplicationWhereInput = {
   NOT?: Prisma.AdmissionApplicationWhereInput | Prisma.AdmissionApplicationWhereInput[]
   id?: Prisma.UuidFilter<"AdmissionApplication"> | string
   applicantClerkId?: Prisma.StringFilter<"AdmissionApplication"> | string
+  uploadBatchId?: Prisma.UuidFilter<"AdmissionApplication"> | string
   applicantEmail?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
   requestedClassId?: Prisma.UuidFilter<"AdmissionApplication"> | string
   studentFirstName?: Prisma.StringFilter<"AdmissionApplication"> | string
@@ -446,7 +447,6 @@ export type AdmissionApplicationWhereInput = {
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionApplication"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AdmissionApplication"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdmissionApplication"> | Date | string
-  studentId?: Prisma.UuidNullableFilter<"AdmissionApplication"> | string | null
   userId?: Prisma.UuidNullableFilter<"AdmissionApplication"> | string | null
   requestedClass?: Prisma.XOR<Prisma.ClassScalarRelationFilter, Prisma.ClassWhereInput>
   reviewedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -459,6 +459,7 @@ export type AdmissionApplicationWhereInput = {
 export type AdmissionApplicationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   applicantClerkId?: Prisma.SortOrder
+  uploadBatchId?: Prisma.SortOrder
   applicantEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   requestedClassId?: Prisma.SortOrder
   studentFirstName?: Prisma.SortOrder
@@ -489,7 +490,6 @@ export type AdmissionApplicationOrderByWithRelationInput = {
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  studentId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   requestedClass?: Prisma.ClassOrderByWithRelationInput
   reviewedBy?: Prisma.UserOrderByWithRelationInput
@@ -501,6 +501,7 @@ export type AdmissionApplicationOrderByWithRelationInput = {
 
 export type AdmissionApplicationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  uploadBatchId?: string
   AND?: Prisma.AdmissionApplicationWhereInput | Prisma.AdmissionApplicationWhereInput[]
   OR?: Prisma.AdmissionApplicationWhereInput[]
   NOT?: Prisma.AdmissionApplicationWhereInput | Prisma.AdmissionApplicationWhereInput[]
@@ -535,7 +536,6 @@ export type AdmissionApplicationWhereUniqueInput = Prisma.AtLeast<{
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionApplication"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AdmissionApplication"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdmissionApplication"> | Date | string
-  studentId?: Prisma.UuidNullableFilter<"AdmissionApplication"> | string | null
   userId?: Prisma.UuidNullableFilter<"AdmissionApplication"> | string | null
   requestedClass?: Prisma.XOR<Prisma.ClassScalarRelationFilter, Prisma.ClassWhereInput>
   reviewedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -543,11 +543,12 @@ export type AdmissionApplicationWhereUniqueInput = Prisma.AtLeast<{
   payments?: Prisma.AdmissionPaymentListRelationFilter
   student?: Prisma.XOR<Prisma.StudentNullableScalarRelationFilter, Prisma.StudentWhereInput> | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-}, "id">
+}, "id" | "uploadBatchId">
 
 export type AdmissionApplicationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   applicantClerkId?: Prisma.SortOrder
+  uploadBatchId?: Prisma.SortOrder
   applicantEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   requestedClassId?: Prisma.SortOrder
   studentFirstName?: Prisma.SortOrder
@@ -578,7 +579,6 @@ export type AdmissionApplicationOrderByWithAggregationInput = {
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  studentId?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AdmissionApplicationCountOrderByAggregateInput
   _avg?: Prisma.AdmissionApplicationAvgOrderByAggregateInput
@@ -593,6 +593,7 @@ export type AdmissionApplicationScalarWhereWithAggregatesInput = {
   NOT?: Prisma.AdmissionApplicationScalarWhereWithAggregatesInput | Prisma.AdmissionApplicationScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"AdmissionApplication"> | string
   applicantClerkId?: Prisma.StringWithAggregatesFilter<"AdmissionApplication"> | string
+  uploadBatchId?: Prisma.UuidWithAggregatesFilter<"AdmissionApplication"> | string
   applicantEmail?: Prisma.StringNullableWithAggregatesFilter<"AdmissionApplication"> | string | null
   requestedClassId?: Prisma.UuidWithAggregatesFilter<"AdmissionApplication"> | string
   studentFirstName?: Prisma.StringWithAggregatesFilter<"AdmissionApplication"> | string
@@ -623,13 +624,13 @@ export type AdmissionApplicationScalarWhereWithAggregatesInput = {
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionApplication"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AdmissionApplication"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AdmissionApplication"> | Date | string
-  studentId?: Prisma.UuidNullableWithAggregatesFilter<"AdmissionApplication"> | string | null
   userId?: Prisma.UuidNullableWithAggregatesFilter<"AdmissionApplication"> | string | null
 }
 
 export type AdmissionApplicationCreateInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   studentFirstName: string
   studentLastName?: string | null
@@ -658,7 +659,6 @@ export type AdmissionApplicationCreateInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   requestedClass: Prisma.ClassCreateNestedOneWithoutAdmissionApplicationsInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedAdmissionApplicationsInput
   documents?: Prisma.AdmissionDocumentCreateNestedManyWithoutApplicationInput
@@ -670,6 +670,7 @@ export type AdmissionApplicationCreateInput = {
 export type AdmissionApplicationUncheckedCreateInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   requestedClassId: string
   studentFirstName: string
@@ -700,7 +701,6 @@ export type AdmissionApplicationUncheckedCreateInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   userId?: string | null
   documents?: Prisma.AdmissionDocumentUncheckedCreateNestedManyWithoutApplicationInput
   payments?: Prisma.AdmissionPaymentUncheckedCreateNestedManyWithoutApplicationInput
@@ -710,6 +710,7 @@ export type AdmissionApplicationUncheckedCreateInput = {
 export type AdmissionApplicationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -738,7 +739,6 @@ export type AdmissionApplicationUpdateInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClass?: Prisma.ClassUpdateOneRequiredWithoutAdmissionApplicationsNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedAdmissionApplicationsNestedInput
   documents?: Prisma.AdmissionDocumentUpdateManyWithoutApplicationNestedInput
@@ -750,6 +750,7 @@ export type AdmissionApplicationUpdateInput = {
 export type AdmissionApplicationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClassId?: Prisma.StringFieldUpdateOperationsInput | string
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -780,7 +781,6 @@ export type AdmissionApplicationUncheckedUpdateInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.AdmissionDocumentUncheckedUpdateManyWithoutApplicationNestedInput
   payments?: Prisma.AdmissionPaymentUncheckedUpdateManyWithoutApplicationNestedInput
@@ -790,6 +790,7 @@ export type AdmissionApplicationUncheckedUpdateInput = {
 export type AdmissionApplicationCreateManyInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   requestedClassId: string
   studentFirstName: string
@@ -820,13 +821,13 @@ export type AdmissionApplicationCreateManyInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   userId?: string | null
 }
 
 export type AdmissionApplicationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -855,12 +856,12 @@ export type AdmissionApplicationUpdateManyMutationInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AdmissionApplicationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClassId?: Prisma.StringFieldUpdateOperationsInput | string
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -891,7 +892,6 @@ export type AdmissionApplicationUncheckedUpdateManyInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -913,6 +913,7 @@ export type AdmissionApplicationNullableScalarRelationFilter = {
 export type AdmissionApplicationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   applicantClerkId?: Prisma.SortOrder
+  uploadBatchId?: Prisma.SortOrder
   applicantEmail?: Prisma.SortOrder
   requestedClassId?: Prisma.SortOrder
   studentFirstName?: Prisma.SortOrder
@@ -943,7 +944,6 @@ export type AdmissionApplicationCountOrderByAggregateInput = {
   paidAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  studentId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
@@ -954,6 +954,7 @@ export type AdmissionApplicationAvgOrderByAggregateInput = {
 export type AdmissionApplicationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   applicantClerkId?: Prisma.SortOrder
+  uploadBatchId?: Prisma.SortOrder
   applicantEmail?: Prisma.SortOrder
   requestedClassId?: Prisma.SortOrder
   studentFirstName?: Prisma.SortOrder
@@ -984,13 +985,13 @@ export type AdmissionApplicationMaxOrderByAggregateInput = {
   paidAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  studentId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
 export type AdmissionApplicationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   applicantClerkId?: Prisma.SortOrder
+  uploadBatchId?: Prisma.SortOrder
   applicantEmail?: Prisma.SortOrder
   requestedClassId?: Prisma.SortOrder
   studentFirstName?: Prisma.SortOrder
@@ -1021,7 +1022,6 @@ export type AdmissionApplicationMinOrderByAggregateInput = {
   paidAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  studentId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
@@ -1215,6 +1215,7 @@ export type AdmissionApplicationUpdateOneRequiredWithoutPaymentsNestedInput = {
 export type AdmissionApplicationCreateWithoutReviewedByInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   studentFirstName: string
   studentLastName?: string | null
@@ -1243,7 +1244,6 @@ export type AdmissionApplicationCreateWithoutReviewedByInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   requestedClass: Prisma.ClassCreateNestedOneWithoutAdmissionApplicationsInput
   documents?: Prisma.AdmissionDocumentCreateNestedManyWithoutApplicationInput
   payments?: Prisma.AdmissionPaymentCreateNestedManyWithoutApplicationInput
@@ -1254,6 +1254,7 @@ export type AdmissionApplicationCreateWithoutReviewedByInput = {
 export type AdmissionApplicationUncheckedCreateWithoutReviewedByInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   requestedClassId: string
   studentFirstName: string
@@ -1283,7 +1284,6 @@ export type AdmissionApplicationUncheckedCreateWithoutReviewedByInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   userId?: string | null
   documents?: Prisma.AdmissionDocumentUncheckedCreateNestedManyWithoutApplicationInput
   payments?: Prisma.AdmissionPaymentUncheckedCreateNestedManyWithoutApplicationInput
@@ -1303,6 +1303,7 @@ export type AdmissionApplicationCreateManyReviewedByInputEnvelope = {
 export type AdmissionApplicationCreateWithoutUserInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   studentFirstName: string
   studentLastName?: string | null
@@ -1331,7 +1332,6 @@ export type AdmissionApplicationCreateWithoutUserInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   requestedClass: Prisma.ClassCreateNestedOneWithoutAdmissionApplicationsInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedAdmissionApplicationsInput
   documents?: Prisma.AdmissionDocumentCreateNestedManyWithoutApplicationInput
@@ -1342,6 +1342,7 @@ export type AdmissionApplicationCreateWithoutUserInput = {
 export type AdmissionApplicationUncheckedCreateWithoutUserInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   requestedClassId: string
   studentFirstName: string
@@ -1372,7 +1373,6 @@ export type AdmissionApplicationUncheckedCreateWithoutUserInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   documents?: Prisma.AdmissionDocumentUncheckedCreateNestedManyWithoutApplicationInput
   payments?: Prisma.AdmissionPaymentUncheckedCreateNestedManyWithoutApplicationInput
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAdmissionApplicationInput
@@ -1410,6 +1410,7 @@ export type AdmissionApplicationScalarWhereInput = {
   NOT?: Prisma.AdmissionApplicationScalarWhereInput | Prisma.AdmissionApplicationScalarWhereInput[]
   id?: Prisma.UuidFilter<"AdmissionApplication"> | string
   applicantClerkId?: Prisma.StringFilter<"AdmissionApplication"> | string
+  uploadBatchId?: Prisma.UuidFilter<"AdmissionApplication"> | string
   applicantEmail?: Prisma.StringNullableFilter<"AdmissionApplication"> | string | null
   requestedClassId?: Prisma.UuidFilter<"AdmissionApplication"> | string
   studentFirstName?: Prisma.StringFilter<"AdmissionApplication"> | string
@@ -1440,7 +1441,6 @@ export type AdmissionApplicationScalarWhereInput = {
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionApplication"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AdmissionApplication"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdmissionApplication"> | Date | string
-  studentId?: Prisma.UuidNullableFilter<"AdmissionApplication"> | string | null
   userId?: Prisma.UuidNullableFilter<"AdmissionApplication"> | string | null
 }
 
@@ -1463,6 +1463,7 @@ export type AdmissionApplicationUpdateManyWithWhereWithoutUserInput = {
 export type AdmissionApplicationCreateWithoutStudentInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   studentFirstName: string
   studentLastName?: string | null
@@ -1491,7 +1492,6 @@ export type AdmissionApplicationCreateWithoutStudentInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   requestedClass: Prisma.ClassCreateNestedOneWithoutAdmissionApplicationsInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedAdmissionApplicationsInput
   documents?: Prisma.AdmissionDocumentCreateNestedManyWithoutApplicationInput
@@ -1502,6 +1502,7 @@ export type AdmissionApplicationCreateWithoutStudentInput = {
 export type AdmissionApplicationUncheckedCreateWithoutStudentInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   requestedClassId: string
   studentFirstName: string
@@ -1532,7 +1533,6 @@ export type AdmissionApplicationUncheckedCreateWithoutStudentInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   userId?: string | null
   documents?: Prisma.AdmissionDocumentUncheckedCreateNestedManyWithoutApplicationInput
   payments?: Prisma.AdmissionPaymentUncheckedCreateNestedManyWithoutApplicationInput
@@ -1557,6 +1557,7 @@ export type AdmissionApplicationUpdateToOneWithWhereWithoutStudentInput = {
 export type AdmissionApplicationUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1585,7 +1586,6 @@ export type AdmissionApplicationUpdateWithoutStudentInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClass?: Prisma.ClassUpdateOneRequiredWithoutAdmissionApplicationsNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedAdmissionApplicationsNestedInput
   documents?: Prisma.AdmissionDocumentUpdateManyWithoutApplicationNestedInput
@@ -1596,6 +1596,7 @@ export type AdmissionApplicationUpdateWithoutStudentInput = {
 export type AdmissionApplicationUncheckedUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClassId?: Prisma.StringFieldUpdateOperationsInput | string
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1626,7 +1627,6 @@ export type AdmissionApplicationUncheckedUpdateWithoutStudentInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.AdmissionDocumentUncheckedUpdateManyWithoutApplicationNestedInput
   payments?: Prisma.AdmissionPaymentUncheckedUpdateManyWithoutApplicationNestedInput
@@ -1635,6 +1635,7 @@ export type AdmissionApplicationUncheckedUpdateWithoutStudentInput = {
 export type AdmissionApplicationCreateWithoutRequestedClassInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   studentFirstName: string
   studentLastName?: string | null
@@ -1663,7 +1664,6 @@ export type AdmissionApplicationCreateWithoutRequestedClassInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedAdmissionApplicationsInput
   documents?: Prisma.AdmissionDocumentCreateNestedManyWithoutApplicationInput
   payments?: Prisma.AdmissionPaymentCreateNestedManyWithoutApplicationInput
@@ -1674,6 +1674,7 @@ export type AdmissionApplicationCreateWithoutRequestedClassInput = {
 export type AdmissionApplicationUncheckedCreateWithoutRequestedClassInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   studentFirstName: string
   studentLastName?: string | null
@@ -1703,7 +1704,6 @@ export type AdmissionApplicationUncheckedCreateWithoutRequestedClassInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   userId?: string | null
   documents?: Prisma.AdmissionDocumentUncheckedCreateNestedManyWithoutApplicationInput
   payments?: Prisma.AdmissionPaymentUncheckedCreateNestedManyWithoutApplicationInput
@@ -1739,6 +1739,7 @@ export type AdmissionApplicationUpdateManyWithWhereWithoutRequestedClassInput = 
 export type AdmissionApplicationCreateWithoutDocumentsInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   studentFirstName: string
   studentLastName?: string | null
@@ -1767,7 +1768,6 @@ export type AdmissionApplicationCreateWithoutDocumentsInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   requestedClass: Prisma.ClassCreateNestedOneWithoutAdmissionApplicationsInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedAdmissionApplicationsInput
   payments?: Prisma.AdmissionPaymentCreateNestedManyWithoutApplicationInput
@@ -1778,6 +1778,7 @@ export type AdmissionApplicationCreateWithoutDocumentsInput = {
 export type AdmissionApplicationUncheckedCreateWithoutDocumentsInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   requestedClassId: string
   studentFirstName: string
@@ -1808,7 +1809,6 @@ export type AdmissionApplicationUncheckedCreateWithoutDocumentsInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   userId?: string | null
   payments?: Prisma.AdmissionPaymentUncheckedCreateNestedManyWithoutApplicationInput
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAdmissionApplicationInput
@@ -1833,6 +1833,7 @@ export type AdmissionApplicationUpdateToOneWithWhereWithoutDocumentsInput = {
 export type AdmissionApplicationUpdateWithoutDocumentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1861,7 +1862,6 @@ export type AdmissionApplicationUpdateWithoutDocumentsInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClass?: Prisma.ClassUpdateOneRequiredWithoutAdmissionApplicationsNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedAdmissionApplicationsNestedInput
   payments?: Prisma.AdmissionPaymentUpdateManyWithoutApplicationNestedInput
@@ -1872,6 +1872,7 @@ export type AdmissionApplicationUpdateWithoutDocumentsInput = {
 export type AdmissionApplicationUncheckedUpdateWithoutDocumentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClassId?: Prisma.StringFieldUpdateOperationsInput | string
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1902,7 +1903,6 @@ export type AdmissionApplicationUncheckedUpdateWithoutDocumentsInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   payments?: Prisma.AdmissionPaymentUncheckedUpdateManyWithoutApplicationNestedInput
   student?: Prisma.StudentUncheckedUpdateOneWithoutAdmissionApplicationNestedInput
@@ -1911,6 +1911,7 @@ export type AdmissionApplicationUncheckedUpdateWithoutDocumentsInput = {
 export type AdmissionApplicationCreateWithoutPaymentsInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   studentFirstName: string
   studentLastName?: string | null
@@ -1939,7 +1940,6 @@ export type AdmissionApplicationCreateWithoutPaymentsInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   requestedClass: Prisma.ClassCreateNestedOneWithoutAdmissionApplicationsInput
   reviewedBy?: Prisma.UserCreateNestedOneWithoutReviewedAdmissionApplicationsInput
   documents?: Prisma.AdmissionDocumentCreateNestedManyWithoutApplicationInput
@@ -1950,6 +1950,7 @@ export type AdmissionApplicationCreateWithoutPaymentsInput = {
 export type AdmissionApplicationUncheckedCreateWithoutPaymentsInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   requestedClassId: string
   studentFirstName: string
@@ -1980,7 +1981,6 @@ export type AdmissionApplicationUncheckedCreateWithoutPaymentsInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   userId?: string | null
   documents?: Prisma.AdmissionDocumentUncheckedCreateNestedManyWithoutApplicationInput
   student?: Prisma.StudentUncheckedCreateNestedOneWithoutAdmissionApplicationInput
@@ -2005,6 +2005,7 @@ export type AdmissionApplicationUpdateToOneWithWhereWithoutPaymentsInput = {
 export type AdmissionApplicationUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2033,7 +2034,6 @@ export type AdmissionApplicationUpdateWithoutPaymentsInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClass?: Prisma.ClassUpdateOneRequiredWithoutAdmissionApplicationsNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedAdmissionApplicationsNestedInput
   documents?: Prisma.AdmissionDocumentUpdateManyWithoutApplicationNestedInput
@@ -2044,6 +2044,7 @@ export type AdmissionApplicationUpdateWithoutPaymentsInput = {
 export type AdmissionApplicationUncheckedUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClassId?: Prisma.StringFieldUpdateOperationsInput | string
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2074,7 +2075,6 @@ export type AdmissionApplicationUncheckedUpdateWithoutPaymentsInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.AdmissionDocumentUncheckedUpdateManyWithoutApplicationNestedInput
   student?: Prisma.StudentUncheckedUpdateOneWithoutAdmissionApplicationNestedInput
@@ -2083,6 +2083,7 @@ export type AdmissionApplicationUncheckedUpdateWithoutPaymentsInput = {
 export type AdmissionApplicationCreateManyReviewedByInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   requestedClassId: string
   studentFirstName: string
@@ -2112,13 +2113,13 @@ export type AdmissionApplicationCreateManyReviewedByInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   userId?: string | null
 }
 
 export type AdmissionApplicationCreateManyUserInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   requestedClassId: string
   studentFirstName: string
@@ -2149,12 +2150,12 @@ export type AdmissionApplicationCreateManyUserInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
 }
 
 export type AdmissionApplicationUpdateWithoutReviewedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2183,7 +2184,6 @@ export type AdmissionApplicationUpdateWithoutReviewedByInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClass?: Prisma.ClassUpdateOneRequiredWithoutAdmissionApplicationsNestedInput
   documents?: Prisma.AdmissionDocumentUpdateManyWithoutApplicationNestedInput
   payments?: Prisma.AdmissionPaymentUpdateManyWithoutApplicationNestedInput
@@ -2194,6 +2194,7 @@ export type AdmissionApplicationUpdateWithoutReviewedByInput = {
 export type AdmissionApplicationUncheckedUpdateWithoutReviewedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClassId?: Prisma.StringFieldUpdateOperationsInput | string
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2223,7 +2224,6 @@ export type AdmissionApplicationUncheckedUpdateWithoutReviewedByInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.AdmissionDocumentUncheckedUpdateManyWithoutApplicationNestedInput
   payments?: Prisma.AdmissionPaymentUncheckedUpdateManyWithoutApplicationNestedInput
@@ -2233,6 +2233,7 @@ export type AdmissionApplicationUncheckedUpdateWithoutReviewedByInput = {
 export type AdmissionApplicationUncheckedUpdateManyWithoutReviewedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClassId?: Prisma.StringFieldUpdateOperationsInput | string
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2262,13 +2263,13 @@ export type AdmissionApplicationUncheckedUpdateManyWithoutReviewedByInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AdmissionApplicationUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2297,7 +2298,6 @@ export type AdmissionApplicationUpdateWithoutUserInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClass?: Prisma.ClassUpdateOneRequiredWithoutAdmissionApplicationsNestedInput
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedAdmissionApplicationsNestedInput
   documents?: Prisma.AdmissionDocumentUpdateManyWithoutApplicationNestedInput
@@ -2308,6 +2308,7 @@ export type AdmissionApplicationUpdateWithoutUserInput = {
 export type AdmissionApplicationUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClassId?: Prisma.StringFieldUpdateOperationsInput | string
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2338,7 +2339,6 @@ export type AdmissionApplicationUncheckedUpdateWithoutUserInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.AdmissionDocumentUncheckedUpdateManyWithoutApplicationNestedInput
   payments?: Prisma.AdmissionPaymentUncheckedUpdateManyWithoutApplicationNestedInput
   student?: Prisma.StudentUncheckedUpdateOneWithoutAdmissionApplicationNestedInput
@@ -2347,6 +2347,7 @@ export type AdmissionApplicationUncheckedUpdateWithoutUserInput = {
 export type AdmissionApplicationUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requestedClassId?: Prisma.StringFieldUpdateOperationsInput | string
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2377,12 +2378,12 @@ export type AdmissionApplicationUncheckedUpdateManyWithoutUserInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AdmissionApplicationCreateManyRequestedClassInput = {
   id?: string
   applicantClerkId: string
+  uploadBatchId: string
   applicantEmail?: string | null
   studentFirstName: string
   studentLastName?: string | null
@@ -2412,13 +2413,13 @@ export type AdmissionApplicationCreateManyRequestedClassInput = {
   paidAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  studentId?: string | null
   userId?: string | null
 }
 
 export type AdmissionApplicationUpdateWithoutRequestedClassInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2447,7 +2448,6 @@ export type AdmissionApplicationUpdateWithoutRequestedClassInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedBy?: Prisma.UserUpdateOneWithoutReviewedAdmissionApplicationsNestedInput
   documents?: Prisma.AdmissionDocumentUpdateManyWithoutApplicationNestedInput
   payments?: Prisma.AdmissionPaymentUpdateManyWithoutApplicationNestedInput
@@ -2458,6 +2458,7 @@ export type AdmissionApplicationUpdateWithoutRequestedClassInput = {
 export type AdmissionApplicationUncheckedUpdateWithoutRequestedClassInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2487,7 +2488,6 @@ export type AdmissionApplicationUncheckedUpdateWithoutRequestedClassInput = {
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.AdmissionDocumentUncheckedUpdateManyWithoutApplicationNestedInput
   payments?: Prisma.AdmissionPaymentUncheckedUpdateManyWithoutApplicationNestedInput
@@ -2497,6 +2497,7 @@ export type AdmissionApplicationUncheckedUpdateWithoutRequestedClassInput = {
 export type AdmissionApplicationUncheckedUpdateManyWithoutRequestedClassInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   applicantClerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  uploadBatchId?: Prisma.StringFieldUpdateOperationsInput | string
   applicantEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentFirstName?: Prisma.StringFieldUpdateOperationsInput | string
   studentLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2526,7 +2527,6 @@ export type AdmissionApplicationUncheckedUpdateManyWithoutRequestedClassInput = 
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -2573,6 +2573,7 @@ export type AdmissionApplicationCountOutputTypeCountPaymentsArgs<ExtArgs extends
 export type AdmissionApplicationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   applicantClerkId?: boolean
+  uploadBatchId?: boolean
   applicantEmail?: boolean
   requestedClassId?: boolean
   studentFirstName?: boolean
@@ -2603,7 +2604,6 @@ export type AdmissionApplicationSelect<ExtArgs extends runtime.Types.Extensions.
   paidAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  studentId?: boolean
   userId?: boolean
   requestedClass?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.AdmissionApplication$reviewedByArgs<ExtArgs>
@@ -2617,6 +2617,7 @@ export type AdmissionApplicationSelect<ExtArgs extends runtime.Types.Extensions.
 export type AdmissionApplicationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   applicantClerkId?: boolean
+  uploadBatchId?: boolean
   applicantEmail?: boolean
   requestedClassId?: boolean
   studentFirstName?: boolean
@@ -2647,7 +2648,6 @@ export type AdmissionApplicationSelectCreateManyAndReturn<ExtArgs extends runtim
   paidAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  studentId?: boolean
   userId?: boolean
   requestedClass?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.AdmissionApplication$reviewedByArgs<ExtArgs>
@@ -2657,6 +2657,7 @@ export type AdmissionApplicationSelectCreateManyAndReturn<ExtArgs extends runtim
 export type AdmissionApplicationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   applicantClerkId?: boolean
+  uploadBatchId?: boolean
   applicantEmail?: boolean
   requestedClassId?: boolean
   studentFirstName?: boolean
@@ -2687,7 +2688,6 @@ export type AdmissionApplicationSelectUpdateManyAndReturn<ExtArgs extends runtim
   paidAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  studentId?: boolean
   userId?: boolean
   requestedClass?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.AdmissionApplication$reviewedByArgs<ExtArgs>
@@ -2697,6 +2697,7 @@ export type AdmissionApplicationSelectUpdateManyAndReturn<ExtArgs extends runtim
 export type AdmissionApplicationSelectScalar = {
   id?: boolean
   applicantClerkId?: boolean
+  uploadBatchId?: boolean
   applicantEmail?: boolean
   requestedClassId?: boolean
   studentFirstName?: boolean
@@ -2727,11 +2728,10 @@ export type AdmissionApplicationSelectScalar = {
   paidAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  studentId?: boolean
   userId?: boolean
 }
 
-export type AdmissionApplicationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "applicantClerkId" | "applicantEmail" | "requestedClassId" | "studentFirstName" | "studentLastName" | "dateOfBirth" | "gender" | "studentPhone" | "presentAddress" | "permanentAddress" | "previousSchool" | "previousClass" | "guardianFirstName" | "guardianLastName" | "relationship" | "guardianPhone" | "guardianOccupation" | "guardianAddress" | "status" | "reviewedById" | "reviewedAt" | "rejectionReason" | "adminNotes" | "admissionFee" | "currency" | "submittedAt" | "approvedAt" | "rejectedAt" | "paidAt" | "createdAt" | "updatedAt" | "studentId" | "userId", ExtArgs["result"]["admissionApplication"]>
+export type AdmissionApplicationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "applicantClerkId" | "uploadBatchId" | "applicantEmail" | "requestedClassId" | "studentFirstName" | "studentLastName" | "dateOfBirth" | "gender" | "studentPhone" | "presentAddress" | "permanentAddress" | "previousSchool" | "previousClass" | "guardianFirstName" | "guardianLastName" | "relationship" | "guardianPhone" | "guardianOccupation" | "guardianAddress" | "status" | "reviewedById" | "reviewedAt" | "rejectionReason" | "adminNotes" | "admissionFee" | "currency" | "submittedAt" | "approvedAt" | "rejectedAt" | "paidAt" | "createdAt" | "updatedAt" | "userId", ExtArgs["result"]["admissionApplication"]>
 export type AdmissionApplicationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requestedClass?: boolean | Prisma.ClassDefaultArgs<ExtArgs>
   reviewedBy?: boolean | Prisma.AdmissionApplication$reviewedByArgs<ExtArgs>
@@ -2765,6 +2765,7 @@ export type $AdmissionApplicationPayload<ExtArgs extends runtime.Types.Extension
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     applicantClerkId: string
+    uploadBatchId: string
     applicantEmail: string | null
     requestedClassId: string
     studentFirstName: string
@@ -2795,7 +2796,6 @@ export type $AdmissionApplicationPayload<ExtArgs extends runtime.Types.Extension
     paidAt: Date | null
     createdAt: Date
     updatedAt: Date
-    studentId: string | null
     userId: string | null
   }, ExtArgs["result"]["admissionApplication"]>
   composites: {}
@@ -3228,6 +3228,7 @@ export interface Prisma__AdmissionApplicationClient<T, Null = never, ExtArgs ext
 export interface AdmissionApplicationFieldRefs {
   readonly id: Prisma.FieldRef<"AdmissionApplication", 'String'>
   readonly applicantClerkId: Prisma.FieldRef<"AdmissionApplication", 'String'>
+  readonly uploadBatchId: Prisma.FieldRef<"AdmissionApplication", 'String'>
   readonly applicantEmail: Prisma.FieldRef<"AdmissionApplication", 'String'>
   readonly requestedClassId: Prisma.FieldRef<"AdmissionApplication", 'String'>
   readonly studentFirstName: Prisma.FieldRef<"AdmissionApplication", 'String'>
@@ -3258,7 +3259,6 @@ export interface AdmissionApplicationFieldRefs {
   readonly paidAt: Prisma.FieldRef<"AdmissionApplication", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AdmissionApplication", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AdmissionApplication", 'DateTime'>
-  readonly studentId: Prisma.FieldRef<"AdmissionApplication", 'String'>
   readonly userId: Prisma.FieldRef<"AdmissionApplication", 'String'>
 }
     

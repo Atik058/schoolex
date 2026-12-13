@@ -121,7 +121,8 @@ export const StudentScalarFieldEnum = {
   dateOfBirth: 'dateOfBirth',
   gender: 'gender',
   phone: 'phone',
-  address: 'address',
+  presentAddress: 'presentAddress',
+  permanentAddress: 'permanentAddress',
   admissionDate: 'admissionDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -416,6 +417,7 @@ export type AnnouncementClassAudienceScalarFieldEnum = (typeof AnnouncementClass
 export const AdmissionApplicationScalarFieldEnum = {
   id: 'id',
   applicantClerkId: 'applicantClerkId',
+  uploadBatchId: 'uploadBatchId',
   applicantEmail: 'applicantEmail',
   requestedClassId: 'requestedClassId',
   studentFirstName: 'studentFirstName',
@@ -446,7 +448,6 @@ export const AdmissionApplicationScalarFieldEnum = {
   paidAt: 'paidAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  studentId: 'studentId',
   userId: 'userId'
 } as const
 

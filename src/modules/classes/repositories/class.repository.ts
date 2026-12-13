@@ -380,3 +380,17 @@ export async function deleteClassSubjectAssignment(
     },
   );
 }
+
+export async function findAdmissionClasses() {
+  return prisma.class.findMany({
+    select: {
+      id: true,
+      name: true,
+      sortOrder: true,
+    },
+    orderBy: [
+      { sortOrder: "asc" },
+      { id: "asc" },
+    ],
+  });
+}

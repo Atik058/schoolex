@@ -3,6 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { UserRole } from "@/generated/prisma/client";
 import { getCurrentUser } from "./auth.service";
+import { auth } from "@clerk/nextjs/server";
 
 export async function requireRole(
   allowedRoles: UserRole[]
@@ -22,4 +23,15 @@ export async function requireRole(
 
 export async function requireAdmin() {
   return requireRole([UserRole.ADMIN]);
+}
+
+
+export async function requireAuthenticatedClerkUser() {
+  const { userId } = await auth();
+
+  if (!userId) {
+    redirect("/sign-in");
+  }
+
+  return userId;
 }

@@ -1,0 +1,42 @@
+$kind: http-request
+name: http://localhost:3000/api/admission/upload/authorize
+description: ""
+url: http://localhost:3000/api/admission/upload/authorize
+method: POST
+headers:
+  Content-Type: " application/json"
+  Cookie: " __session={{json_web_token_15d6}}"
+body:
+  type: json
+  content: "{\r
+
+    \  \"files\": [\r
+
+    \    {\r
+
+    \      \"category\": \"STUDENT_PHOTO\",\r
+
+    \      \"originalName\": \"student-photo.jpg\",\r
+
+    \      \"mimeType\": \"image/jpeg\",\r
+
+    \      \"sizeBytes\": 245760\r
+
+    \    },\r
+
+    \    {\r
+
+    \      \"category\": \"SUPPORTING_DOCUMENT\",\r
+
+    \      \"originalName\": \"birth-certificate.pdf\",\r
+
+    \      \"mimeType\": \"application/pdf\",\r
+
+    \      \"sizeBytes\": 1048576\r
+
+    \    }\r
+
+    \  ]\r
+
+    }"
+order: 1000

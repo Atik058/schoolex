@@ -35,7 +35,7 @@ export default function SignInPage() {
           session: result.createdSessionId,
         });
 
-        window.location.replace("/dashboard");
+        window.location.replace("/auth/redirect");
       } else {
         setError(
           "Additional verification is required. Please complete the required verification.",

@@ -33,7 +33,8 @@ export type StudentMinAggregateOutputType = {
   dateOfBirth: Date | null
   gender: $Enums.Gender | null
   phone: string | null
-  address: string | null
+  presentAddress: string | null
+  permanentAddress: string | null
   admissionDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -49,7 +50,8 @@ export type StudentMaxAggregateOutputType = {
   dateOfBirth: Date | null
   gender: $Enums.Gender | null
   phone: string | null
-  address: string | null
+  presentAddress: string | null
+  permanentAddress: string | null
   admissionDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -65,7 +67,8 @@ export type StudentCountAggregateOutputType = {
   dateOfBirth: number
   gender: number
   phone: number
-  address: number
+  presentAddress: number
+  permanentAddress: number
   admissionDate: number
   createdAt: number
   updatedAt: number
@@ -83,7 +86,8 @@ export type StudentMinAggregateInputType = {
   dateOfBirth?: true
   gender?: true
   phone?: true
-  address?: true
+  presentAddress?: true
+  permanentAddress?: true
   admissionDate?: true
   createdAt?: true
   updatedAt?: true
@@ -99,7 +103,8 @@ export type StudentMaxAggregateInputType = {
   dateOfBirth?: true
   gender?: true
   phone?: true
-  address?: true
+  presentAddress?: true
+  permanentAddress?: true
   admissionDate?: true
   createdAt?: true
   updatedAt?: true
@@ -115,7 +120,8 @@ export type StudentCountAggregateInputType = {
   dateOfBirth?: true
   gender?: true
   phone?: true
-  address?: true
+  presentAddress?: true
+  permanentAddress?: true
   admissionDate?: true
   createdAt?: true
   updatedAt?: true
@@ -204,7 +210,8 @@ export type StudentGroupByOutputType = {
   dateOfBirth: Date | null
   gender: $Enums.Gender | null
   phone: string | null
-  address: string | null
+  presentAddress: string
+  permanentAddress: string | null
   admissionDate: Date | null
   createdAt: Date
   updatedAt: Date
@@ -241,7 +248,8 @@ export type StudentWhereInput = {
   dateOfBirth?: Prisma.DateTimeNullableFilter<"Student"> | Date | string | null
   gender?: Prisma.EnumGenderNullableFilter<"Student"> | $Enums.Gender | null
   phone?: Prisma.StringNullableFilter<"Student"> | string | null
-  address?: Prisma.StringNullableFilter<"Student"> | string | null
+  presentAddress?: Prisma.StringFilter<"Student"> | string
+  permanentAddress?: Prisma.StringNullableFilter<"Student"> | string | null
   admissionDate?: Prisma.DateTimeNullableFilter<"Student"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Student"> | Date | string
@@ -261,7 +269,8 @@ export type StudentOrderByWithRelationInput = {
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
-  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  presentAddress?: Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   admissionDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -285,7 +294,8 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   dateOfBirth?: Prisma.DateTimeNullableFilter<"Student"> | Date | string | null
   gender?: Prisma.EnumGenderNullableFilter<"Student"> | $Enums.Gender | null
   phone?: Prisma.StringNullableFilter<"Student"> | string | null
-  address?: Prisma.StringNullableFilter<"Student"> | string | null
+  presentAddress?: Prisma.StringFilter<"Student"> | string
+  permanentAddress?: Prisma.StringNullableFilter<"Student"> | string | null
   admissionDate?: Prisma.DateTimeNullableFilter<"Student"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Student"> | Date | string
@@ -304,7 +314,8 @@ export type StudentOrderByWithAggregationInput = {
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
-  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  presentAddress?: Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   admissionDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -326,7 +337,8 @@ export type StudentScalarWhereWithAggregatesInput = {
   dateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"Student"> | Date | string | null
   gender?: Prisma.EnumGenderNullableWithAggregatesFilter<"Student"> | $Enums.Gender | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
-  address?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
+  presentAddress?: Prisma.StringWithAggregatesFilter<"Student"> | string
+  permanentAddress?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
   admissionDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Student"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Student"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Student"> | Date | string
@@ -341,7 +353,8 @@ export type StudentCreateInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -360,7 +373,8 @@ export type StudentUncheckedCreateInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -377,7 +391,8 @@ export type StudentUpdateInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -396,7 +411,8 @@ export type StudentUncheckedUpdateInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -414,7 +430,8 @@ export type StudentCreateManyInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -429,7 +446,8 @@ export type StudentUpdateManyMutationInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -444,7 +462,8 @@ export type StudentUncheckedUpdateManyInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -465,7 +484,8 @@ export type StudentCountOrderByAggregateInput = {
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   phone?: Prisma.SortOrder
-  address?: Prisma.SortOrder
+  presentAddress?: Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrder
   admissionDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -481,7 +501,8 @@ export type StudentMaxOrderByAggregateInput = {
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   phone?: Prisma.SortOrder
-  address?: Prisma.SortOrder
+  presentAddress?: Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrder
   admissionDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -497,7 +518,8 @@ export type StudentMinOrderByAggregateInput = {
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   phone?: Prisma.SortOrder
-  address?: Prisma.SortOrder
+  presentAddress?: Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrder
   admissionDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -613,7 +635,8 @@ export type StudentCreateWithoutUserInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -630,7 +653,8 @@ export type StudentUncheckedCreateWithoutUserInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -663,7 +687,8 @@ export type StudentUpdateWithoutUserInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -680,7 +705,8 @@ export type StudentUncheckedUpdateWithoutUserInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -697,7 +723,8 @@ export type StudentCreateWithoutGuardiansInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -715,7 +742,8 @@ export type StudentUncheckedCreateWithoutGuardiansInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -747,7 +775,8 @@ export type StudentUpdateWithoutGuardiansInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -765,7 +794,8 @@ export type StudentUncheckedUpdateWithoutGuardiansInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -781,7 +811,8 @@ export type StudentCreateWithoutEnrollmentsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -799,7 +830,8 @@ export type StudentUncheckedCreateWithoutEnrollmentsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -831,7 +863,8 @@ export type StudentUpdateWithoutEnrollmentsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -849,7 +882,8 @@ export type StudentUncheckedUpdateWithoutEnrollmentsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -865,7 +899,8 @@ export type StudentCreateWithoutAdmissionApplicationInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -883,7 +918,8 @@ export type StudentUncheckedCreateWithoutAdmissionApplicationInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.Gender | null
   phone?: string | null
-  address?: string | null
+  presentAddress: string
+  permanentAddress?: string | null
   admissionDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -915,7 +951,8 @@ export type StudentUpdateWithoutAdmissionApplicationInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -933,7 +970,8 @@ export type StudentUncheckedUpdateWithoutAdmissionApplicationInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   admissionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -990,7 +1028,8 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   dateOfBirth?: boolean
   gender?: boolean
   phone?: boolean
-  address?: boolean
+  presentAddress?: boolean
+  permanentAddress?: boolean
   admissionDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1011,7 +1050,8 @@ export type StudentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   dateOfBirth?: boolean
   gender?: boolean
   phone?: boolean
-  address?: boolean
+  presentAddress?: boolean
+  permanentAddress?: boolean
   admissionDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1029,7 +1069,8 @@ export type StudentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   dateOfBirth?: boolean
   gender?: boolean
   phone?: boolean
-  address?: boolean
+  presentAddress?: boolean
+  permanentAddress?: boolean
   admissionDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1047,14 +1088,15 @@ export type StudentSelectScalar = {
   dateOfBirth?: boolean
   gender?: boolean
   phone?: boolean
-  address?: boolean
+  presentAddress?: boolean
+  permanentAddress?: boolean
   admissionDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   admissionApplicationId?: boolean
 }
 
-export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "admissionNo" | "firstName" | "lastName" | "dateOfBirth" | "gender" | "phone" | "address" | "admissionDate" | "createdAt" | "updatedAt" | "admissionApplicationId", ExtArgs["result"]["student"]>
+export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "admissionNo" | "firstName" | "lastName" | "dateOfBirth" | "gender" | "phone" | "presentAddress" | "permanentAddress" | "admissionDate" | "createdAt" | "updatedAt" | "admissionApplicationId", ExtArgs["result"]["student"]>
 export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Student$userArgs<ExtArgs>
   guardians?: boolean | Prisma.Student$guardiansArgs<ExtArgs>
@@ -1088,7 +1130,8 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     dateOfBirth: Date | null
     gender: $Enums.Gender | null
     phone: string | null
-    address: string | null
+    presentAddress: string
+    permanentAddress: string | null
     admissionDate: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1528,7 +1571,8 @@ export interface StudentFieldRefs {
   readonly dateOfBirth: Prisma.FieldRef<"Student", 'DateTime'>
   readonly gender: Prisma.FieldRef<"Student", 'Gender'>
   readonly phone: Prisma.FieldRef<"Student", 'String'>
-  readonly address: Prisma.FieldRef<"Student", 'String'>
+  readonly presentAddress: Prisma.FieldRef<"Student", 'String'>
+  readonly permanentAddress: Prisma.FieldRef<"Student", 'String'>
   readonly admissionDate: Prisma.FieldRef<"Student", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Student", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Student", 'DateTime'>

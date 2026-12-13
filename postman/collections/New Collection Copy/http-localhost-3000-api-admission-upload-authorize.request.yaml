@@ -1,0 +1,40 @@
+$kind: http-request
+name: http://localhost:3000/api/admission/upload/authorize
+description: |-
+  Generated from cURL: curl --url ^"http://localhost:3000/api/admission/upload/authorize^" ^
+    -H ^"Accept: */*^" ^
+    -H ^"Accept-Language: en-GB,en-US;q=0.9,en;q=0.8,bn;q=0.7,ar;q=0.6^" ^
+    -H ^"Connection: keep-alive^" ^
+    -H ^"Content-Type: application/json^" ^
+    -b ^"__stripe_mid=72d0e0d0-5f19-45af-b564-9759dec49ecdbd87ca; __clerk_db_jwt_Y2FQQ-8x=dvb_3LNRTjauzetQKJ3guYkoyxLdE4I; __refresh_Y2FQQ-8x=3LNRUUzVrvnxhavw6ucFLszPNNT:K9L8tZAQcmf5TEK8bVtu; __session_Y2FQQ-8x={{json_web_token_0rew}}; __client_uat_Y2FQQ-8x=1793471145; clerk_active_context=sess_3NLAt6PsNiwLetqE01ACJ6IwclJ:; __refresh_iObeffP5=3Mbp025XCrqVcPHIzIqLZl2boby:Kom5PHrZTpyJ4CXWeVTO; __clerk_db_jwt_iObeffP5=dvb_3Mboz6tcEHrGAokz3d1VM1yY1eT; __clerk_db_jwt=dvb_3Mboz6tcEHrGAokz3d1VM1yY1eT; __session={{json_web_token_0fc7}}; __session_iObeffP5={{json_web_token_0fc7}}; __client_uat_iObeffP5=1797016185; __client_uat=1797016185^" ^
+    -H ^"Origin: http://localhost:3000^" ^
+    -H ^"Referer: http://localhost:3000/admission/guidelines^" ^
+    -H ^"Sec-Fetch-Dest: empty^" ^
+    -H ^"Sec-Fetch-Mode: cors^" ^
+    -H ^"Sec-Fetch-Site: same-origin^" ^
+    -H ^"User-Agent: Mozilla/5.0 ^(Windows NT 10.0; Win64; x64^) AppleWebKit/537.36 ^(KHTML, like Gecko^) Chrome/158.0.0.0 Safari/537.36^" ^
+    -H ^"sec-ch-ua: ^\^"Chromium^\^";v=^\^"158^\^", ^\^"Not.A/Brand^\^";v=^\^"24^\^", ^\^"Google Chrome^\^";v=^\^"158^\^"^" ^
+    -H ^"sec-ch-ua-mobile: ?0^" ^
+    -H ^"sec-ch-ua-platform: ^\^"Windows^\^"^" ^
+    --data-raw ^"^{^\^"files^\^":^[^{^\^"category^\^":^\^"STUDENT_PHOTO^\^",^\^"originalName^\^":^\^"student-photo.jpg^\^",^\^"mimeType^\^":^\^"image/jpeg^\^",^\^"sizeBytes^\^":245760^},^{^\^"category^\^":^\^"SUPPORTING_DOCUMENT^\^",^\^"originalName^\^":^\^"birth-certificate.pdf^\^",^\^"mimeType^\^":^\^"application/pdf^\^",^\^"sizeBytes^\^":1048576^}^]^}^"
+url: "{{baseUrl}}/api/admission/upload/authorize"
+method: POST
+headers:
+  Accept: "*/*"
+  Accept-Language: en-GB,en-US;q=0.9,en;q=0.8,bn;q=0.7,ar;q=0.6
+  Connection: keep-alive
+  Content-Type: application/json
+  Origin: http://localhost:3000
+  Referer: http://localhost:3000/admission/guidelines
+  Sec-Fetch-Dest: empty
+  Sec-Fetch-Mode: cors
+  Sec-Fetch-Site: same-origin
+  User-Agent: Mozilla/5.0 ^(Windows NT 10.0; Win64; x64^) AppleWebKit/537.36 ^(KHTML, like Gecko^) Chrome/158.0.0.0 Safari/537.36
+  sec-ch-ua: '"Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"'
+  sec-ch-ua-mobile: ?0
+  sec-ch-ua-platform: '"Windows"'
+  Cookie: __stripe_mid=72d0e0d0-5f19-45af-b564-9759dec49ecdbd87ca; __clerk_db_jwt_Y2FQQ-8x=dvb_3LNRTjauzetQKJ3guYkoyxLdE4I; __refresh_Y2FQQ-8x=3LNRUUzVrvnxhavw6ucFLszPNNT:K9L8tZAQcmf5TEK8bVtu; __session_Y2FQQ-8x={{json_web_token_0rew}}; __client_uat_Y2FQQ-8x=1793471145; clerk_active_context=sess_3NLAt6PsNiwLetqE01ACJ6IwclJ:; __refresh_iObeffP5=3Mbp025XCrqVcPHIzIqLZl2boby:Kom5PHrZTpyJ4CXWeVTO; __clerk_db_jwt_iObeffP5=dvb_3Mboz6tcEHrGAokz3d1VM1yY1eT; __clerk_db_jwt=dvb_3Mboz6tcEHrGAokz3d1VM1yY1eT; __session={{json_web_token_0fc7}}; __session_iObeffP5={{json_web_token_0fc7}}; __client_uat_iObeffP5=1797016185; __client_uat=1797016185
+body:
+  type: json
+  content: '{"files":[{"category":"STUDENT_PHOTO","originalName":"student-photo.jpg","mimeType":"image/jpeg","sizeBytes":245760},{"category":"SUPPORTING_DOCUMENT","originalName":"birth-certificate.pdf","mimeType":"application/pdf","sizeBytes":1048576}]}'
+order: 1000

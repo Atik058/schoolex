@@ -212,6 +212,12 @@ export function AdmissionApplicationForm({ classes }: Props) {
   // ---------------------------------------------------------------------------
 
   async function onSubmit(application: AdmissionApplicationInput) {
+    if (currentStep !== steps.length - 1) {
+      console.warn(
+        "Form submission blocked: applicant is not on the Review step.",
+      );
+      return;
+    }
     setSubmitError("");
     setSuccessMessage("");
     setUploadMessage("");
@@ -730,11 +736,14 @@ export function AdmissionApplicationForm({ classes }: Props) {
                     : undefined
                 }
               />
-              <ReviewItem label="Previous Class" value={
+              <ReviewItem
+                label="Previous Class"
+                value={
                   typeof values.previousClass === "string"
                     ? values.previousClass
                     : undefined
-                } />
+                }
+              />
               <ReviewItem
                 label="Applying for"
                 value={
@@ -759,11 +768,14 @@ export function AdmissionApplicationForm({ classes }: Props) {
                     : undefined
                 }
               />
-              <ReviewItem label="Address" value={
+              <ReviewItem
+                label="Address"
+                value={
                   typeof values.guardianAddress === "string"
                     ? values.guardianAddress
                     : undefined
-                } />
+                }
+              />
             </ReviewSection>
 
             <ReviewSection title="Documents">
@@ -830,6 +842,7 @@ export function AdmissionApplicationForm({ classes }: Props) {
 
             {currentStep < steps.length - 1 ? (
               <button
+                key="continue-btn"
                 type="button"
                 onClick={goToNextStep}
                 disabled={isSubmitting}
@@ -839,6 +852,7 @@ export function AdmissionApplicationForm({ classes }: Props) {
               </button>
             ) : (
               <button
+                key="submit-btn"
                 type="submit"
                 disabled={isSubmitting}
                 className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"

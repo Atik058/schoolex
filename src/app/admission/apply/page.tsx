@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { findAdmissionClasses } from "@/src/modules/classes/repositories/class.repository";
 import { AdmissionApplicationForm } from "@/src/modules/admission/components/admission-application-form";
 
-
 export default async function AdmissionApplyPage() {
   const { userId } = await auth();
 

@@ -87,3 +87,50 @@ export async function createAdmissionApplication(
     },
   });
 }
+
+// -----------------------------------------------------------------------------
+// FIND ADMISSION APPLICATION DETAILS
+// -----------------------------------------------------------------------------
+
+
+export async function findApplicantAdmissionApplication(
+  applicantClerkId: string,
+) {
+  return prisma.admissionApplication.findFirst({
+    where: { applicantClerkId },
+    select: {
+      id: true,
+      status: true,
+      submittedAt: true,
+      approvedAt: true,
+      rejectedAt: true,
+      paidAt: true,
+      rejectionReason: true,
+      admissionFee: true,
+      currency: true,
+
+      requestedClass: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+
+      studentFirstName: true,
+      studentLastName: true,
+
+      documents: {
+        select: {
+          id: true,
+          type: true,
+          originalName: true,
+          mimeType: true,
+          sizeBytes: true,
+        },
+      },
+    },
+    orderBy: {
+      submittedAt: "desc",
+    },
+  });
+}

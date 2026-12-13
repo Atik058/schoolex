@@ -33,6 +33,11 @@ const menuItems = [
     icon: Users,
   },
   {
+    title: "Admission",
+    href: "/management/admission",
+    icon: Users,
+  },
+  {
     title: "Teachers",
     href: "/management/teachers",
     icon: GraduationCap,

@@ -44,7 +44,7 @@ export default function Hero() {
             </Link>
 
             <Link
-              href="/sign-up"
+              href="/admission/guidelines"
               className="flex items-center gap-2 rounded-lg bg-primary px-6 py-4 text-sm font-semibold text-white shadow-xl shadow-primary/20 transition hover:-translate-y-1 hover:bg-secondary"
             >
               Apply for Admission

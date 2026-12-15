@@ -209,3 +209,40 @@ Implementation roadmap
 7. 7. Test the complete workflow
    
    Test duplicate submissions, rejected applications, repeated payment callbacks, failed payments, and payment-success/database-failure recovery.
+
+Recommended development sequence
+1. 1. Admin Admission Management
+   Build next
+   - Admission application list.
+   - Search and filter by status.
+   - View application details.
+   - View student photograph and supporting documents through secure signed URLs.
+   - Approve or reject an application.
+   - Require a rejection reason when rejecting.
+   - Record reviewer and review timestamp.
+2. 2. Applicant Application Status
+   - Show submitted application details.
+   - Show current status: Pending Review, Approved, Rejected, or Payment Completed.
+   - Show rejection reason when applicable.
+   - Show a payment button only when approved.
+3. 3. Admission Payment Integration
+   - Integrate SSLCOMMERZ sandbox.
+   - Create payment initiation endpoint.
+   - Redirect applicant to the gateway.
+   - Verify payment through the server-side validation/IPN flow.
+   - Handle successful, failed, and cancelled payments.
+   - Prevent duplicate payment processing.
+4. 4. Official Student and Guardian Creation
+   
+   After verified payment:
+   - Create the official Student record.
+   - Create or associate the Guardian record.
+   - Create the StudentGuardian relationship.
+   - Generate the admission number.
+   - Link the records to the original application.
+   All operations should be transactional and idempotent.
+5. 5. Student Enrollment
+   - Admin selects academic year.
+   - Admin assigns class and section.
+   - Create the Enrollment record.
+   - Do not automatically enroll the student in the requested class from the application.

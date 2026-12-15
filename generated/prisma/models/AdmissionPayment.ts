@@ -362,6 +362,7 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   transactionId?: string
   sessionKey?: string
+  validationId?: string
   AND?: Prisma.AdmissionPaymentWhereInput | Prisma.AdmissionPaymentWhereInput[]
   OR?: Prisma.AdmissionPaymentWhereInput[]
   NOT?: Prisma.AdmissionPaymentWhereInput | Prisma.AdmissionPaymentWhereInput[]
@@ -370,7 +371,6 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumAdmissionPaymentStatusFilter<"AdmissionPayment"> | $Enums.AdmissionPaymentStatus
   amount?: Prisma.DecimalFilter<"AdmissionPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"AdmissionPayment"> | string
-  validationId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   bankTranId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -382,7 +382,7 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"AdmissionPayment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdmissionPayment"> | Date | string
   application?: Prisma.XOR<Prisma.AdmissionApplicationScalarRelationFilter, Prisma.AdmissionApplicationWhereInput>
-}, "id" | "transactionId" | "sessionKey">
+}, "id" | "transactionId" | "sessionKey" | "validationId">
 
 export type AdmissionPaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -438,7 +438,7 @@ export type AdmissionPaymentScalarWhereWithAggregatesInput = {
 
 export type AdmissionPaymentCreateInput = {
   id?: string
-  gateway?: $Enums.PaymentGateway
+  gateway: $Enums.PaymentGateway
   status?: $Enums.AdmissionPaymentStatus
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
@@ -461,7 +461,7 @@ export type AdmissionPaymentCreateInput = {
 export type AdmissionPaymentUncheckedCreateInput = {
   id?: string
   applicationId: string
-  gateway?: $Enums.PaymentGateway
+  gateway: $Enums.PaymentGateway
   status?: $Enums.AdmissionPaymentStatus
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
@@ -527,7 +527,7 @@ export type AdmissionPaymentUncheckedUpdateInput = {
 export type AdmissionPaymentCreateManyInput = {
   id?: string
   applicationId: string
-  gateway?: $Enums.PaymentGateway
+  gateway: $Enums.PaymentGateway
   status?: $Enums.AdmissionPaymentStatus
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
@@ -727,7 +727,7 @@ export type EnumAdmissionPaymentStatusFieldUpdateOperationsInput = {
 
 export type AdmissionPaymentCreateWithoutApplicationInput = {
   id?: string
-  gateway?: $Enums.PaymentGateway
+  gateway: $Enums.PaymentGateway
   status?: $Enums.AdmissionPaymentStatus
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
@@ -748,7 +748,7 @@ export type AdmissionPaymentCreateWithoutApplicationInput = {
 
 export type AdmissionPaymentUncheckedCreateWithoutApplicationInput = {
   id?: string
-  gateway?: $Enums.PaymentGateway
+  gateway: $Enums.PaymentGateway
   status?: $Enums.AdmissionPaymentStatus
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string
@@ -820,7 +820,7 @@ export type AdmissionPaymentScalarWhereInput = {
 
 export type AdmissionPaymentCreateManyApplicationInput = {
   id?: string
-  gateway?: $Enums.PaymentGateway
+  gateway: $Enums.PaymentGateway
   status?: $Enums.AdmissionPaymentStatus
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: string

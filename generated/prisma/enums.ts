@@ -111,6 +111,7 @@ export type AdmissionPaymentStatus = (typeof AdmissionPaymentStatus)[keyof typeo
 
 
 export const PaymentGateway = {
+  MOCK: 'MOCK',
   SSLCOMMERZ: 'SSLCOMMERZ'
 } as const
 

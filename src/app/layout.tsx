@@ -1,7 +1,9 @@
+
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
+import { Toaster } from "sonner";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -23,7 +25,14 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en">
-        <body className={`${poppins.variable} min-h-screen`}>{children}</body>
+        <body className={`${poppins.variable} min-h-screen`}>
+          {children}
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+          />
+        </body>
       </html>
     </ClerkProvider>
   );

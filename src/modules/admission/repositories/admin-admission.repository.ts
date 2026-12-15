@@ -180,6 +180,7 @@ export async function getAdminAdmissionById(id: string) {
       reviewedAt: true,
       approvedAt: true,
       rejectedAt: true,
+      paidAt: true,
       rejectionReason: true,
       adminNotes: true,
 

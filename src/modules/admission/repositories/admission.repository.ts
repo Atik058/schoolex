@@ -151,114 +151,6 @@ export async function findApplicantAdmissionApplication(
   });
 }
 
-// -----------------------------------------------------------------------------
-// CREATE OR FIND APPLICANT ADMISSION PAYMENT
-// -----------------------------------------------------------------------------
-
-export async function createOrFindApplicantAdmissionPayment(
-  applicantClerkId: string,
-) {
-  return prisma.$transaction(async (tx) => {
-    // 1. Find the applicant's latest application.
-
-    const application = await tx.admissionApplication.findFirst({
-      where: {
-        applicantClerkId,
-      },
-      select: {
-        id: true,
-        status: true,
-        admissionFee: true,
-        currency: true,
-        payments: {
-          where: {
-            status: {
-              in: ["PENDING", "INITIATED"],
-            },
-          },
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: 1,
-          select: {
-            id: true,
-            amount: true,
-            currency: true,
-            gateway: true,
-            status: true,
-          },
-        },
-      },
-      orderBy: {
-        submittedAt: "desc",
-      },
-    });
-
-    if (!application) {
-      return { type: "NOT_FOUND" as const };
-    }
-
-    // 2. Check whether payment has already been completed.
-
-    const completedPayment = await tx.admissionPayment.findFirst({
-      where: {
-        applicationId: application.id,
-        status: "PAID",
-      },
-      select: {
-        id: true,
-      },
-    });
-
-    if (
-      completedPayment ||
-      application.status === "PAYMENT_COMPLETED"
-    ) {
-      return { type: "ALREADY_PAID" as const };
-    }
-
-    // 3. Only approved applications can initiate payment.
-
-    if (application.status !== "APPROVED_AWAITING_PAYMENT") {
-      return { type: "NOT_APPROVED" as const };
-    }
-
-    // 4. Reuse an existing unfinished payment attempt.
-
-    const existingPayment = application.payments[0];
-
-    if (existingPayment) {
-      return {
-        type: "EXISTING" as const,
-        payment: existingPayment,
-      };
-    }
-
-    // 5. Create a new mock payment attempt.
-
-    const payment = await tx.admissionPayment.create({
-      data: {
-        applicationId: application.id,
-        gateway: "MOCK",
-        status: "PENDING",
-        amount: application.admissionFee,
-        currency: application.currency,
-      },
-      select: {
-        id: true,
-        amount: true,
-        currency: true,
-        gateway: true,
-        status: true,
-      },
-    });
-
-    return {
-      type: "CREATED" as const,
-      payment,
-    };
-  });
-}
 
 // -----------------------------------------------------------------------------
 // FIND APPLICANT ADMISSION PAYMENT
@@ -294,6 +186,45 @@ export async function findApplicantAdmissionPayment(
             },
           },
         },
+      },
+    },
+  });
+}
+
+
+// -----------------------------------------------------------------------------
+// FIND APPLICANT APPLICATION FOR PAYMENT
+// -----------------------------------------------------------------------------
+
+export async function findApplicantApplicationForPayment(
+  applicantClerkId: string,
+) {
+  return prisma.admissionApplication.findFirst({
+    where: {
+      applicantClerkId,
+    },
+    orderBy: {
+      submittedAt: "desc",
+    },
+    select: {
+      id: true,
+      status: true,
+      admissionFee: true,
+      currency: true,
+      studentFirstName: true,
+      studentLastName: true,
+      guardianFirstName: true,
+      guardianLastName: true,
+      guardianPhone: true,
+      applicantEmail: true,
+      payments: {
+        where: {
+          status: "PAID",
+        },
+        select: {
+          id: true,
+        },
+        take: 1,
       },
     },
   });
@@ -335,221 +266,4 @@ async function generateGuardianUsername(
   }
 
   return username;
-}
-
-export async function finalizeMockAdmissionPayment(
-  paymentId: string,
-  applicantClerkId: string,
-) {
-  return prisma.$transaction(
-    async (tx) => {
-      // 1. Verify payment ownership and load its application.
-      const payment = await tx.admissionPayment.findFirst({
-        where: {
-          id: paymentId,
-          gateway: "MOCK",
-          application: {
-            applicantClerkId,
-          },
-        },
-        select: {
-          id: true,
-          status: true,
-          application: {
-            select: {
-              id: true,
-              status: true,
-              applicantClerkId: true,
-              applicantEmail: true,
-              studentFirstName: true,
-              studentLastName: true,
-              dateOfBirth: true,
-              gender: true,
-              studentPhone: true,
-              presentAddress: true,
-              permanentAddress: true,
-              guardianFirstName: true,
-              guardianLastName: true,
-              relationship: true,
-              guardianPhone: true,
-              guardianOccupation: true,
-              guardianAddress: true,
-              student: {
-                select: { id: true },
-              },
-            },
-          },
-        },
-      });
-
-      if (!payment) {
-        return { type: "NOT_FOUND" as const };
-      }
-
-      const application = payment.application;
-
-      // 2. Handle repeated confirmation.
-      if (
-        payment.status === "PAID" &&
-        application.status === "PAYMENT_COMPLETED" &&
-        application.student
-      ) {
-        return {
-          type: "ALREADY_COMPLETED" as const,
-          studentId: application.student.id,
-        };
-      }
-
-      // A paid payment without a completed application/student indicates
-      // inconsistent data. Do not silently create another set of records.
-      if (payment.status === "PAID") {
-        throw new Error(
-          "Payment is marked PAID but admission finalization is incomplete.",
-        );
-      }
-
-      // 3. Validate application and payment states.
-      if (
-        application.status !== "APPROVED_AWAITING_PAYMENT"
-      ) {
-        return { type: "APPLICATION_NOT_APPROVED" as const };
-      }
-
-      if (
-        payment.status !== "PENDING" &&
-        payment.status !== "INITIATED"
-      ) {
-        return { type: "PAYMENT_NOT_PAYABLE" as const };
-      }
-
-      // 4. Prevent duplicate student creation.
-      if (application.student) {
-        throw new Error(
-          "A student already exists for an unpaid admission application.",
-        );
-      }
-
-      // 5. Find or create the Guardian's official User account.
-      let user = await tx.user.findUnique({
-        where: {
-          clerkId: applicantClerkId,
-        },
-        select: {
-          id: true,
-          role: true,
-          guardian: {
-            select: { id: true },
-          },
-        },
-      });
-
-      if (user && user.role !== "GUARDIAN") {
-        throw new Error(
-          "The applicant's existing account is not a Guardian account.",
-        );
-      }
-
-      if (!user) {
-        const username = await generateGuardianUsername(
-          tx,
-          application.guardianFirstName,
-        );
-
-        user = await tx.user.create({
-          data: {
-            username,
-            email: application.applicantEmail,
-            clerkId: applicantClerkId,
-            role: "GUARDIAN",
-          },
-          select: {
-            id: true,
-            role: true,
-            guardian: {
-              select: { id: true },
-            },
-          },
-        });
-      }
-
-      // 6. Find or create Guardian profile.
-      let guardianId = user.guardian?.id;
-
-      if (!guardianId) {
-        const guardian = await tx.guardian.create({
-          data: {
-            userId: user.id,
-            firstName: application.guardianFirstName,
-            lastName: application.guardianLastName,
-            phone: application.guardianPhone,
-            email: application.applicantEmail,
-            address: application.guardianAddress,
-            occupation: application.guardianOccupation,
-          },
-          select: {
-            id: true,
-          },
-        });
-
-        guardianId = guardian.id;
-      }
-
-      // 7. Create official Student and Guardian relationship.
-      const student = await tx.student.create({
-        data: {
-          admissionNo: generateAdmissionNumber(),
-          firstName: application.studentFirstName,
-          lastName: application.studentLastName,
-          dateOfBirth: application.dateOfBirth,
-          gender: application.gender,
-          phone: application.studentPhone,
-          presentAddress: application.presentAddress,
-          permanentAddress: application.permanentAddress,
-          admissionDate: new Date(),
-          admissionApplicationId: application.id,
-          guardians: {
-            create: {
-              guardianId,
-              relationship: application.relationship,
-              isPrimary: true,
-              isEmergencyContact: true,
-            },
-          },
-        },
-        select: {
-          id: true,
-          admissionNo: true,
-        },
-      });
-
-      // 8. Mark payment and application completed in the same transaction.
-      await tx.admissionPayment.update({
-        where: { id: payment.id },
-        data: {
-          status: "PAID",
-          paidAt: new Date(),
-          initiatedAt: new Date(),
-          transactionId: `MOCK-${payment.id}`,
-          gatewayResponseCode: "MOCK_SUCCESS",
-        },
-      });
-
-      await tx.admissionApplication.update({
-        where: { id: application.id },
-        data: {
-          status: "PAYMENT_COMPLETED",
-          paidAt: new Date(),
-        },
-      });
-
-      return {
-        type: "SUCCESS" as const,
-        studentId: student.id,
-        admissionNo: student.admissionNo,
-      };
-    },
-    {
-      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-    },
-  );
 }

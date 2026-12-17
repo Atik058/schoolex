@@ -47,6 +47,11 @@ export type AdmissionPaymentMinAggregateOutputType = {
   sessionKey: string | null
   validationId: string | null
   bankTranId: string | null
+  providerReference: string | null
+  providerSessionId: string | null
+  providerTransactionId: string | null
+  providerResponseCode: string | null
+  checkoutUrl: string | null
   initiatedAt: Date | null
   paidAt: Date | null
   failedAt: Date | null
@@ -69,6 +74,11 @@ export type AdmissionPaymentMaxAggregateOutputType = {
   sessionKey: string | null
   validationId: string | null
   bankTranId: string | null
+  providerReference: string | null
+  providerSessionId: string | null
+  providerTransactionId: string | null
+  providerResponseCode: string | null
+  checkoutUrl: string | null
   initiatedAt: Date | null
   paidAt: Date | null
   failedAt: Date | null
@@ -91,6 +101,11 @@ export type AdmissionPaymentCountAggregateOutputType = {
   sessionKey: number
   validationId: number
   bankTranId: number
+  providerReference: number
+  providerSessionId: number
+  providerTransactionId: number
+  providerResponseCode: number
+  checkoutUrl: number
   initiatedAt: number
   paidAt: number
   failedAt: number
@@ -125,6 +140,11 @@ export type AdmissionPaymentMinAggregateInputType = {
   sessionKey?: true
   validationId?: true
   bankTranId?: true
+  providerReference?: true
+  providerSessionId?: true
+  providerTransactionId?: true
+  providerResponseCode?: true
+  checkoutUrl?: true
   initiatedAt?: true
   paidAt?: true
   failedAt?: true
@@ -147,6 +167,11 @@ export type AdmissionPaymentMaxAggregateInputType = {
   sessionKey?: true
   validationId?: true
   bankTranId?: true
+  providerReference?: true
+  providerSessionId?: true
+  providerTransactionId?: true
+  providerResponseCode?: true
+  checkoutUrl?: true
   initiatedAt?: true
   paidAt?: true
   failedAt?: true
@@ -169,6 +194,11 @@ export type AdmissionPaymentCountAggregateInputType = {
   sessionKey?: true
   validationId?: true
   bankTranId?: true
+  providerReference?: true
+  providerSessionId?: true
+  providerTransactionId?: true
+  providerResponseCode?: true
+  checkoutUrl?: true
   initiatedAt?: true
   paidAt?: true
   failedAt?: true
@@ -278,6 +308,11 @@ export type AdmissionPaymentGroupByOutputType = {
   sessionKey: string | null
   validationId: string | null
   bankTranId: string | null
+  providerReference: string | null
+  providerSessionId: string | null
+  providerTransactionId: string | null
+  providerResponseCode: string | null
+  checkoutUrl: string | null
   initiatedAt: Date | null
   paidAt: Date | null
   failedAt: Date | null
@@ -323,6 +358,11 @@ export type AdmissionPaymentWhereInput = {
   sessionKey?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   validationId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   bankTranId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  providerReference?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  providerSessionId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  providerTransactionId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  providerResponseCode?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  checkoutUrl?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -346,6 +386,11 @@ export type AdmissionPaymentOrderByWithRelationInput = {
   sessionKey?: Prisma.SortOrderInput | Prisma.SortOrder
   validationId?: Prisma.SortOrderInput | Prisma.SortOrder
   bankTranId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerResponseCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   initiatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -363,6 +408,9 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   transactionId?: string
   sessionKey?: string
   validationId?: string
+  providerReference?: string
+  providerSessionId?: string
+  providerTransactionId?: string
   AND?: Prisma.AdmissionPaymentWhereInput | Prisma.AdmissionPaymentWhereInput[]
   OR?: Prisma.AdmissionPaymentWhereInput[]
   NOT?: Prisma.AdmissionPaymentWhereInput | Prisma.AdmissionPaymentWhereInput[]
@@ -372,6 +420,8 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   amount?: Prisma.DecimalFilter<"AdmissionPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currency?: Prisma.StringFilter<"AdmissionPayment"> | string
   bankTranId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  providerResponseCode?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  checkoutUrl?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -382,7 +432,7 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"AdmissionPayment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdmissionPayment"> | Date | string
   application?: Prisma.XOR<Prisma.AdmissionApplicationScalarRelationFilter, Prisma.AdmissionApplicationWhereInput>
-}, "id" | "transactionId" | "sessionKey" | "validationId">
+}, "id" | "transactionId" | "sessionKey" | "validationId" | "providerReference" | "providerSessionId" | "providerTransactionId">
 
 export type AdmissionPaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -395,6 +445,11 @@ export type AdmissionPaymentOrderByWithAggregationInput = {
   sessionKey?: Prisma.SortOrderInput | Prisma.SortOrder
   validationId?: Prisma.SortOrderInput | Prisma.SortOrder
   bankTranId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerResponseCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   initiatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -425,6 +480,11 @@ export type AdmissionPaymentScalarWhereWithAggregatesInput = {
   sessionKey?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
   validationId?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
   bankTranId?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
+  providerReference?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
+  providerSessionId?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
+  providerTransactionId?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
+  providerResponseCode?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
+  checkoutUrl?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
   initiatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
@@ -446,6 +506,11 @@ export type AdmissionPaymentCreateInput = {
   sessionKey?: string | null
   validationId?: string | null
   bankTranId?: string | null
+  providerReference?: string | null
+  providerSessionId?: string | null
+  providerTransactionId?: string | null
+  providerResponseCode?: string | null
+  checkoutUrl?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -469,6 +534,11 @@ export type AdmissionPaymentUncheckedCreateInput = {
   sessionKey?: string | null
   validationId?: string | null
   bankTranId?: string | null
+  providerReference?: string | null
+  providerSessionId?: string | null
+  providerTransactionId?: string | null
+  providerResponseCode?: string | null
+  checkoutUrl?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -490,6 +560,11 @@ export type AdmissionPaymentUpdateInput = {
   sessionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   validationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankTranId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -513,6 +588,11 @@ export type AdmissionPaymentUncheckedUpdateInput = {
   sessionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   validationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankTranId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -535,6 +615,11 @@ export type AdmissionPaymentCreateManyInput = {
   sessionKey?: string | null
   validationId?: string | null
   bankTranId?: string | null
+  providerReference?: string | null
+  providerSessionId?: string | null
+  providerTransactionId?: string | null
+  providerResponseCode?: string | null
+  checkoutUrl?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -556,6 +641,11 @@ export type AdmissionPaymentUpdateManyMutationInput = {
   sessionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   validationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankTranId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -578,6 +668,11 @@ export type AdmissionPaymentUncheckedUpdateManyInput = {
   sessionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   validationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankTranId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -610,6 +705,11 @@ export type AdmissionPaymentCountOrderByAggregateInput = {
   sessionKey?: Prisma.SortOrder
   validationId?: Prisma.SortOrder
   bankTranId?: Prisma.SortOrder
+  providerReference?: Prisma.SortOrder
+  providerSessionId?: Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrder
+  providerResponseCode?: Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrder
   initiatedAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
@@ -637,6 +737,11 @@ export type AdmissionPaymentMaxOrderByAggregateInput = {
   sessionKey?: Prisma.SortOrder
   validationId?: Prisma.SortOrder
   bankTranId?: Prisma.SortOrder
+  providerReference?: Prisma.SortOrder
+  providerSessionId?: Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrder
+  providerResponseCode?: Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrder
   initiatedAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
@@ -659,6 +764,11 @@ export type AdmissionPaymentMinOrderByAggregateInput = {
   sessionKey?: Prisma.SortOrder
   validationId?: Prisma.SortOrder
   bankTranId?: Prisma.SortOrder
+  providerReference?: Prisma.SortOrder
+  providerSessionId?: Prisma.SortOrder
+  providerTransactionId?: Prisma.SortOrder
+  providerResponseCode?: Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrder
   initiatedAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
@@ -735,6 +845,11 @@ export type AdmissionPaymentCreateWithoutApplicationInput = {
   sessionKey?: string | null
   validationId?: string | null
   bankTranId?: string | null
+  providerReference?: string | null
+  providerSessionId?: string | null
+  providerTransactionId?: string | null
+  providerResponseCode?: string | null
+  checkoutUrl?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -756,6 +871,11 @@ export type AdmissionPaymentUncheckedCreateWithoutApplicationInput = {
   sessionKey?: string | null
   validationId?: string | null
   bankTranId?: string | null
+  providerReference?: string | null
+  providerSessionId?: string | null
+  providerTransactionId?: string | null
+  providerResponseCode?: string | null
+  checkoutUrl?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -807,6 +927,11 @@ export type AdmissionPaymentScalarWhereInput = {
   sessionKey?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   validationId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   bankTranId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  providerReference?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  providerSessionId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  providerTransactionId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  providerResponseCode?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  checkoutUrl?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -828,6 +953,11 @@ export type AdmissionPaymentCreateManyApplicationInput = {
   sessionKey?: string | null
   validationId?: string | null
   bankTranId?: string | null
+  providerReference?: string | null
+  providerSessionId?: string | null
+  providerTransactionId?: string | null
+  providerResponseCode?: string | null
+  checkoutUrl?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -849,6 +979,11 @@ export type AdmissionPaymentUpdateWithoutApplicationInput = {
   sessionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   validationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankTranId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -870,6 +1005,11 @@ export type AdmissionPaymentUncheckedUpdateWithoutApplicationInput = {
   sessionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   validationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankTranId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -891,6 +1031,11 @@ export type AdmissionPaymentUncheckedUpdateManyWithoutApplicationInput = {
   sessionKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   validationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankTranId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -915,6 +1060,11 @@ export type AdmissionPaymentSelect<ExtArgs extends runtime.Types.Extensions.Inte
   sessionKey?: boolean
   validationId?: boolean
   bankTranId?: boolean
+  providerReference?: boolean
+  providerSessionId?: boolean
+  providerTransactionId?: boolean
+  providerResponseCode?: boolean
+  checkoutUrl?: boolean
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
@@ -938,6 +1088,11 @@ export type AdmissionPaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   sessionKey?: boolean
   validationId?: boolean
   bankTranId?: boolean
+  providerReference?: boolean
+  providerSessionId?: boolean
+  providerTransactionId?: boolean
+  providerResponseCode?: boolean
+  checkoutUrl?: boolean
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
@@ -961,6 +1116,11 @@ export type AdmissionPaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   sessionKey?: boolean
   validationId?: boolean
   bankTranId?: boolean
+  providerReference?: boolean
+  providerSessionId?: boolean
+  providerTransactionId?: boolean
+  providerResponseCode?: boolean
+  checkoutUrl?: boolean
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
@@ -984,6 +1144,11 @@ export type AdmissionPaymentSelectScalar = {
   sessionKey?: boolean
   validationId?: boolean
   bankTranId?: boolean
+  providerReference?: boolean
+  providerSessionId?: boolean
+  providerTransactionId?: boolean
+  providerResponseCode?: boolean
+  checkoutUrl?: boolean
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
@@ -995,7 +1160,7 @@ export type AdmissionPaymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AdmissionPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "applicationId" | "gateway" | "status" | "amount" | "currency" | "transactionId" | "sessionKey" | "validationId" | "bankTranId" | "initiatedAt" | "paidAt" | "failedAt" | "refundReference" | "refundAmount" | "refundedAt" | "gatewayResponseCode" | "createdAt" | "updatedAt", ExtArgs["result"]["admissionPayment"]>
+export type AdmissionPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "applicationId" | "gateway" | "status" | "amount" | "currency" | "transactionId" | "sessionKey" | "validationId" | "bankTranId" | "providerReference" | "providerSessionId" | "providerTransactionId" | "providerResponseCode" | "checkoutUrl" | "initiatedAt" | "paidAt" | "failedAt" | "refundReference" | "refundAmount" | "refundedAt" | "gatewayResponseCode" | "createdAt" | "updatedAt", ExtArgs["result"]["admissionPayment"]>
 export type AdmissionPaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   application?: boolean | Prisma.AdmissionApplicationDefaultArgs<ExtArgs>
 }
@@ -1022,6 +1187,11 @@ export type $AdmissionPaymentPayload<ExtArgs extends runtime.Types.Extensions.In
     sessionKey: string | null
     validationId: string | null
     bankTranId: string | null
+    providerReference: string | null
+    providerSessionId: string | null
+    providerTransactionId: string | null
+    providerResponseCode: string | null
+    checkoutUrl: string | null
     initiatedAt: Date | null
     paidAt: Date | null
     failedAt: Date | null
@@ -1465,6 +1635,11 @@ export interface AdmissionPaymentFieldRefs {
   readonly sessionKey: Prisma.FieldRef<"AdmissionPayment", 'String'>
   readonly validationId: Prisma.FieldRef<"AdmissionPayment", 'String'>
   readonly bankTranId: Prisma.FieldRef<"AdmissionPayment", 'String'>
+  readonly providerReference: Prisma.FieldRef<"AdmissionPayment", 'String'>
+  readonly providerSessionId: Prisma.FieldRef<"AdmissionPayment", 'String'>
+  readonly providerTransactionId: Prisma.FieldRef<"AdmissionPayment", 'String'>
+  readonly providerResponseCode: Prisma.FieldRef<"AdmissionPayment", 'String'>
+  readonly checkoutUrl: Prisma.FieldRef<"AdmissionPayment", 'String'>
   readonly initiatedAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
   readonly paidAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
   readonly failedAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>

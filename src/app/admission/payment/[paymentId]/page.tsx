@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
@@ -5,6 +6,8 @@ import { notFound, redirect } from "next/navigation";
 import {
   getApplicantAdmissionPaymentService,
 } from "@/src/modules/admission/services/admission.service";
+import MockPaymentConfirmationButton from "@/src/modules/admission/components/applicant/mock-payment-confirmation-button";
+
 
 type Props = {
   params: Promise<{
@@ -40,11 +43,13 @@ export default async function AdmissionPaymentPage({
     notFound();
   }
 
-  if (result.alreadyPaid) {
-    redirect("/admission/status");
-  }
-
+  // Do not redirect when payment is already PAID.
+  // It may still need admission finalization.
   const { payment } = result;
+
+  if (payment.gateway !== "MOCK") {
+    notFound();
+  }
 
   const studentName = [
     payment.application.studentFirstName,
@@ -156,11 +161,26 @@ export default async function AdmissionPaymentPage({
         </div>
 
         <p className="mt-4 text-sm leading-6 text-muted-foreground">
-          This is a simulated payment environment. No actual money will
-          be charged. The payment confirmation feature will be available
-          here after the confirmation process is implemented.
+          This is a simulated payment environment. No actual money
+          will be charged. Confirm below to simulate successful
+          payment verification and complete your admission.
         </p>
+
+        {result.alreadyPaid && (
+          <p className="mt-4 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+            Your payment has already been confirmed. You can retry
+            admission completion if the previous attempt was interrupted.
+          </p>
+        )}
+
+        <div className="mt-6">
+          <MockPaymentConfirmationButton
+            paymentId={payment.id}
+          />
+        </div>
       </section>
+
+      {/* Back navigation */}
 
       <div className="flex justify-end">
         <Link

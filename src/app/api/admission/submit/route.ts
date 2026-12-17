@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -212,6 +212,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 1.1. Retrieve the authenticated applicant's primary email from Clerk.
+    const clerk = await clerkClient();
+    const clerkUser = await clerk.users.getUser(userId);
+
+    const applicantEmail = clerkUser.primaryEmailAddress?.emailAddress ?? null;
+
+    if (!applicantEmail) {
+      return NextResponse.json(
+        {
+          error:
+            "A primary email address is required to submit an admission application. Please add an email address to your account.",
+        },
+        { status: 400 },
+      );
+    }
+
     // 2. Limit JSON request size.
     const contentLength = Number(request.headers.get("content-length") ?? 0);
 
@@ -288,7 +304,7 @@ export async function POST(request: NextRequest) {
     const admissionApplication = await submitAdmissionApplicationService(
       userId,
       manifest.batchId,
-      null,
+      applicantEmail,
       application,
       documents,
     );

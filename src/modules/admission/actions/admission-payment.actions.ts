@@ -11,7 +11,6 @@ import {
 // -----------------------------------------------------------------------------
 // TYPES
 // -----------------------------------------------------------------------------
-
 export type AdmissionPaymentActionState = {
   success: boolean;
   message: string;
@@ -20,6 +19,7 @@ export type AdmissionPaymentActionState = {
     amount: string;
     currency: string;
     gateway: string;
+    checkoutUrl?: string | null;
   };
 };
 

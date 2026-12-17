@@ -4,10 +4,12 @@ import {
   createAdmissionApplication,
   findActiveAdmissionApplication,
   findApplicantAdmissionApplication,
-  createOrFindApplicantAdmissionPayment,
   findApplicantAdmissionPayment,
-  finalizeMockAdmissionPayment,
 } from "../repositories/admission.repository";
+
+import { findApplicantApplicationForPayment } from "../repositories/admission.repository";
+
+import { createAndInitiatePaymentService } from "@/src/modules/payment/services/payment.service";
 
 import type { CreateAdmissionDocumentData } from "../repositories/admission.repository";
 
@@ -155,36 +157,85 @@ export async function getApplicantAdmissionStatusService(
 export async function initiateApplicantAdmissionPaymentService(
   applicantClerkId: string,
 ) {
-  const result = await createOrFindApplicantAdmissionPayment(applicantClerkId);
+  // 1. Find the applicant's latest application.
+  const application =
+    await findApplicantApplicationForPayment(applicantClerkId);
 
-  switch (result.type) {
-    case "NOT_FOUND":
-      throw new AdmissionServiceError(
-        "APPLICATION_NOT_FOUND",
-        "Admission application not found.",
-      );
-
-    case "NOT_APPROVED":
-      throw new AdmissionServiceError(
-        "APPLICATION_NOT_APPROVED",
-        "Admission application is not approved for payment.",
-      );
-
-    case "ALREADY_PAID":
-      throw new AdmissionServiceError(
-        "PAYMENT_ALREADY_COMPLETED",
-        "Admission payment has already been completed.",
-      );
-
-    case "CREATED":
-    case "EXISTING":
-      return {
-        id: result.payment.id,
-        amount: result.payment.amount.toString(),
-        currency: result.payment.currency,
-        gateway: result.payment.gateway,
-      };
+  if (!application) {
+    throw new AdmissionServiceError(
+      "APPLICATION_NOT_FOUND",
+      "Admission application not found.",
+    );
   }
+
+  // 2. Check whether payment has already been completed.
+  if (
+    application.status === "PAYMENT_COMPLETED" ||
+    application.payments.length > 0
+  ) {
+    throw new AdmissionServiceError(
+      "PAYMENT_ALREADY_COMPLETED",
+      "Admission payment has already been completed.",
+    );
+  }
+
+  // 3. Only approved applications can initiate payment.
+  if (application.status !== "APPROVED_AWAITING_PAYMENT") {
+    throw new AdmissionServiceError(
+      "APPLICATION_NOT_APPROVED",
+      "Admission application is not approved for payment.",
+    );
+  }
+
+  // 4. Prepare provider return URLs.
+  const appUrl =
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (process.env.NODE_ENV !== "production" ? "http://localhost:3000" : null);
+
+  if (!appUrl) {
+    throw new Error("NEXT_PUBLIC_APP_URL is not configured.");
+  }
+
+  const successUrl = new URL(
+    "/admission/status?payment=success",
+    appUrl,
+  ).toString();
+
+  const cancelUrl = new URL(
+    "/admission/status?payment=cancelled",
+    appUrl,
+  ).toString();
+
+  const failureUrl = new URL(
+    "/admission/status?payment=failed",
+    appUrl,
+  ).toString();
+
+  // 5. Initiate payment through the shared payment module.
+  const payment = await createAndInitiatePaymentService({
+    applicationId: application.id,
+    amount: application.admissionFee.toString(),
+    currency: application.currency,
+
+    customerName: [application.guardianFirstName, application.guardianLastName]
+      .filter(Boolean)
+      .join(" "),
+
+    customerEmail: application.applicantEmail,
+    customerPhone: application.guardianPhone,
+
+    successUrl,
+    cancelUrl,
+    failureUrl,
+  });
+
+  return {
+    id: payment.paymentId,
+    amount: payment.amount,
+    currency: payment.currency,
+    gateway: payment.gateway,
+    checkoutUrl: payment.checkoutUrl,
+  };
 }
 
 // -----------------------------------------------------------------------------
@@ -229,49 +280,4 @@ export async function getApplicantAdmissionPaymentService(
     alreadyPaid: false as const,
     payment,
   };
-}
-
-// -----------------------------------------------------------------------------
-// APPLICANT: CONFIRM MOCK ADMISSION PAYMENT
-// -----------------------------------------------------------------------------
-
-export async function confirmMockAdmissionPaymentService(
-  paymentId: string,
-  applicantClerkId: string,
-) {
-  if (process.env.NODE_ENV === "production") {
-    throw new AdmissionServiceError(
-      "MOCK_PAYMENT_DISABLED",
-      "Mock payments are disabled in production.",
-    );
-  }
-
-  const result = await finalizeMockAdmissionPayment(
-    paymentId,
-    applicantClerkId,
-  );
-
-  switch (result.type) {
-    case "NOT_FOUND":
-      throw new AdmissionServiceError(
-        "PAYMENT_NOT_FOUND",
-        "Payment not found.",
-      );
-
-    case "APPLICATION_NOT_APPROVED":
-      throw new AdmissionServiceError(
-        "APPLICATION_NOT_APPROVED",
-        "The application is not approved for payment.",
-      );
-
-    case "PAYMENT_NOT_PAYABLE":
-      throw new AdmissionServiceError(
-        "PAYMENT_NOT_PAYABLE",
-        "This payment cannot be completed.",
-      );
-
-    case "SUCCESS":
-    case "ALREADY_COMPLETED":
-      return result;
-  }
 }

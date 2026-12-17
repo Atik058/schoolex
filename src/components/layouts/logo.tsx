@@ -9,7 +9,7 @@ type LogoProps = {
 export default function Logo({ showName = true }: LogoProps) {
   return (
     <Link
-      href="/dashboard"
+      href="/"
       aria-label="Schoolex dashboard"
       className="flex items-center gap-3 overflow-hidden"
     >

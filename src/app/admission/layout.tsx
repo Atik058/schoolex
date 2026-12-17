@@ -14,7 +14,7 @@ export default function AdmissionLayout({
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Branding */}
           <Link
-            href="/admission/guidelines"
+            href="/"
             className="flex items-center gap-2"
           >
             <span className="text-xl font-bold text-primary">

@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,7 +16,6 @@ export default function Hero() {
       <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-secondary/5 blur-3xl" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
-
         {/* LEFT CONTENT */}
         <div>
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-4 py-2 text-xs font-semibold text-primary">
@@ -27,25 +25,30 @@ export default function Hero() {
 
           <h1 className="max-w-xl text-4xl font-bold leading-[1.2] tracking-tight sm:text-5xl lg:text-[58px]">
             Simplify School Management.
-            <span className="mt-2 block text-primary">
-              Empower Education.
-            </span>
+            <span className="mt-2 block text-primary">Empower Education.</span>
           </h1>
 
           <p className="mt-7 max-w-lg text-base leading-8 text-foreground/60">
-            Everything your school needs, all in one place.
-            Manage students, teachers, attendance, examinations
-            and finances with Schoolex.
+            Everything your school needs, all in one place. Manage students,
+            teachers, attendance, examinations and finances with Schoolex.
           </p>
 
           {/* ACTION BUTTONS */}
           <div className="mt-9 flex flex-wrap gap-4">
             <Link
-              href= {role}
+              href="dashboard"
               className="flex items-center gap-2 rounded-lg bg-primary px-6 py-4 text-sm font-semibold text-white shadow-xl shadow-primary/20 transition hover:-translate-y-1 hover:bg-secondary"
             >
-              Get Started
+              Dashboard
               <ArrowRight size={17} />
+            </Link>
+
+            <Link
+              href="/admission/guidelines"
+              className="flex items-center gap-2 rounded-lg bg-primary px-6 py-4 text-sm font-semibold text-white shadow-xl shadow-primary/20 transition hover:-translate-y-1 hover:bg-secondary"
+            >
+              Apply for Admission
+              <ArrowUpRight size={17} />
             </Link>
 
             <Link
@@ -71,9 +74,7 @@ export default function Hero() {
             </div>
 
             <div>
-              <p className="text-sm font-bold">
-                Built for modern schools
-              </p>
+              <p className="text-sm font-bold">Built for modern schools</p>
               <p className="text-xs text-foreground/50">
                 One platform. Every school operation.
               </p>
@@ -87,7 +88,6 @@ export default function Hero() {
           <div className="absolute -bottom-5 -left-5 h-40 w-40 rounded-full bg-secondary/10 blur-3xl" />
 
           <div className="relative overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl shadow-purple-200/40">
-
             {/* Dashboard header */}
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <div className="flex items-center gap-2">
@@ -104,9 +104,7 @@ export default function Hero() {
             <div className="bg-background p-5">
               <div className="mb-6 flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-foreground/50">
-                    Welcome back,
-                  </p>
+                  <p className="text-xs text-foreground/50">Welcome back,</p>
                   <h3 className="mt-1 text-lg font-bold">
                     Good morning, Admin!
                   </h3>
@@ -140,9 +138,7 @@ export default function Hero() {
               {/* Attendance chart */}
               <div className="mt-4 rounded-xl border border-border bg-surface p-4">
                 <div className="mb-5 flex items-center justify-between">
-                  <p className="text-xs font-semibold">
-                    Attendance overview
-                  </p>
+                  <p className="text-xs font-semibold">Attendance overview</p>
                   <span className="text-[10px] text-foreground/40">
                     This week
                   </span>
@@ -150,10 +146,7 @@ export default function Hero() {
 
                 <div className="flex h-32 items-end justify-around gap-3">
                   {[60, 85, 70, 95, 80, 90, 75].map((height, i) => (
-                    <div
-                      key={i}
-                      className="flex h-full flex-1 items-end"
-                    >
+                    <div key={i} className="flex h-full flex-1 items-end">
                       <div
                         style={{ height: `${height}%` }}
                         className="w-full rounded-t-md bg-primary/70 transition hover:bg-primary"
@@ -178,9 +171,7 @@ export default function Hero() {
             </div>
 
             <div>
-              <p className="text-xs font-bold">
-                Everything organized!
-              </p>
+              <p className="text-xs font-bold">Everything organized!</p>
               <p className="text-[10px] text-foreground/50">
                 Your school, one platform.
               </p>

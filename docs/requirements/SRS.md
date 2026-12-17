@@ -310,6 +310,16 @@ Each requirement has a unique identifier to support implementation tracking, tes
 | FR-AUTH-013 | Users shall be able to view their own profiles. |
 | FR-AUTH-014 | Users shall be able to update permitted profile information. |
 | FR-AUTH-015 | The system shall enforce permissions according to assigned user roles. |
+| FR-AUTH-016 |	The system shall allow a student to submit an account registration request only for an existing student record created by the administrator. |
+| FR-AUTH-017 |	The system shall allow a guardian to submit an account registration request only for an existing guardian record created by the administrator. |
+| FR-AUTH-018 |	The system shall require administrator verification and approval before activating a student or guardian application account. |
+| FR-AUTH-019 |	The system shall associate an approved student account with exactly one student record. |
+| FR-AUTH-020 |	The system shall associate an approved guardian account with exactly one guardian record. |
+| FR-AUTH-021 |	The system shall allow a guardian account to access information about all students officially associated with the linked guardian record. |
+| FR-AUTH-022 |	The system shall restrict a student account to its corresponding student record and permitted information. |
+| FR-AUTH-023 |	The system shall prevent pending and rejected registration requests from accessing protected application resources. |
+| FR-AUTH-024 |	The system shall prevent multiple application accounts from being associated with the same student or guardian record. |
+| FR-AUTH-025 |	The system shall allow administrators to review, approve, and reject student and guardian registration requests. |
 
 ### 3.1.3 Account Association
 
@@ -377,7 +387,6 @@ Mandatory fields, field formats, and validation rules shall be defined during de
 
 | ID | Requirement |
 |---|---|
-| FR-GRD-001 | The administrator shall be able to register new guardians. |
 | FR-GRD-002 | The administrator shall be able to update guardian information. |
 | FR-GRD-003 | Authorized users shall be able to view guardian profiles. |
 | FR-GRD-004 | The system shall allow multiple guardians to be associated with one student. |
@@ -469,15 +478,14 @@ Requirements:
 
 ### 3.5.4 Student Enrollment
 
-| ID | Requirement |
-|---|---|
-| FR-ACD-018 | The administrator shall be able to enroll students in a particular academic year. |
-| FR-ACD-019 | Each enrollment shall be associated with a student, academic year, class, and section. |
-| FR-ACD-020 | The system shall maintain historical enrollment records. |
-| FR-ACD-021 | The administrator shall be able to update enrollment information according to defined rules. |
-| FR-ACD-022 | The system shall prevent conflicting or duplicate enrollment records for the same student and academic year. |
-| FR-ACD-023 | The system shall support student promotion to a higher class in a subsequent academic year. |
-| FR-ACD-024 | The system shall preserve previous academic enrollment information when a student is promoted. |
+- **Admission application:** Applicant submits student/guardian details and requested class.
+- **Admission review:** Administrator approves or rejects the application.
+- **Mandatory admission payment:** Every approved application must complete the configured fee payment.
+- **Payment verification:** The system verifies payment with the gateway before finalizing admission.
+- **Official record creation:** After verified payment, the system creates Student and Guardian records and their relationship, and links the guardian account.
+- **Enrollment:** Administrator assigns academic year, class, and section separately.
+- **Student account association:** Student account registration is a later, separate process linked to an existing Student record.
+
 
 ### 3.5.5 Class Schedules
 

@@ -75,7 +75,10 @@ export const ModelName = {
   PromotionBatchItem: 'PromotionBatchItem',
   Announcement: 'Announcement',
   AnnouncementRoleAudience: 'AnnouncementRoleAudience',
-  AnnouncementClassAudience: 'AnnouncementClassAudience'
+  AnnouncementClassAudience: 'AnnouncementClassAudience',
+  AdmissionApplication: 'AdmissionApplication',
+  AdmissionDocument: 'AdmissionDocument',
+  AdmissionPayment: 'AdmissionPayment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -118,10 +121,12 @@ export const StudentScalarFieldEnum = {
   dateOfBirth: 'dateOfBirth',
   gender: 'gender',
   phone: 'phone',
-  address: 'address',
+  presentAddress: 'presentAddress',
+  permanentAddress: 'permanentAddress',
   admissionDate: 'admissionDate',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  admissionApplicationId: 'admissionApplicationId'
 } as const
 
 export type StudentScalarFieldEnum = (typeof StudentScalarFieldEnum)[keyof typeof StudentScalarFieldEnum]
@@ -407,6 +412,90 @@ export const AnnouncementClassAudienceScalarFieldEnum = {
 } as const
 
 export type AnnouncementClassAudienceScalarFieldEnum = (typeof AnnouncementClassAudienceScalarFieldEnum)[keyof typeof AnnouncementClassAudienceScalarFieldEnum]
+
+
+export const AdmissionApplicationScalarFieldEnum = {
+  id: 'id',
+  applicantClerkId: 'applicantClerkId',
+  uploadBatchId: 'uploadBatchId',
+  applicantEmail: 'applicantEmail',
+  requestedClassId: 'requestedClassId',
+  studentFirstName: 'studentFirstName',
+  studentLastName: 'studentLastName',
+  dateOfBirth: 'dateOfBirth',
+  gender: 'gender',
+  studentPhone: 'studentPhone',
+  presentAddress: 'presentAddress',
+  permanentAddress: 'permanentAddress',
+  previousSchool: 'previousSchool',
+  previousClass: 'previousClass',
+  guardianFirstName: 'guardianFirstName',
+  guardianLastName: 'guardianLastName',
+  relationship: 'relationship',
+  guardianPhone: 'guardianPhone',
+  guardianOccupation: 'guardianOccupation',
+  guardianAddress: 'guardianAddress',
+  status: 'status',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason',
+  adminNotes: 'adminNotes',
+  admissionFee: 'admissionFee',
+  currency: 'currency',
+  submittedAt: 'submittedAt',
+  approvedAt: 'approvedAt',
+  rejectedAt: 'rejectedAt',
+  paidAt: 'paidAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId'
+} as const
+
+export type AdmissionApplicationScalarFieldEnum = (typeof AdmissionApplicationScalarFieldEnum)[keyof typeof AdmissionApplicationScalarFieldEnum]
+
+
+export const AdmissionDocumentScalarFieldEnum = {
+  id: 'id',
+  applicationId: 'applicationId',
+  type: 'type',
+  originalName: 'originalName',
+  storagePath: 'storagePath',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  createdAt: 'createdAt'
+} as const
+
+export type AdmissionDocumentScalarFieldEnum = (typeof AdmissionDocumentScalarFieldEnum)[keyof typeof AdmissionDocumentScalarFieldEnum]
+
+
+export const AdmissionPaymentScalarFieldEnum = {
+  id: 'id',
+  applicationId: 'applicationId',
+  gateway: 'gateway',
+  status: 'status',
+  amount: 'amount',
+  currency: 'currency',
+  transactionId: 'transactionId',
+  sessionKey: 'sessionKey',
+  validationId: 'validationId',
+  bankTranId: 'bankTranId',
+  providerReference: 'providerReference',
+  providerSessionId: 'providerSessionId',
+  providerTransactionId: 'providerTransactionId',
+  providerResponseCode: 'providerResponseCode',
+  checkoutUrl: 'checkoutUrl',
+  initiatedAt: 'initiatedAt',
+  paidAt: 'paidAt',
+  failedAt: 'failedAt',
+  refundReference: 'refundReference',
+  refundAmount: 'refundAmount',
+  refundedAt: 'refundedAt',
+  gatewayResponseCode: 'gatewayResponseCode',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdmissionPaymentScalarFieldEnum = (typeof AdmissionPaymentScalarFieldEnum)[keyof typeof AdmissionPaymentScalarFieldEnum]
 
 
 export const SortOrder = {

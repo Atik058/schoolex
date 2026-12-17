@@ -412,6 +412,91 @@ export type EnumPromotionItemStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumPromotionItemStatusFilter<$PrismaModel>
 }
 
+export type EnumGenderFilter<$PrismaModel = never> = {
+  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
+  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGenderFilter<$PrismaModel> | $Enums.Gender
+}
+
+export type EnumAdmissionApplicationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionApplicationStatus | Prisma.EnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionApplicationStatus[] | Prisma.ListEnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionApplicationStatus[] | Prisma.ListEnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionApplicationStatusFilter<$PrismaModel> | $Enums.AdmissionApplicationStatus
+}
+
+export type EnumGenderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
+  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGenderWithAggregatesFilter<$PrismaModel> | $Enums.Gender
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+}
+
+export type EnumAdmissionApplicationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionApplicationStatus | Prisma.EnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionApplicationStatus[] | Prisma.ListEnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionApplicationStatus[] | Prisma.ListEnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionApplicationStatusWithAggregatesFilter<$PrismaModel> | $Enums.AdmissionApplicationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdmissionApplicationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdmissionApplicationStatusFilter<$PrismaModel>
+}
+
+export type EnumAdmissionDocumentTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionDocumentType | Prisma.EnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionDocumentType[] | Prisma.ListEnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionDocumentType[] | Prisma.ListEnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionDocumentTypeFilter<$PrismaModel> | $Enums.AdmissionDocumentType
+}
+
+export type EnumAdmissionDocumentTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionDocumentType | Prisma.EnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionDocumentType[] | Prisma.ListEnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionDocumentType[] | Prisma.ListEnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionDocumentTypeWithAggregatesFilter<$PrismaModel> | $Enums.AdmissionDocumentType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdmissionDocumentTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdmissionDocumentTypeFilter<$PrismaModel>
+}
+
+export type EnumPaymentGatewayFilter<$PrismaModel = never> = {
+  equals?: $Enums.PaymentGateway | Prisma.EnumPaymentGatewayFieldRefInput<$PrismaModel>
+  in?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPaymentGatewayFilter<$PrismaModel> | $Enums.PaymentGateway
+}
+
+export type EnumAdmissionPaymentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionPaymentStatus | Prisma.EnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionPaymentStatus[] | Prisma.ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionPaymentStatus[] | Prisma.ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel> | $Enums.AdmissionPaymentStatus
+}
+
+export type EnumPaymentGatewayWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PaymentGateway | Prisma.EnumPaymentGatewayFieldRefInput<$PrismaModel>
+  in?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPaymentGatewayWithAggregatesFilter<$PrismaModel> | $Enums.PaymentGateway
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPaymentGatewayFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPaymentGatewayFilter<$PrismaModel>
+}
+
+export type EnumAdmissionPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionPaymentStatus | Prisma.EnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionPaymentStatus[] | Prisma.ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionPaymentStatus[] | Prisma.ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionPaymentStatusWithAggregatesFilter<$PrismaModel> | $Enums.AdmissionPaymentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -817,6 +902,91 @@ export type NestedEnumPromotionItemStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPromotionItemStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPromotionItemStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumGenderFilter<$PrismaModel = never> = {
+  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
+  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGenderFilter<$PrismaModel> | $Enums.Gender
+}
+
+export type NestedEnumAdmissionApplicationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionApplicationStatus | Prisma.EnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionApplicationStatus[] | Prisma.ListEnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionApplicationStatus[] | Prisma.ListEnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionApplicationStatusFilter<$PrismaModel> | $Enums.AdmissionApplicationStatus
+}
+
+export type NestedEnumGenderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Gender | Prisma.EnumGenderFieldRefInput<$PrismaModel>
+  in?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Gender[] | Prisma.ListEnumGenderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGenderWithAggregatesFilter<$PrismaModel> | $Enums.Gender
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+}
+
+export type NestedEnumAdmissionApplicationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionApplicationStatus | Prisma.EnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionApplicationStatus[] | Prisma.ListEnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionApplicationStatus[] | Prisma.ListEnumAdmissionApplicationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionApplicationStatusWithAggregatesFilter<$PrismaModel> | $Enums.AdmissionApplicationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdmissionApplicationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdmissionApplicationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumAdmissionDocumentTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionDocumentType | Prisma.EnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionDocumentType[] | Prisma.ListEnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionDocumentType[] | Prisma.ListEnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionDocumentTypeFilter<$PrismaModel> | $Enums.AdmissionDocumentType
+}
+
+export type NestedEnumAdmissionDocumentTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionDocumentType | Prisma.EnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionDocumentType[] | Prisma.ListEnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionDocumentType[] | Prisma.ListEnumAdmissionDocumentTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionDocumentTypeWithAggregatesFilter<$PrismaModel> | $Enums.AdmissionDocumentType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdmissionDocumentTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdmissionDocumentTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumPaymentGatewayFilter<$PrismaModel = never> = {
+  equals?: $Enums.PaymentGateway | Prisma.EnumPaymentGatewayFieldRefInput<$PrismaModel>
+  in?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPaymentGatewayFilter<$PrismaModel> | $Enums.PaymentGateway
+}
+
+export type NestedEnumAdmissionPaymentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionPaymentStatus | Prisma.EnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionPaymentStatus[] | Prisma.ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionPaymentStatus[] | Prisma.ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel> | $Enums.AdmissionPaymentStatus
+}
+
+export type NestedEnumPaymentGatewayWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PaymentGateway | Prisma.EnumPaymentGatewayFieldRefInput<$PrismaModel>
+  in?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPaymentGatewayWithAggregatesFilter<$PrismaModel> | $Enums.PaymentGateway
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPaymentGatewayFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPaymentGatewayFilter<$PrismaModel>
+}
+
+export type NestedEnumAdmissionPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdmissionPaymentStatus | Prisma.EnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AdmissionPaymentStatus[] | Prisma.ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AdmissionPaymentStatus[] | Prisma.ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAdmissionPaymentStatusWithAggregatesFilter<$PrismaModel> | $Enums.AdmissionPaymentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel>
 }
 
 

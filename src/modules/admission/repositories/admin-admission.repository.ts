@@ -194,6 +194,40 @@ export async function getAdminAdmissionById(id: string) {
         },
       },
 
+      student: {
+        select: {
+          id: true,
+          admissionNo: true,
+          enrollments: {
+            select: {
+              id: true,
+              enrolledAt: true,
+              academicYear: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+              section: {
+                select: {
+                  id: true,
+                  name: true,
+                  class: {
+                    select: {
+                      id: true,
+                      name: true,
+                    },
+                  },
+                },
+              },
+            },
+            orderBy: {
+              enrolledAt: "desc",
+            },
+          },
+        },
+      },
+
       studentFirstName: true,
       studentLastName: true,
       dateOfBirth: true,

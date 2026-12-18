@@ -3,6 +3,7 @@ import type { AdmissionApplicationStatus } from "@/generated/prisma/browser";
 
 type Props = {
   status: AdmissionApplicationStatus;
+  hasEnrollment?: boolean;
 };
 
 const statusConfig = {
@@ -32,8 +33,19 @@ const statusConfig = {
   },
 } as const;
 
-export default function ApplicationStatusCard({ status }: Props) {
-  const config = statusConfig[status];
+export default function ApplicationStatusCard({
+  status,
+  hasEnrollment = false,
+}: Props) {
+  const config =
+    status === "PAYMENT_COMPLETED" && hasEnrollment
+      ? {
+          label: "Enrolled",
+          description:
+            "Your admission payment is complete and you have been enrolled in a class.",
+          icon: "✓",
+        }
+      : statusConfig[status];
 
   return (
     <section className="rounded-xl border border-border bg-surface p-6">

@@ -99,11 +99,15 @@ function InitialStudentEnrollmentModal({
   }, [academicYearId, classId, queryKey]);
 
   useEffect(() => {
-    if (!state.success) return;
+    if (!state.message) return;
 
-    toast.success(state.message);
-    onClose();
-    router.refresh();
+    if (state.success) {
+      toast.success(state.message);
+      onClose();
+      router.refresh();
+    } else {
+      toast.error(state.message);
+    }
   }, [state.success, state.message, onClose, router]);
 
   useEffect(() => {

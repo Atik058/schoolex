@@ -12,6 +12,7 @@ import ApplicationInformation from "@/src/modules/admission/components/applicant
 import AdmissionPaymentCard from "@/src/modules/admission/components/applicant/admission-payment-card";
 import RejectionDetails from "@/src/modules/admission/components/applicant/rejection-details";
 import SubmittedDocuments from "@/src/modules/admission/components/applicant/submitted-documents";
+import ApplicantEnrollmentInformation from "@/src/modules/admission/components/applicant/applicant-enrollment-information";
 
 
 
@@ -74,7 +75,17 @@ export default async function AdmissionStatusPage() {
         </p>
       </div>
 
-      <ApplicationStatusCard status={application.status} />
+      <ApplicationStatusCard
+        status={application.status}
+        hasEnrollment={Boolean(application.student?.enrollments.length)}
+      />
+
+      {application.status === "PAYMENT_COMPLETED" &&
+        application.student?.enrollments.length ? (
+          <ApplicantEnrollmentInformation
+            enrollments={application.student.enrollments}
+          />
+        ) : null}
 
       <ApplicationInformation
         studentFirstName={application.studentFirstName}

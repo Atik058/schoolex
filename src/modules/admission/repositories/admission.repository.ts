@@ -144,6 +144,33 @@ export async function findApplicantAdmissionApplication(
           sizeBytes: true,
         },
       },
+      student: {
+        select: {
+          enrollments: {
+            select: {
+              enrolledAt: true,
+              academicYear: {
+                select: {
+                  name: true,
+                },
+              },
+              section: {
+                select: {
+                  name: true,
+                  class: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
+            },
+            orderBy: {
+              enrolledAt: "desc",
+            },
+          },
+        },
+      },
     },
     orderBy: {
       submittedAt: "desc",

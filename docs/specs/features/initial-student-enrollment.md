@@ -146,8 +146,8 @@ This preserves existing admission and payment behavior. A paid application with 
 | ISE-FR-12 | The system shall prevent duplicate enrollment for the same student and academic year. |
 | ISE-FR-13 | The system shall create `Enrollment` with the selected student, academic year, and section. |
 | ISE-FR-14 | The system shall revalidate all submitted IDs and relationships on the server. |
-| ISE-FR-15 | The system shall block enrollment if the official Student record is missing and shall not modify admission or payment records. |
-| ISE-FR-16 | The system shall block enrollment if the official Student record is missing and shall not modify admission or payment records. |
+| ISE-FR-15 | The enrollment flow shall not invoke admission finalization or modify admission/payment records. |
+| ISE-FR-16 | The system shall block enrollment if the official Student record is missing. |
 | ISE-FR-17 | The system shall revalidate the details page after successful enrollment. |
 | ISE-FR-18 | The system shall not require a Prisma schema migration. |
 | ISE-FR-19 | If exactly one academic year is active, the system shall preselect it. If multiple academic years are active, it shall list them and require the Administrator to choose one. |

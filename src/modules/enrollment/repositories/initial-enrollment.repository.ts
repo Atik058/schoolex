@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/browser";
 import { prisma } from "@/src/lib/prisma";
+import type { InitialEnrollmentInput } from "../schemas/initial-enrollment.schema";
 import type { InitialEnrollmentSectionQuery } from "../schemas/initial-enrollment-query.schema";
 
 const initialEnrollmentAcademicYearSelect = {
@@ -90,4 +91,157 @@ export async function findInitialEnrollmentSectionAvailability({
         _count.enrollments >= section.capacity,
     })),
   };
+}
+
+type CreateInitialEnrollmentResult =
+  | { status: "APPLICATION_NOT_FOUND" }
+  | { status: "APPLICATION_NOT_PAID" }
+  | { status: "PAYMENT_NOT_PAID" }
+  | { status: "STUDENT_NOT_FOUND" }
+  | { status: "ACADEMIC_YEAR_NOT_ACTIVE" }
+  | { status: "CLASS_NOT_FOUND" }
+  | { status: "SECTION_NOT_FOUND" }
+  | { status: "SECTION_CLASS_MISMATCH" }
+  | { status: "ALREADY_ENROLLED" }
+  | { status: "SECTION_FULL" }
+  | { status: "SUCCESS" };
+
+async function createInitialEnrollmentInTransaction(
+  tx: Prisma.TransactionClient,
+  input: InitialEnrollmentInput,
+): Promise<CreateInitialEnrollmentResult> {
+  const application = await tx.admissionApplication.findUnique({
+    where: { id: input.applicationId },
+    select: {
+      status: true,
+      student: {
+        select: { id: true },
+      },
+      payments: {
+        where: { status: "PAID" },
+        select: { id: true },
+        take: 1,
+      },
+    },
+  });
+
+  if (!application) {
+    return { status: "APPLICATION_NOT_FOUND" };
+  }
+
+  if (application.status !== "PAYMENT_COMPLETED") {
+    return { status: "APPLICATION_NOT_PAID" };
+  }
+
+  if (application.payments.length === 0) {
+    return { status: "PAYMENT_NOT_PAID" };
+  }
+
+  if (!application.student) {
+    return { status: "STUDENT_NOT_FOUND" };
+  }
+
+  const [academicYear, classRecord, section] = await Promise.all([
+    tx.academicYear.findFirst({
+      where: {
+        id: input.academicYearId,
+        isActive: true,
+      },
+      select: { id: true },
+    }),
+    tx.class.findUnique({
+      where: { id: input.classId },
+      select: { id: true },
+    }),
+    tx.section.findUnique({
+      where: { id: input.sectionId },
+      select: {
+        id: true,
+        classId: true,
+        capacity: true,
+        _count: {
+          select: {
+            enrollments: {
+              where: { academicYearId: input.academicYearId },
+            },
+          },
+        },
+      },
+    }),
+  ]);
+
+  if (!academicYear) {
+    return { status: "ACADEMIC_YEAR_NOT_ACTIVE" };
+  }
+
+  if (!classRecord) {
+    return { status: "CLASS_NOT_FOUND" };
+  }
+
+  if (!section) {
+    return { status: "SECTION_NOT_FOUND" };
+  }
+
+  if (section.classId !== input.classId) {
+    return { status: "SECTION_CLASS_MISMATCH" };
+  }
+
+  const existingEnrollment = await tx.enrollment.findUnique({
+    where: {
+      studentId_academicYearId: {
+        studentId: application.student.id,
+        academicYearId: input.academicYearId,
+      },
+    },
+    select: { id: true },
+  });
+
+  if (existingEnrollment) {
+    return { status: "ALREADY_ENROLLED" };
+  }
+
+  if (
+    section.capacity !== null &&
+    section._count.enrollments >= section.capacity
+  ) {
+    return { status: "SECTION_FULL" };
+  }
+
+  await tx.enrollment.create({
+    data: {
+      studentId: application.student.id,
+      academicYearId: input.academicYearId,
+      sectionId: section.id,
+    },
+  });
+
+  return { status: "SUCCESS" };
+}
+
+function isSerializationConflict(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2034"
+  );
+}
+
+export async function createInitialEnrollment(
+  input: InitialEnrollmentInput,
+): Promise<CreateInitialEnrollmentResult> {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await prisma.$transaction(
+        (tx) => createInitialEnrollmentInTransaction(tx, input),
+        { isolationLevel: "Serializable" },
+      );
+    } catch (error) {
+      if (!isSerializationConflict(error) || attempt === 3) {
+        throw error;
+      }
+    }
+  }
+
+  throw new Error("Unable to create the enrollment after multiple attempts.");
 }

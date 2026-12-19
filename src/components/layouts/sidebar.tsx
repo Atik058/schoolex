@@ -21,10 +21,12 @@ import {
 } from "lucide-react";
 import Logo from "./logo";
 
-const menuItems = [
+type SidebarRole = "ADMIN" | "TEACHER" | "STUDENT" | "GUARDIAN";
+
+const adminMenuItems = [
   {
     title: "Dashboard",
-    href: "/dashboard",
+    href: "/dashboard/admin",
     icon: LayoutDashboard,
   },
   {
@@ -84,14 +86,54 @@ const menuItems = [
   },
 ];
 
+const roleMenuItems: Record<
+  SidebarRole,
+  { title: string; href: string; icon: typeof LayoutDashboard }[]
+> = {
+  ADMIN: adminMenuItems,
+  TEACHER: [
+    {
+      title: "Dashboard",
+      href: "/dashboard/teacher",
+      icon: LayoutDashboard,
+    },
+  ],
+  STUDENT: [
+    {
+      title: "Dashboard",
+      href: "/dashboard/student",
+      icon: LayoutDashboard,
+    },
+  ],
+  GUARDIAN: [
+    {
+      title: "Dashboard",
+      href: "/dashboard/guardian",
+      icon: LayoutDashboard,
+    },
+    {
+      title: "My Children",
+      href: "/dashboard/guardian/children",
+      icon: Users,
+    },
+  ],
+};
+
 type SidebarProps = {
   mobileOpen?: boolean;
   onClose?: () => void;
   onOpen?: () => void;
+  role: SidebarRole;
 };
 
-export default function Sidebar({ mobileOpen, onClose, onOpen }: SidebarProps) {
+export default function Sidebar({
+  mobileOpen,
+  onClose,
+  onOpen,
+  role,
+}: SidebarProps) {
   const pathname = usePathname();
+  const menuItems = roleMenuItems[role];
 
   const [collapsed, setCollapsed] = useState(false);
   const [internalMobileOpen, setInternalMobileOpen] = useState(false);
@@ -175,10 +217,15 @@ export default function Sidebar({ mobileOpen, onClose, onOpen }: SidebarProps) {
             {menuItems.map((item) => {
               const Icon = item.icon;
 
-              const isActive =
-                pathname === item.href ||
-                (item.href !== "/dashboard" &&
-                  pathname.startsWith(`${item.href}/`));
+              const isDashboardItem =
+                item.href === "/dashboard/admin" ||
+                item.href === "/dashboard/teacher" ||
+                item.href === "/dashboard/student" ||
+                item.href === "/dashboard/guardian";
+              const isActive = isDashboardItem
+                ? pathname === item.href
+                : pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
 
               return (
                 <Link

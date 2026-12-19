@@ -124,6 +124,169 @@ export type StudentDetails = Prisma.StudentGetPayload<{
   select: typeof studentDetailsSelect;
 }>;
 
+const guardianStudentListSelect = {
+  id: true,
+  admissionNo: true,
+  firstName: true,
+  lastName: true,
+  admissionApplication: {
+    select: {
+      documents: {
+        where: { type: "STUDENT_PHOTO" as const },
+        select: { storagePath: true },
+        take: 1,
+      },
+    },
+  },
+  enrollments: {
+    select: {
+      academicYear: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+      section: {
+        select: {
+          name: true,
+          class: {
+            select: { name: true },
+          },
+        },
+      },
+    },
+  },
+} satisfies Prisma.StudentSelect;
+
+const guardianStudentDetailsSelect = {
+  id: true,
+  admissionNo: true,
+  firstName: true,
+  lastName: true,
+  dateOfBirth: true,
+  gender: true,
+  phone: true,
+  presentAddress: true,
+  permanentAddress: true,
+  admissionDate: true,
+  admissionApplication: {
+    select: {
+      documents: {
+        where: { type: "STUDENT_PHOTO" as const },
+        select: { storagePath: true },
+        take: 1,
+      },
+    },
+  },
+  guardians: {
+    select: {
+      guardianId: true,
+      relationship: true,
+      isPrimary: true,
+      isEmergencyContact: true,
+    },
+    orderBy: [{ isPrimary: "desc" }, { guardianId: "asc" }],
+  },
+  enrollments: {
+    select: {
+      id: true,
+      enrolledAt: true,
+      academicYear: {
+        select: {
+          id: true,
+          name: true,
+          isActive: true,
+        },
+      },
+      section: {
+        select: {
+          name: true,
+          class: {
+            select: { name: true },
+          },
+        },
+      },
+    },
+    orderBy: [{ academicYear: { startDate: "desc" } }, { id: "asc" }],
+  },
+} satisfies Prisma.StudentSelect;
+
+export type GuardianStudentListItem = Prisma.StudentGetPayload<{
+  select: typeof guardianStudentListSelect;
+}>;
+
+export type GuardianStudentDetails = Prisma.StudentGetPayload<{
+  select: typeof guardianStudentDetailsSelect;
+}>;
+
+export async function findGuardianByUserId(userId: string) {
+  return prisma.guardian.findUnique({
+    where: { userId },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      phone: true,
+      email: true,
+      address: true,
+      occupation: true,
+    },
+  });
+}
+
+export async function findActiveAcademicYears() {
+  return prisma.academicYear.findMany({
+    where: { isActive: true },
+    select: {
+      id: true,
+      name: true,
+      startDate: true,
+      endDate: true,
+    },
+  });
+}
+
+export async function findGuardianStudents(
+  guardianId: string,
+  activeAcademicYearId: string,
+) {
+  return prisma.student.findMany({
+    where: {
+      guardians: {
+        some: { guardianId },
+      },
+    },
+    select: {
+      ...guardianStudentListSelect,
+      enrollments: {
+        ...guardianStudentListSelect.enrollments,
+        where: { academicYearId: activeAcademicYearId },
+        take: 1,
+      },
+    },
+    orderBy: [
+      { firstName: "asc" },
+      { lastName: "asc" },
+      { admissionNo: "asc" },
+    ],
+  });
+}
+
+export async function findGuardianStudentDetails(
+  guardianId: string,
+  studentId: string,
+) {
+  return prisma.student.findFirst({
+    where: {
+      id: studentId,
+      guardians: {
+        some: { guardianId },
+      },
+    },
+    select: guardianStudentDetailsSelect,
+  });
+}
+
 export async function findStudentDirectoryOptions() {
   const [academicYears, classes] = await prisma.$transaction([
     prisma.academicYear.findMany({

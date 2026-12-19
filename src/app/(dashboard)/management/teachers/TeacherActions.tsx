@@ -1,25 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, Pencil, Trash2 } from "lucide-react";
+import { Eye, Pencil } from "lucide-react";
+import TeacherStatusControl from "@/src/modules/teachers/components/admin/teacher-status-control";
 
 type TeacherActionsProps = {
   teacherId: string;
+  isActive: boolean;
 };
 
 export default function TeacherActions({
   teacherId,
+  isActive,
 }: TeacherActionsProps) {
-  const handleDelete = async () => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this teacher?"
-    );
-
-    if (!confirmed) return;
-
-    // Call your delete API or server action here.
-  };
-
   return (
     <div className="flex items-center gap-3">
       <Link
@@ -39,16 +32,7 @@ export default function TeacherActions({
       >
         <Pencil size={18} />
       </Link>
-
-      <button
-        type="button"
-        onClick={handleDelete}
-        className="text-slate-500 hover:text-red-600"
-        title="Delete teacher"
-        aria-label="Delete teacher"
-      >
-        <Trash2 size={18} />
-      </button>
+      <TeacherStatusControl teacherId={teacherId} isActive={isActive} />
     </div>
   );
 }

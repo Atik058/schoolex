@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { getTeachers } from "@/src/modules/teachers/repositories/teacher.repository";
+import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
 import type { TableColumn } from "@/src/components/shared/TableColumn";
 import Table from "@/src/components/shared/Table";
-import { Eye, Pencil, Trash2 } from "lucide-react";
 import TeacherActions from "./TeacherActions";
 
 type TeacherRow = {
@@ -17,6 +17,8 @@ type TeacherRow = {
 };
 
 export default async function TeachersPage() {
+  await requireAdmin();
+
   const teachers = await getTeachers();
 
   const columns: TableColumn<TeacherRow>[] = [
@@ -60,7 +62,7 @@ export default async function TeachersPage() {
       </td>
 
       <td className="px-5 py-4">
-        <TeacherActions teacherId={teacher.id} />
+        <TeacherActions teacherId={teacher.id} isActive={teacher.isActive} />
       </td>
     </tr>
   );

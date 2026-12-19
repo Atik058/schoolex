@@ -54,6 +54,30 @@ export const credentialsSchema = z.object({
     .min(8, "Please confirm the password."),
 });
 
+export const updateTeacherProfileSchema = z.object({
+  id: z.uuid(),
+  firstName: z.string().trim().min(1, "First name is required").max(100),
+  lastName: z
+    .string()
+    .trim()
+    .max(100)
+    .transform((value) => value || null),
+  phone: z
+    .string()
+    .trim()
+    .max(20, "Phone number must be 20 characters or less")
+    .transform((value) => value || null),
+  address: z.string().trim().transform((value) => value || null),
+  joiningDate: z
+    .union([z.literal(""), z.iso.date()])
+    .transform((value) =>
+      value ? new Date(`${value}T00:00:00.000Z`) : null,
+    ),
+});
+
 export type CreateTeacherInput = z.infer<
   typeof createTeacherSchema
+>;
+export type UpdateTeacherProfileInput = z.infer<
+  typeof updateTeacherProfileSchema
 >;

@@ -25,6 +25,16 @@ export async function requireAdmin() {
   return requireRole([UserRole.ADMIN]);
 }
 
+export async function requireTeacher() {
+  const user = await requireRole([UserRole.TEACHER]);
+  const teacher = user.teacher;
+
+  if (!teacher) {
+    redirect("/unauthorized");
+  }
+
+  return { ...user, teacher };
+}
 
 export async function requireAuthenticatedClerkUser() {
   const { userId } = await auth();

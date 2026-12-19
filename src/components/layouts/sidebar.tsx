@@ -97,6 +97,21 @@ const roleMenuItems: Record<
       href: "/dashboard/teacher",
       icon: LayoutDashboard,
     },
+    {
+      title: "My Profile",
+      href: "/dashboard/teacher/profile",
+      icon: UserRound,
+    },
+    {
+      title: "My Teaching Assignments",
+      href: "/dashboard/teacher/assignments",
+      icon: ClipboardList,
+    },
+    {
+      title: "My Students",
+      href: "/dashboard/teacher/students",
+      icon: Users,
+    },
   ],
   STUDENT: [
     {

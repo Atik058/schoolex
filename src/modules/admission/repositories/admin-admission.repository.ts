@@ -1,6 +1,8 @@
 import "server-only";
 
+import type { Prisma } from "@/generated/prisma/browser";
 import { prisma } from "@/src/lib/prisma";
+import { z } from "zod";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -20,6 +22,13 @@ export type GetAdminAdmissionsParams = {
   sortOrder?: "asc" | "desc";
 };
 
+const unenrolledAdmissionApplicationWhere = {
+  OR: [
+    { student: { is: null } },
+    { student: { is: { enrollments: { none: {} } } } },
+  ],
+} satisfies Prisma.AdmissionApplicationWhereInput;
+
 // -----------------------------------------------------------------------------
 // ADMIN: GET ADMISSION APPLICATIONS
 // -----------------------------------------------------------------------------
@@ -30,56 +39,58 @@ export async function getAdminAdmissions(params: GetAdminAdmissionsParams) {
   const skip = (page - 1) * limit;
 
   const search = params.search?.trim();
+  const applicationIdSearch =
+    search && z.uuid().safeParse(search).success ? search : undefined;
 
-  const where = {
-    ...(params.status && {
-      status: params.status,
-    }),
+  const filters: Prisma.AdmissionApplicationWhereInput[] = [
+    unenrolledAdmissionApplicationWhere,
+    ...(params.status ? [{ status: params.status }] : []),
+    ...(params.classId ? [{ requestedClassId: params.classId }] : []),
+    ...(search
+      ? [
+          {
+            OR: [
+              {
+                studentFirstName: {
+                  contains: search,
+                  mode: "insensitive" as const,
+                },
+              },
+              {
+                studentLastName: {
+                  contains: search,
+                  mode: "insensitive" as const,
+                },
+              },
+              {
+                guardianFirstName: {
+                  contains: search,
+                  mode: "insensitive" as const,
+                },
+              },
+              {
+                guardianLastName: {
+                  contains: search,
+                  mode: "insensitive" as const,
+                },
+              },
+              {
+                applicantEmail: {
+                  contains: search,
+                  mode: "insensitive" as const,
+                },
+              },
+              ...(applicationIdSearch
+                ? [{ id: { equals: applicationIdSearch } }]
+                : []),
+            ],
+          },
+        ]
+      : []),
+  ];
 
-    ...(params.classId && {
-      requestedClassId: params.classId,
-    }),
-
-    ...(search && {
-      OR: [
-        {
-          studentFirstName: {
-            contains: search,
-            mode: "insensitive" as const,
-          },
-        },
-        {
-          studentLastName: {
-            contains: search,
-            mode: "insensitive" as const,
-          },
-        },
-        {
-          guardianFirstName: {
-            contains: search,
-            mode: "insensitive" as const,
-          },
-        },
-        {
-          guardianLastName: {
-            contains: search,
-            mode: "insensitive" as const,
-          },
-        },
-        {
-          applicantEmail: {
-            contains: search,
-            mode: "insensitive" as const,
-          },
-        },
-        {
-          id: {
-            contains: search,
-            mode: "insensitive" as const,
-          },
-        },
-      ],
-    }),
+  const where: Prisma.AdmissionApplicationWhereInput = {
+    AND: filters,
   };
 
   const [data, total] = await prisma.$transaction([
@@ -140,18 +151,40 @@ export async function getAdminAdmissionSummary() {
     paymentCompleted,
     rejected,
   ] = await prisma.$transaction([
-    prisma.admissionApplication.count(),
     prisma.admissionApplication.count({
-      where: { status: "PENDING_REVIEW" },
+      where: unenrolledAdmissionApplicationWhere,
     }),
     prisma.admissionApplication.count({
-      where: { status: "APPROVED_AWAITING_PAYMENT" },
+      where: {
+        AND: [
+          unenrolledAdmissionApplicationWhere,
+          { status: "PENDING_REVIEW" },
+        ],
+      },
     }),
     prisma.admissionApplication.count({
-      where: { status: "PAYMENT_COMPLETED" },
+      where: {
+        AND: [
+          unenrolledAdmissionApplicationWhere,
+          { status: "APPROVED_AWAITING_PAYMENT" },
+        ],
+      },
     }),
     prisma.admissionApplication.count({
-      where: { status: "REJECTED" },
+      where: {
+        AND: [
+          unenrolledAdmissionApplicationWhere,
+          { status: "PAYMENT_COMPLETED" },
+        ],
+      },
+    }),
+    prisma.admissionApplication.count({
+      where: {
+        AND: [
+          unenrolledAdmissionApplicationWhere,
+          { status: "REJECTED" },
+        ],
+      },
     }),
   ]);
 

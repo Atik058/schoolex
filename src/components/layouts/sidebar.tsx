@@ -112,6 +112,31 @@ const roleMenuItems: Record<
       href: "/dashboard/teacher/students",
       icon: Users,
     },
+    {
+      title: "Class Routine",
+      href: "/dashboard/teacher/routine",
+      icon: ClipboardList,
+    },
+    {
+      title: "Attendance",
+      href: "/dashboard/teacher/attendance",
+      icon: CalendarCheck,
+    },
+    {
+      title: "Exams & Results",
+      href: "/dashboard/teacher/exams-results",
+      icon: Award,
+    },
+    {
+      title: "Academic Calendar",
+      href: "/dashboard/teacher/calendar",
+      icon: CalendarCheck,
+    },
+    {
+      title: "Announcements",
+      href: "/dashboard/teacher/announcements",
+      icon: Megaphone,
+    },
   ],
   STUDENT: [
     {

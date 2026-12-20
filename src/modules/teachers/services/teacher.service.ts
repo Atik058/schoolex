@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import {
+  getActiveTeachersForAssignment,
   getTeacherAcademicYears,
   getTeacherAssignments,
   getTeacherDetails,
@@ -47,6 +48,10 @@ function validateTeacherId(id: string) {
 export async function getAdminTeacherDetailsService(id: string) {
   validateTeacherId(id);
   return getTeacherDetails(id);
+}
+
+export async function getActiveTeachersForAssignmentService() {
+  return getActiveTeachersForAssignment();
 }
 
 export async function getTeacherPortalProfileService(teacherId: string) {

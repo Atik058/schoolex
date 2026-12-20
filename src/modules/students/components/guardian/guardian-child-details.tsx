@@ -79,6 +79,17 @@ export default function GuardianChildDetails({
         </div>
       </section>
 
+      {currentEnrollment && (
+        <div className="flex justify-end">
+          <Link
+            href={`/dashboard/guardian/attendance/${student.id}?academicYearId=${encodeURIComponent(activeAcademicYear.id)}`}
+            className="rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-muted"
+          >
+            View Attendance
+          </Link>
+        </div>
+      )}
+
       <section className="rounded-card border border-border bg-surface shadow-sm">
         <SectionHeading icon={UserRound} title="Personal Information" />
         <div className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2">

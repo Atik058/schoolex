@@ -156,6 +156,11 @@ const roleMenuItems: Record<
       href: "/dashboard/guardian/children",
       icon: Users,
     },
+    {
+      title: "Attendance",
+      href: "/dashboard/guardian/attendance",
+      icon: CalendarCheck,
+    },
   ],
 };
 

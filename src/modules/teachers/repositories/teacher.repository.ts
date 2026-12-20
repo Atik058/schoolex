@@ -193,6 +193,21 @@ export async function getTeachers() {
   });
 }
 
+export async function getActiveTeachersForAssignment() {
+  return prisma.teacher.findMany({
+    where: {
+      isActive: true,
+    },
+    orderBy: [{ employeeNo: "asc" }, { id: "asc" }],
+    select: {
+      id: true,
+      employeeNo: true,
+      firstName: true,
+      lastName: true,
+    },
+  });
+}
+
 export async function getTeacherDetails(id: string) {
   return prisma.teacher.findUnique({
     where: { id },

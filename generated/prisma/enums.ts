@@ -30,9 +30,7 @@ export type Gender = (typeof Gender)[keyof typeof Gender]
 
 export const AttendanceStatus = {
   PRESENT: 'PRESENT',
-  ABSENT: 'ABSENT',
-  LATE: 'LATE',
-  EXCUSED: 'EXCUSED'
+  ABSENT: 'ABSENT'
 } as const
 
 export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof AttendanceStatus]

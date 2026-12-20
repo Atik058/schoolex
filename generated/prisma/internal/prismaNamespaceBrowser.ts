@@ -62,6 +62,7 @@ export const ModelName = {
   Subject: 'Subject',
   ClassSubject: 'ClassSubject',
   Enrollment: 'Enrollment',
+  AttendanceSubmission: 'AttendanceSubmission',
   TeacherAssignment: 'TeacherAssignment',
   Period: 'Period',
   TimetableEntry: 'TimetableEntry',
@@ -248,6 +249,18 @@ export const EnrollmentScalarFieldEnum = {
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
 
 
+export const AttendanceSubmissionScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  sectionId: 'sectionId',
+  attendanceDate: 'attendanceDate',
+  submittedByTeacherId: 'submittedByTeacherId',
+  submittedAt: 'submittedAt'
+} as const
+
+export type AttendanceSubmissionScalarFieldEnum = (typeof AttendanceSubmissionScalarFieldEnum)[keyof typeof AttendanceSubmissionScalarFieldEnum]
+
+
 export const TeacherAssignmentScalarFieldEnum = {
   id: 'id',
   teacherId: 'teacherId',
@@ -287,6 +300,7 @@ export type TimetableEntryScalarFieldEnum = (typeof TimetableEntryScalarFieldEnu
 export const AttendanceScalarFieldEnum = {
   id: 'id',
   enrollmentId: 'enrollmentId',
+  submissionId: 'submissionId',
   attendanceDate: 'attendanceDate',
   status: 'status',
   remarks: 'remarks',

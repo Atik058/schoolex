@@ -1,14 +1,26 @@
-import { prisma } from "@/src/lib/prisma";
-import { seedSubjects } from "./subject-seed";
+import { prisma } from "./seed-client";
+import { seedStudentEnrollments } from "./student-enrollment-seed";
 
 async function main() {
-  console.log("Starting database seeding...");
+  console.log("Starting student enrollment seeding...");
 
-  // await seedAcademicYears();
-  // await seedClasses();
-  await seedSubjects();
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "Student enrollment seeding is disabled when NODE_ENV is production.",
+    );
+  }
 
-  console.log("Database seeding completed.");
+  const result = await seedStudentEnrollments();
+  console.log(
+    `Seeded synthetic students for academic year ${result.academicYearName}.`,
+  );
+  for (const section of result.sections) {
+    console.log(
+      `${section.className} / ${section.sectionName}: added ${section.added}, total enrolled ${section.total}.`,
+    );
+  }
+
+  console.log("Student enrollment seeding completed.");
 }
 
 main()

@@ -45,6 +45,24 @@ export const ResultStatus = {
 export type ResultStatus = (typeof ResultStatus)[keyof typeof ResultStatus]
 
 
+export const ExaminationStatus = {
+  DRAFT: 'DRAFT',
+  OPEN: 'OPEN',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type ExaminationStatus = (typeof ExaminationStatus)[keyof typeof ExaminationStatus]
+
+
+export const StudentMarkOutcome = {
+  PERCENTAGE: 'PERCENTAGE',
+  ABSENT: 'ABSENT',
+  EXEMPT: 'EXEMPT'
+} as const
+
+export type StudentMarkOutcome = (typeof StudentMarkOutcome)[keyof typeof StudentMarkOutcome]
+
+
 export const PromotionItemStatus = {
   PROMOTED: 'PROMOTED',
   RE_ENROLLED: 'RE_ENROLLED',

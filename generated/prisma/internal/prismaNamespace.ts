@@ -2849,6 +2849,7 @@ export const ExaminationScalarFieldEnum = {
   name: 'name',
   startDate: 'startDate',
   endDate: 'endDate',
+  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2869,8 +2870,6 @@ export const ExaminationSubjectScalarFieldEnum = {
   id: 'id',
   examinationClassId: 'examinationClassId',
   subjectId: 'subjectId',
-  maxMarks: 'maxMarks',
-  passMarks: 'passMarks',
   isOptional: 'isOptional'
 } as const
 
@@ -2881,7 +2880,8 @@ export const StudentMarkScalarFieldEnum = {
   id: 'id',
   enrollmentId: 'enrollmentId',
   examinationSubjectId: 'examinationSubjectId',
-  obtainedMarks: 'obtainedMarks',
+  outcome: 'outcome',
+  percentage: 'percentage',
   remarks: 'remarks',
   enteredAt: 'enteredAt',
   updatedAt: 'updatedAt'
@@ -3176,6 +3176,34 @@ export type EnumAttendanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'AttendanceStatus[]'
  */
 export type ListEnumAttendanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ExaminationStatus'
+ */
+export type EnumExaminationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExaminationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ExaminationStatus[]'
+ */
+export type ListEnumExaminationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExaminationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StudentMarkOutcome'
+ */
+export type EnumStudentMarkOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StudentMarkOutcome'>
+    
+
+
+/**
+ * Reference to a field of type 'StudentMarkOutcome[]'
+ */
+export type ListEnumStudentMarkOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StudentMarkOutcome[]'>
     
 
 

@@ -2,6 +2,11 @@ import { notFound } from "next/navigation";
 
 import { UserRole } from "@/generated/prisma/client";
 import { requireRole } from "@/src/modules/auth/services/authorization.service";
+import GuardianExaminationResults from "@/src/modules/examination/components/guardian/guardian-examination-results";
+import {
+  ExaminationServiceError,
+  getGuardianExaminationResultsService,
+} from "@/src/modules/examination/services/examination.service";
 import { createAdmissionSignedUrl } from "@/src/lib/supabase/storage";
 import GuardianChildDetails from "@/src/modules/students/components/guardian/guardian-child-details";
 import {
@@ -54,6 +59,28 @@ export default async function GuardianChildDetailsPage({
     throw error;
   }
 
+  let examinationResults;
+
+  try {
+    const result = await getGuardianExaminationResultsService(
+      user.id,
+      studentId,
+    );
+    examinationResults = result.results;
+  } catch (error) {
+    if (
+      error instanceof ExaminationServiceError &&
+      (
+        error.code === "STUDENT_NOT_FOUND" ||
+        error.code === "INVALID_INPUT"
+      )
+    ) {
+      notFound();
+    }
+
+    throw error;
+  }
+
   const { student, activeAcademicYear } = result;
   const photoPath =
     student.admissionApplication?.documents[0]?.storagePath ?? null;
@@ -68,10 +95,13 @@ export default async function GuardianChildDetailsPage({
   }
 
   return (
-    <GuardianChildDetails
-      student={student}
-      activeAcademicYear={activeAcademicYear}
-      photoUrl={photoUrl}
-    />
+    <div className="space-y-6">
+      <GuardianChildDetails
+        student={student}
+        activeAcademicYear={activeAcademicYear}
+        photoUrl={photoUrl}
+      />
+      <GuardianExaminationResults results={examinationResults} />
+    </div>
   );
 }

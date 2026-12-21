@@ -8,7 +8,7 @@ Implement a read-only student information feature in the Guardian Portal.
 
 An authenticated guardian should be able to view all students (children) associated with their guardian account and access each child's personal, guardian and enrollment information.
 
-This feature establishes the foundation for displaying additional academic information in the future, such as attendance, examinations, marks and results.
+This feature includes read-only examination outcomes for a guardian's associated children. Examination data and business rules remain owned by the Examination module.
 
 ### 1.2 Scope
 
@@ -20,6 +20,7 @@ This feature includes:
 - Guardian relationship information.
 - Current enrollment information.
 - Enrollment history.
+- Read-only examination outcomes for associated students, provided by the Examination module.
 - Guardian-specific data access and authorization.
 
 ### 1.3 Out of Scope
@@ -33,8 +34,6 @@ The following are not included:
 - Guardian registration or account management.
 - Enrollment creation, modification or transfer.
 - Attendance information.
-- Examination information.
-- Marks and results.
 - Assignment management.
 - Payment or fee management.
 - Student lifecycle status management.
@@ -195,6 +194,20 @@ Requirements:
 
 If no enrollment records exist, display an appropriate empty state.
 
+#### F. Examination Results
+
+Display the selected student's examination subject outcomes through the Examination module.
+
+Requirements:
+
+- Show only outcomes for the selected student and their relevant enrollment.
+- Display the examination, academic year, subject, and the outcome: percentage, Absent, Exempt, or Not entered.
+- Display saved outcomes immediately; there is no separate publication step.
+- Distinguish an outcome that has not been entered from a score of zero.
+- Do not display totals, averages, pass/fail, letter grades, annual results, or report-card exports in this feature.
+- Keep the results read-only. Mark entry, examination setup, and lifecycle changes belong to the Examination module.
+- Do not expose examination results for a student who is not associated with the authenticated guardian.
+
 ---
 
 ## 5. Business Rules
@@ -209,6 +222,10 @@ If no enrollment records exist, display an appropriate empty state.
 8. Enrollment history must include the student's existing enrollment records.
 9. A student without an enrollment must still be accessible if associated with the guardian.
 10. No student login account is required for this feature.
+11. Examination outcomes must be retrieved through the Examination module's read path and filtered to the authorized student.
+12. Guardian result access is read-only and limited to associated students.
+13. Percentage, Absent, Exempt, and Not entered outcomes remain distinct in the Guardian view.
+14. Examination results are shown as saved without a separate publish action.
 
 ---
 
@@ -261,21 +278,19 @@ The same authorization requirement applies to all server actions, services and d
 6. Clearly distinguish current enrollment from enrollment history.
 7. Keep student information read-only.
 8. Support navigation between multiple children.
-9. Do not create empty attendance, examination, results or assignment tabs at this stage.
+9. Provide the examination-results section defined in section 4.2.F. Do not add empty attendance or assignment sections.
 
 ### Future Extensibility
 
-The child details page should be structured so that future modules can add their own academic information sections.
+The child details page can be extended by other modules to add their own academic information sections.
 
 Potential future sections:
 
 - Attendance.
-- Examinations.
-- Marks and results.
 - Assignments.
 - Announcements.
 
-These sections are not part of the current implementation.
+Attendance, assignments, and announcements remain outside this feature's current scope.
 
 The Student module should not become the owner of attendance, examination or result data. Each respective module remains responsible for its own data and business logic.
 
@@ -295,13 +310,17 @@ Relevant models include:
 - `AcademicYear`
 - `Section`
 - `Class`
+- `Examination`
+- `ExaminationClass`
+- `ExaminationSubject`
+- `StudentMark`
 
-Before implementation, inspect the actual Prisma schema.
+Use the examination data model and migration defined by [examination-module.md](./examination-module.md). This Guardian feature consumes authorized read data; it does not define or own examination persistence.
 
 Important constraints:
 
-- Do not create a new Prisma model.
-- Do not modify the Prisma schema unless a genuine missing requirement is identified and approved.
+- Do not create Guardian-specific examination models or duplicate examination data.
+- Do not make schema changes in the Guardian module. Required examination schema changes belong to the Examination module and its approved migration.
 - Do not create student user accounts.
 - Do not duplicate guardian or student records.
 - Do not duplicate enrollment information.
@@ -342,7 +361,7 @@ Avoid:
 - Putting guardian-specific authorization only in client components.
 - Importing another module's repository directly without respecting module boundaries.
 
-Use the existing Section module as an architectural reference where appropriate.
+Expose Guardian result retrieval through the Examination module's service boundary; do not import its repository directly. Use the existing Section module as an architectural reference where appropriate.
 
 ---
 
@@ -367,6 +386,9 @@ The feature is considered complete when the following conditions are satisfied.
 - [ ] Current enrollment is displayed when an active-year enrollment exists.
 - [ ] An appropriate message appears when no current enrollment exists.
 - [ ] Enrollment history is displayed correctly.
+- [x] Examination outcomes display the selected child's percentage, Absent, Exempt, or Not entered status.
+- [x] Examination results are read-only and visible immediately after a mark is saved.
+- [x] Examination results are not exposed for an unrelated student.
 - [ ] Nullable fields are handled gracefully.
 - [ ] Student information remains read-only.
 
@@ -380,7 +402,7 @@ The feature is considered complete when the following conditions are satisfied.
 ### Quality
 
 - [ ] Existing admission and enrollment workflows remain unaffected.
-- [ ] No Prisma schema changes are introduced without approval.
+- [ ] No Guardian-specific Prisma schema changes are introduced.
 - [ ] Existing project coding conventions are followed.
 - [ ] Relevant TypeScript and lint checks pass.
 - [ ] Desktop and mobile layouts work correctly.
@@ -389,15 +411,15 @@ The feature is considered complete when the following conditions are satisfied.
 
 ## 11. Implementation Boundary
 
-This specification covers only the Guardian Portal's read-only access to associated student information.
+This specification covers the Guardian Portal's read-only access to associated student information and examination outcomes.
 
 Do not expand this task into:
 
 - Admin Student Management.
 - Teacher Student Management.
 - Attendance Management.
-- Examination Management.
-- Marks and Results Management.
+- Examination setup, mark entry, and lifecycle management.
+- Student portal results.
 - Assignment Management.
 
-These will be implemented as separate features and integrated into the child details page when appropriate.
+Examination setup and mark management are defined by the Examination module and integrated here through its read-only Guardian service boundary. Student portal results remain deferred.

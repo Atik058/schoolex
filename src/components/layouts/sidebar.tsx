@@ -76,7 +76,7 @@ const adminMenuItems = [
   },
   {
     title: "Examination",
-    href: "/management/examination",
+    href: "/management/exam",
     icon: ClipboardList,
   },
   {

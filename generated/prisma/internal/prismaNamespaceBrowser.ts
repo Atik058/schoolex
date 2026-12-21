@@ -317,6 +317,7 @@ export const ExaminationScalarFieldEnum = {
   name: 'name',
   startDate: 'startDate',
   endDate: 'endDate',
+  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -337,8 +338,6 @@ export const ExaminationSubjectScalarFieldEnum = {
   id: 'id',
   examinationClassId: 'examinationClassId',
   subjectId: 'subjectId',
-  maxMarks: 'maxMarks',
-  passMarks: 'passMarks',
   isOptional: 'isOptional'
 } as const
 
@@ -349,7 +348,8 @@ export const StudentMarkScalarFieldEnum = {
   id: 'id',
   enrollmentId: 'enrollmentId',
   examinationSubjectId: 'examinationSubjectId',
-  obtainedMarks: 'obtainedMarks',
+  outcome: 'outcome',
+  percentage: 'percentage',
   remarks: 'remarks',
   enteredAt: 'enteredAt',
   updatedAt: 'updatedAt'

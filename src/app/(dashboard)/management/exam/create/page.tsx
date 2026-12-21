@@ -1,8 +1,59 @@
-﻿export default function CreateExamPage() {
+import Link from "next/link";
+
+import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
+import ExaminationForm from "@/src/modules/examination/components/admin/examination-form";
+import { getAdminExaminationOptionsService } from "@/src/modules/examination/services/examination.service";
+
+export default async function CreateExamPage() {
+  await requireAdmin();
+  const { academicYears, classSubjects } =
+    await getAdminExaminationOptionsService();
+  const activeAcademicYearId =
+    academicYears.find((academicYear) => academicYear.isActive)?.id ?? null;
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Create Exam</h1>
-      <p className="mt-2 text-sm text-foreground/60">Fill in the details below to add a new exam.</p>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div>
+        <Link
+          href="/management/exam"
+          className="text-sm text-muted-foreground transition hover:text-primary"
+        >
+          ← Back to Examinations
+        </Link>
+        <h1 className="mt-3 text-page-heading font-semibold text-foreground">
+          Create Examination
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Configure the academic year, dates, classes, and subjects. The
+          examination will be saved as Draft.
+        </p>
+      </div>
+
+      {academicYears.length === 0 ? (
+        <div className="rounded-xl border border-border bg-surface p-6">
+          <h2 className="font-medium text-foreground">
+            No academic years available
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Create an academic year before setting up an examination.
+          </p>
+        </div>
+      ) : (
+        <ExaminationForm
+          mode="create"
+          academicYears={academicYears.map(({ id, name }) => ({ id, name }))}
+          activeAcademicYearId={activeAcademicYearId}
+          classSubjects={classSubjects.map((offering) => ({
+            academicYearId: offering.academicYearId,
+            classId: offering.classId,
+            className: offering.class.name,
+            classSortOrder: offering.class.sortOrder,
+            subjectId: offering.subjectId,
+            subjectName: offering.subject.name,
+            subjectCode: offering.subject.code,
+          }))}
+        />
+      )}
     </div>
   );
 }

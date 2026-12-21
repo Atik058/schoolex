@@ -396,12 +396,13 @@ The following rules remain **Unclear** and require feature-level specifications:
 
 - Examination, ExaminationClass, ExaminationSubject, StudentMark, and AnnualResult models exist.
 - Mark and result fields support percentage, total, average, and final status storage.
+- Administrators can configure examinations and manage Draft/Open/Completed status.
+- Teachers can enter and edit assignment-scoped percentage, Absent, and Exempt outcomes while mark entry is open.
+- Guardians can view associated children's subject outcomes, including incomplete outcomes.
 
 #### Planned
 
-- Examination creation and scheduling UI.
-- Mark-entry UI.
-- Mark editing and result calculation workflows.
+- Result calculation workflows; calculation rules remain unresolved.
 - Result and report-card presentation.
 
 #### Unclear

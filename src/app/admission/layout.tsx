@@ -55,7 +55,7 @@ export default function AdmissionLayout({
       {/* Footer */}
       <footer className="border-t border-border bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">
-          © {new Date().getFullYear()} Schoolex. All rights reserved.
+        Schoolex. All rights reserved.
         </div>
       </footer>
     </div>

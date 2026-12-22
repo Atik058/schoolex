@@ -1,4 +1,4 @@
-import { prisma } from "@/src/lib/prisma";
+import { prisma } from "./seed-client";
 
 
 export async function seedAcademicYears() {

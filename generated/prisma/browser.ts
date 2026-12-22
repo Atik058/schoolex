@@ -73,6 +73,11 @@ export type ClassSubject = Prisma.ClassSubjectModel
  */
 export type Enrollment = Prisma.EnrollmentModel
 /**
+ * Model AttendanceSubmission
+ * 
+ */
+export type AttendanceSubmission = Prisma.AttendanceSubmissionModel
+/**
  * Model TeacherAssignment
  * 
  */

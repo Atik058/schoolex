@@ -192,6 +192,148 @@ export async function getSectionById(id: string) {
   });
 }
 
+export async function getSectionDetailsById(id: string) {
+  const activeAcademicYear = await prisma.academicYear.findFirst({
+    where: { isActive: true },
+    select: { id: true },
+  });
+
+  return prisma.section.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      classId: true,
+      capacity: true,
+      createdAt: true,
+      class: {
+        select: {
+          id: true,
+          name: true,
+          classSubjects: {
+            where: {
+              academicYearId: {
+                in: activeAcademicYear ? [activeAcademicYear.id] : [],
+              },
+            },
+            select: {
+              id: true,
+              subject: {
+                select: {
+                  id: true,
+                  name: true,
+                  code: true,
+                },
+              },
+              assignments: {
+                where: {
+                  sectionId: id,
+                },
+                select: {
+                  id: true,
+                  teacher: {
+                    select: {
+                      id: true,
+                      employeeNo: true,
+                    },
+                  },
+                },
+              },
+            },
+            orderBy: [{ subject: { name: "asc" } }, { id: "asc" }],
+          },
+        },
+      },
+    },
+  });
+}
+
+export type AssignSectionTeacherResult =
+  | { status: "SECTION_NOT_FOUND" }
+  | { status: "NO_ACTIVE_ACADEMIC_YEAR" }
+  | { status: "SUBJECT_NOT_AVAILABLE" }
+  | { status: "TEACHER_NOT_ACTIVE" }
+  | { status: "SUCCESS" };
+
+export async function saveSectionTeacherAssignment({
+  sectionId,
+  classSubjectId,
+  teacherId,
+}: {
+  sectionId: string;
+  classSubjectId: string;
+  teacherId: string;
+}): Promise<AssignSectionTeacherResult> {
+  return prisma.$transaction(
+    async (tx) => {
+      const section = await tx.section.findUnique({
+        where: { id: sectionId },
+        select: { id: true, classId: true },
+      });
+
+      if (!section) {
+        return { status: "SECTION_NOT_FOUND" };
+      }
+
+      const activeAcademicYear = await tx.academicYear.findFirst({
+        where: { isActive: true },
+        select: { id: true },
+      });
+
+      if (!activeAcademicYear) {
+        return { status: "NO_ACTIVE_ACADEMIC_YEAR" };
+      }
+
+      const classSubject = await tx.classSubject.findFirst({
+        where: {
+          id: classSubjectId,
+          classId: section.classId,
+          academicYearId: activeAcademicYear.id,
+        },
+        select: { id: true },
+      });
+
+      if (!classSubject) {
+        return { status: "SUBJECT_NOT_AVAILABLE" };
+      }
+
+      const teacher = await tx.teacher.findFirst({
+        where: {
+          id: teacherId,
+          isActive: true,
+        },
+        select: { id: true },
+      });
+
+      if (!teacher) {
+        return { status: "TEACHER_NOT_ACTIVE" };
+      }
+
+      await tx.teacherAssignment.upsert({
+        where: {
+          sectionId_classSubjectId: {
+            sectionId,
+            classSubjectId,
+          },
+        },
+        create: {
+          sectionId,
+          classSubjectId,
+          teacherId,
+        },
+        update: {
+          teacherId,
+        },
+      });
+
+      return { status: "SUCCESS" };
+    },
+    {
+      isolationLevel: "Serializable",
+    },
+  );
+}
+
 // -----------------------------------------------------
 // CREATE SECTION
 // -----------------------------------------------------

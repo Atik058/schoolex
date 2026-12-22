@@ -27,18 +27,19 @@ export type AggregateStudentMark = {
 }
 
 export type StudentMarkAvgAggregateOutputType = {
-  obtainedMarks: runtime.Decimal | null
+  percentage: runtime.Decimal | null
 }
 
 export type StudentMarkSumAggregateOutputType = {
-  obtainedMarks: runtime.Decimal | null
+  percentage: runtime.Decimal | null
 }
 
 export type StudentMarkMinAggregateOutputType = {
   id: string | null
   enrollmentId: string | null
   examinationSubjectId: string | null
-  obtainedMarks: runtime.Decimal | null
+  outcome: $Enums.StudentMarkOutcome | null
+  percentage: runtime.Decimal | null
   remarks: string | null
   enteredAt: Date | null
   updatedAt: Date | null
@@ -48,7 +49,8 @@ export type StudentMarkMaxAggregateOutputType = {
   id: string | null
   enrollmentId: string | null
   examinationSubjectId: string | null
-  obtainedMarks: runtime.Decimal | null
+  outcome: $Enums.StudentMarkOutcome | null
+  percentage: runtime.Decimal | null
   remarks: string | null
   enteredAt: Date | null
   updatedAt: Date | null
@@ -58,7 +60,8 @@ export type StudentMarkCountAggregateOutputType = {
   id: number
   enrollmentId: number
   examinationSubjectId: number
-  obtainedMarks: number
+  outcome: number
+  percentage: number
   remarks: number
   enteredAt: number
   updatedAt: number
@@ -67,18 +70,19 @@ export type StudentMarkCountAggregateOutputType = {
 
 
 export type StudentMarkAvgAggregateInputType = {
-  obtainedMarks?: true
+  percentage?: true
 }
 
 export type StudentMarkSumAggregateInputType = {
-  obtainedMarks?: true
+  percentage?: true
 }
 
 export type StudentMarkMinAggregateInputType = {
   id?: true
   enrollmentId?: true
   examinationSubjectId?: true
-  obtainedMarks?: true
+  outcome?: true
+  percentage?: true
   remarks?: true
   enteredAt?: true
   updatedAt?: true
@@ -88,7 +92,8 @@ export type StudentMarkMaxAggregateInputType = {
   id?: true
   enrollmentId?: true
   examinationSubjectId?: true
-  obtainedMarks?: true
+  outcome?: true
+  percentage?: true
   remarks?: true
   enteredAt?: true
   updatedAt?: true
@@ -98,7 +103,8 @@ export type StudentMarkCountAggregateInputType = {
   id?: true
   enrollmentId?: true
   examinationSubjectId?: true
-  obtainedMarks?: true
+  outcome?: true
+  percentage?: true
   remarks?: true
   enteredAt?: true
   updatedAt?: true
@@ -195,7 +201,8 @@ export type StudentMarkGroupByOutputType = {
   id: string
   enrollmentId: string
   examinationSubjectId: string
-  obtainedMarks: runtime.Decimal
+  outcome: $Enums.StudentMarkOutcome
+  percentage: runtime.Decimal | null
   remarks: string | null
   enteredAt: Date
   updatedAt: Date
@@ -228,7 +235,8 @@ export type StudentMarkWhereInput = {
   id?: Prisma.UuidFilter<"StudentMark"> | string
   enrollmentId?: Prisma.UuidFilter<"StudentMark"> | string
   examinationSubjectId?: Prisma.UuidFilter<"StudentMark"> | string
-  obtainedMarks?: Prisma.DecimalFilter<"StudentMark"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFilter<"StudentMark"> | $Enums.StudentMarkOutcome
+  percentage?: Prisma.DecimalNullableFilter<"StudentMark"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.StringNullableFilter<"StudentMark"> | string | null
   enteredAt?: Prisma.DateTimeFilter<"StudentMark"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StudentMark"> | Date | string
@@ -240,7 +248,8 @@ export type StudentMarkOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   examinationSubjectId?: Prisma.SortOrder
-  obtainedMarks?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  percentage?: Prisma.SortOrderInput | Prisma.SortOrder
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
   enteredAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -256,7 +265,8 @@ export type StudentMarkWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.StudentMarkWhereInput | Prisma.StudentMarkWhereInput[]
   enrollmentId?: Prisma.UuidFilter<"StudentMark"> | string
   examinationSubjectId?: Prisma.UuidFilter<"StudentMark"> | string
-  obtainedMarks?: Prisma.DecimalFilter<"StudentMark"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFilter<"StudentMark"> | $Enums.StudentMarkOutcome
+  percentage?: Prisma.DecimalNullableFilter<"StudentMark"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.StringNullableFilter<"StudentMark"> | string | null
   enteredAt?: Prisma.DateTimeFilter<"StudentMark"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StudentMark"> | Date | string
@@ -268,7 +278,8 @@ export type StudentMarkOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   examinationSubjectId?: Prisma.SortOrder
-  obtainedMarks?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  percentage?: Prisma.SortOrderInput | Prisma.SortOrder
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
   enteredAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -286,7 +297,8 @@ export type StudentMarkScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"StudentMark"> | string
   enrollmentId?: Prisma.UuidWithAggregatesFilter<"StudentMark"> | string
   examinationSubjectId?: Prisma.UuidWithAggregatesFilter<"StudentMark"> | string
-  obtainedMarks?: Prisma.DecimalWithAggregatesFilter<"StudentMark"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeWithAggregatesFilter<"StudentMark"> | $Enums.StudentMarkOutcome
+  percentage?: Prisma.DecimalNullableWithAggregatesFilter<"StudentMark"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.StringNullableWithAggregatesFilter<"StudentMark"> | string | null
   enteredAt?: Prisma.DateTimeWithAggregatesFilter<"StudentMark"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"StudentMark"> | Date | string
@@ -294,7 +306,8 @@ export type StudentMarkScalarWhereWithAggregatesInput = {
 
 export type StudentMarkCreateInput = {
   id?: string
-  obtainedMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome: $Enums.StudentMarkOutcome
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: string | null
   enteredAt?: Date | string
   updatedAt?: Date | string
@@ -306,7 +319,8 @@ export type StudentMarkUncheckedCreateInput = {
   id?: string
   enrollmentId: string
   examinationSubjectId: string
-  obtainedMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome: $Enums.StudentMarkOutcome
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: string | null
   enteredAt?: Date | string
   updatedAt?: Date | string
@@ -314,7 +328,8 @@ export type StudentMarkUncheckedCreateInput = {
 
 export type StudentMarkUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -326,7 +341,8 @@ export type StudentMarkUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
   examinationSubjectId?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -336,7 +352,8 @@ export type StudentMarkCreateManyInput = {
   id?: string
   enrollmentId: string
   examinationSubjectId: string
-  obtainedMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome: $Enums.StudentMarkOutcome
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: string | null
   enteredAt?: Date | string
   updatedAt?: Date | string
@@ -344,7 +361,8 @@ export type StudentMarkCreateManyInput = {
 
 export type StudentMarkUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -354,7 +372,8 @@ export type StudentMarkUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
   examinationSubjectId?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -379,21 +398,23 @@ export type StudentMarkCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   examinationSubjectId?: Prisma.SortOrder
-  obtainedMarks?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  percentage?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
   enteredAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type StudentMarkAvgOrderByAggregateInput = {
-  obtainedMarks?: Prisma.SortOrder
+  percentage?: Prisma.SortOrder
 }
 
 export type StudentMarkMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   examinationSubjectId?: Prisma.SortOrder
-  obtainedMarks?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  percentage?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
   enteredAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -403,14 +424,15 @@ export type StudentMarkMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   examinationSubjectId?: Prisma.SortOrder
-  obtainedMarks?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  percentage?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
   enteredAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type StudentMarkSumOrderByAggregateInput = {
-  obtainedMarks?: Prisma.SortOrder
+  percentage?: Prisma.SortOrder
 }
 
 export type StudentMarkCreateNestedManyWithoutEnrollmentInput = {
@@ -497,9 +519,22 @@ export type StudentMarkUncheckedUpdateManyWithoutExaminationSubjectNestedInput =
   deleteMany?: Prisma.StudentMarkScalarWhereInput | Prisma.StudentMarkScalarWhereInput[]
 }
 
+export type EnumStudentMarkOutcomeFieldUpdateOperationsInput = {
+  set?: $Enums.StudentMarkOutcome
+}
+
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
 export type StudentMarkCreateWithoutEnrollmentInput = {
   id?: string
-  obtainedMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome: $Enums.StudentMarkOutcome
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: string | null
   enteredAt?: Date | string
   updatedAt?: Date | string
@@ -509,7 +544,8 @@ export type StudentMarkCreateWithoutEnrollmentInput = {
 export type StudentMarkUncheckedCreateWithoutEnrollmentInput = {
   id?: string
   examinationSubjectId: string
-  obtainedMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome: $Enums.StudentMarkOutcome
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: string | null
   enteredAt?: Date | string
   updatedAt?: Date | string
@@ -548,7 +584,8 @@ export type StudentMarkScalarWhereInput = {
   id?: Prisma.UuidFilter<"StudentMark"> | string
   enrollmentId?: Prisma.UuidFilter<"StudentMark"> | string
   examinationSubjectId?: Prisma.UuidFilter<"StudentMark"> | string
-  obtainedMarks?: Prisma.DecimalFilter<"StudentMark"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFilter<"StudentMark"> | $Enums.StudentMarkOutcome
+  percentage?: Prisma.DecimalNullableFilter<"StudentMark"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.StringNullableFilter<"StudentMark"> | string | null
   enteredAt?: Prisma.DateTimeFilter<"StudentMark"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StudentMark"> | Date | string
@@ -556,7 +593,8 @@ export type StudentMarkScalarWhereInput = {
 
 export type StudentMarkCreateWithoutExaminationSubjectInput = {
   id?: string
-  obtainedMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome: $Enums.StudentMarkOutcome
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: string | null
   enteredAt?: Date | string
   updatedAt?: Date | string
@@ -566,7 +604,8 @@ export type StudentMarkCreateWithoutExaminationSubjectInput = {
 export type StudentMarkUncheckedCreateWithoutExaminationSubjectInput = {
   id?: string
   enrollmentId: string
-  obtainedMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome: $Enums.StudentMarkOutcome
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: string | null
   enteredAt?: Date | string
   updatedAt?: Date | string
@@ -601,7 +640,8 @@ export type StudentMarkUpdateManyWithWhereWithoutExaminationSubjectInput = {
 export type StudentMarkCreateManyEnrollmentInput = {
   id?: string
   examinationSubjectId: string
-  obtainedMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome: $Enums.StudentMarkOutcome
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: string | null
   enteredAt?: Date | string
   updatedAt?: Date | string
@@ -609,7 +649,8 @@ export type StudentMarkCreateManyEnrollmentInput = {
 
 export type StudentMarkUpdateWithoutEnrollmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -619,7 +660,8 @@ export type StudentMarkUpdateWithoutEnrollmentInput = {
 export type StudentMarkUncheckedUpdateWithoutEnrollmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   examinationSubjectId?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -628,7 +670,8 @@ export type StudentMarkUncheckedUpdateWithoutEnrollmentInput = {
 export type StudentMarkUncheckedUpdateManyWithoutEnrollmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   examinationSubjectId?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -637,7 +680,8 @@ export type StudentMarkUncheckedUpdateManyWithoutEnrollmentInput = {
 export type StudentMarkCreateManyExaminationSubjectInput = {
   id?: string
   enrollmentId: string
-  obtainedMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome: $Enums.StudentMarkOutcome
+  percentage?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: string | null
   enteredAt?: Date | string
   updatedAt?: Date | string
@@ -645,7 +689,8 @@ export type StudentMarkCreateManyExaminationSubjectInput = {
 
 export type StudentMarkUpdateWithoutExaminationSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -655,7 +700,8 @@ export type StudentMarkUpdateWithoutExaminationSubjectInput = {
 export type StudentMarkUncheckedUpdateWithoutExaminationSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -664,7 +710,8 @@ export type StudentMarkUncheckedUpdateWithoutExaminationSubjectInput = {
 export type StudentMarkUncheckedUpdateManyWithoutExaminationSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
-  obtainedMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  outcome?: Prisma.EnumStudentMarkOutcomeFieldUpdateOperationsInput | $Enums.StudentMarkOutcome
+  percentage?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enteredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -676,7 +723,8 @@ export type StudentMarkSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   enrollmentId?: boolean
   examinationSubjectId?: boolean
-  obtainedMarks?: boolean
+  outcome?: boolean
+  percentage?: boolean
   remarks?: boolean
   enteredAt?: boolean
   updatedAt?: boolean
@@ -688,7 +736,8 @@ export type StudentMarkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   enrollmentId?: boolean
   examinationSubjectId?: boolean
-  obtainedMarks?: boolean
+  outcome?: boolean
+  percentage?: boolean
   remarks?: boolean
   enteredAt?: boolean
   updatedAt?: boolean
@@ -700,7 +749,8 @@ export type StudentMarkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   enrollmentId?: boolean
   examinationSubjectId?: boolean
-  obtainedMarks?: boolean
+  outcome?: boolean
+  percentage?: boolean
   remarks?: boolean
   enteredAt?: boolean
   updatedAt?: boolean
@@ -712,13 +762,14 @@ export type StudentMarkSelectScalar = {
   id?: boolean
   enrollmentId?: boolean
   examinationSubjectId?: boolean
-  obtainedMarks?: boolean
+  outcome?: boolean
+  percentage?: boolean
   remarks?: boolean
   enteredAt?: boolean
   updatedAt?: boolean
 }
 
-export type StudentMarkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "examinationSubjectId" | "obtainedMarks" | "remarks" | "enteredAt" | "updatedAt", ExtArgs["result"]["studentMark"]>
+export type StudentMarkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "examinationSubjectId" | "outcome" | "percentage" | "remarks" | "enteredAt" | "updatedAt", ExtArgs["result"]["studentMark"]>
 export type StudentMarkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   examinationSubject?: boolean | Prisma.ExaminationSubjectDefaultArgs<ExtArgs>
@@ -742,7 +793,8 @@ export type $StudentMarkPayload<ExtArgs extends runtime.Types.Extensions.Interna
     id: string
     enrollmentId: string
     examinationSubjectId: string
-    obtainedMarks: runtime.Decimal
+    outcome: $Enums.StudentMarkOutcome
+    percentage: runtime.Decimal | null
     remarks: string | null
     enteredAt: Date
     updatedAt: Date
@@ -1174,7 +1226,8 @@ export interface StudentMarkFieldRefs {
   readonly id: Prisma.FieldRef<"StudentMark", 'String'>
   readonly enrollmentId: Prisma.FieldRef<"StudentMark", 'String'>
   readonly examinationSubjectId: Prisma.FieldRef<"StudentMark", 'String'>
-  readonly obtainedMarks: Prisma.FieldRef<"StudentMark", 'Decimal'>
+  readonly outcome: Prisma.FieldRef<"StudentMark", 'StudentMarkOutcome'>
+  readonly percentage: Prisma.FieldRef<"StudentMark", 'Decimal'>
   readonly remarks: Prisma.FieldRef<"StudentMark", 'String'>
   readonly enteredAt: Prisma.FieldRef<"StudentMark", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"StudentMark", 'DateTime'>

@@ -30,9 +30,7 @@ export type Gender = (typeof Gender)[keyof typeof Gender]
 
 export const AttendanceStatus = {
   PRESENT: 'PRESENT',
-  ABSENT: 'ABSENT',
-  LATE: 'LATE',
-  EXCUSED: 'EXCUSED'
+  ABSENT: 'ABSENT'
 } as const
 
 export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof AttendanceStatus]
@@ -45,6 +43,24 @@ export const ResultStatus = {
 } as const
 
 export type ResultStatus = (typeof ResultStatus)[keyof typeof ResultStatus]
+
+
+export const ExaminationStatus = {
+  DRAFT: 'DRAFT',
+  OPEN: 'OPEN',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type ExaminationStatus = (typeof ExaminationStatus)[keyof typeof ExaminationStatus]
+
+
+export const StudentMarkOutcome = {
+  PERCENTAGE: 'PERCENTAGE',
+  ABSENT: 'ABSENT',
+  EXEMPT: 'EXEMPT'
+} as const
+
+export type StudentMarkOutcome = (typeof StudentMarkOutcome)[keyof typeof StudentMarkOutcome]
 
 
 export const PromotionItemStatus = {

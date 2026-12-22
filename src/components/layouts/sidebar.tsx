@@ -21,10 +21,12 @@ import {
 } from "lucide-react";
 import Logo from "./logo";
 
-const menuItems = [
+type SidebarRole = "ADMIN" | "TEACHER" | "STUDENT" | "GUARDIAN";
+
+const adminMenuItems = [
   {
     title: "Dashboard",
-    href: "/dashboard",
+    href: "/dashboard/admin",
     icon: LayoutDashboard,
   },
   {
@@ -74,7 +76,7 @@ const menuItems = [
   },
   {
     title: "Examination",
-    href: "/management/examination",
+    href: "/management/exam",
     icon: ClipboardList,
   },
   {
@@ -84,14 +86,99 @@ const menuItems = [
   },
 ];
 
+const roleMenuItems: Record<
+  SidebarRole,
+  { title: string; href: string; icon: typeof LayoutDashboard }[]
+> = {
+  ADMIN: adminMenuItems,
+  TEACHER: [
+    {
+      title: "Dashboard",
+      href: "/dashboard/teacher",
+      icon: LayoutDashboard,
+    },
+    {
+      title: "My Profile",
+      href: "/dashboard/teacher/profile",
+      icon: UserRound,
+    },
+    {
+      title: "My Teaching Assignments",
+      href: "/dashboard/teacher/assignments",
+      icon: ClipboardList,
+    },
+    {
+      title: "My Students",
+      href: "/dashboard/teacher/students",
+      icon: Users,
+    },
+    {
+      title: "Class Routine",
+      href: "/dashboard/teacher/routine",
+      icon: ClipboardList,
+    },
+    {
+      title: "Attendance",
+      href: "/dashboard/teacher/attendance",
+      icon: CalendarCheck,
+    },
+    {
+      title: "Exams & Results",
+      href: "/dashboard/teacher/exams-results",
+      icon: Award,
+    },
+    {
+      title: "Academic Calendar",
+      href: "/dashboard/teacher/calendar",
+      icon: CalendarCheck,
+    },
+    {
+      title: "Announcements",
+      href: "/dashboard/teacher/announcements",
+      icon: Megaphone,
+    },
+  ],
+  STUDENT: [
+    {
+      title: "Dashboard",
+      href: "/dashboard/student",
+      icon: LayoutDashboard,
+    },
+  ],
+  GUARDIAN: [
+    {
+      title: "Dashboard",
+      href: "/dashboard/guardian",
+      icon: LayoutDashboard,
+    },
+    {
+      title: "My Children",
+      href: "/dashboard/guardian/children",
+      icon: Users,
+    },
+    {
+      title: "Attendance",
+      href: "/dashboard/guardian/attendance",
+      icon: CalendarCheck,
+    },
+  ],
+};
+
 type SidebarProps = {
   mobileOpen?: boolean;
   onClose?: () => void;
   onOpen?: () => void;
+  role: SidebarRole;
 };
 
-export default function Sidebar({ mobileOpen, onClose, onOpen }: SidebarProps) {
+export default function Sidebar({
+  mobileOpen,
+  onClose,
+  onOpen,
+  role,
+}: SidebarProps) {
   const pathname = usePathname();
+  const menuItems = roleMenuItems[role];
 
   const [collapsed, setCollapsed] = useState(false);
   const [internalMobileOpen, setInternalMobileOpen] = useState(false);
@@ -175,10 +262,15 @@ export default function Sidebar({ mobileOpen, onClose, onOpen }: SidebarProps) {
             {menuItems.map((item) => {
               const Icon = item.icon;
 
-              const isActive =
-                pathname === item.href ||
-                (item.href !== "/dashboard" &&
-                  pathname.startsWith(`${item.href}/`));
+              const isDashboardItem =
+                item.href === "/dashboard/admin" ||
+                item.href === "/dashboard/teacher" ||
+                item.href === "/dashboard/student" ||
+                item.href === "/dashboard/guardian";
+              const isActive = isDashboardItem
+                ? pathname === item.href
+                : pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
 
               return (
                 <Link

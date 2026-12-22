@@ -408,6 +408,7 @@ export const ModelName = {
   Subject: 'Subject',
   ClassSubject: 'ClassSubject',
   Enrollment: 'Enrollment',
+  AttendanceSubmission: 'AttendanceSubmission',
   TeacherAssignment: 'TeacherAssignment',
   Period: 'Period',
   TimetableEntry: 'TimetableEntry',
@@ -440,7 +441,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "student" | "guardian" | "studentGuardian" | "teacher" | "academicYear" | "class" | "section" | "subject" | "classSubject" | "enrollment" | "teacherAssignment" | "period" | "timetableEntry" | "attendance" | "examination" | "examinationClass" | "examinationSubject" | "studentMark" | "annualResult" | "promotionBatch" | "promotionBatchItem" | "announcement" | "announcementRoleAudience" | "announcementClassAudience" | "admissionApplication" | "admissionDocument" | "admissionPayment"
+    modelProps: "user" | "student" | "guardian" | "studentGuardian" | "teacher" | "academicYear" | "class" | "section" | "subject" | "classSubject" | "enrollment" | "attendanceSubmission" | "teacherAssignment" | "period" | "timetableEntry" | "attendance" | "examination" | "examinationClass" | "examinationSubject" | "studentMark" | "annualResult" | "promotionBatch" | "promotionBatchItem" | "announcement" | "announcementRoleAudience" | "announcementClassAudience" | "admissionApplication" | "admissionDocument" | "admissionPayment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1255,6 +1256,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EnrollmentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EnrollmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    AttendanceSubmission: {
+      payload: Prisma.$AttendanceSubmissionPayload<ExtArgs>
+      fields: Prisma.AttendanceSubmissionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AttendanceSubmissionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AttendanceSubmissionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload>
+        }
+        findFirst: {
+          args: Prisma.AttendanceSubmissionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AttendanceSubmissionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload>
+        }
+        findMany: {
+          args: Prisma.AttendanceSubmissionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload>[]
+        }
+        create: {
+          args: Prisma.AttendanceSubmissionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload>
+        }
+        createMany: {
+          args: Prisma.AttendanceSubmissionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AttendanceSubmissionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload>[]
+        }
+        delete: {
+          args: Prisma.AttendanceSubmissionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload>
+        }
+        update: {
+          args: Prisma.AttendanceSubmissionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AttendanceSubmissionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AttendanceSubmissionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AttendanceSubmissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AttendanceSubmissionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AttendanceSubmissionPayload>
+        }
+        aggregate: {
+          args: Prisma.AttendanceSubmissionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAttendanceSubmission>
+        }
+        groupBy: {
+          args: Prisma.AttendanceSubmissionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AttendanceSubmissionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AttendanceSubmissionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AttendanceSubmissionCountAggregateOutputType> | number
         }
       }
     }
@@ -2706,6 +2781,18 @@ export const EnrollmentScalarFieldEnum = {
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
 
 
+export const AttendanceSubmissionScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  sectionId: 'sectionId',
+  attendanceDate: 'attendanceDate',
+  submittedByTeacherId: 'submittedByTeacherId',
+  submittedAt: 'submittedAt'
+} as const
+
+export type AttendanceSubmissionScalarFieldEnum = (typeof AttendanceSubmissionScalarFieldEnum)[keyof typeof AttendanceSubmissionScalarFieldEnum]
+
+
 export const TeacherAssignmentScalarFieldEnum = {
   id: 'id',
   teacherId: 'teacherId',
@@ -2745,6 +2832,7 @@ export type TimetableEntryScalarFieldEnum = (typeof TimetableEntryScalarFieldEnu
 export const AttendanceScalarFieldEnum = {
   id: 'id',
   enrollmentId: 'enrollmentId',
+  submissionId: 'submissionId',
   attendanceDate: 'attendanceDate',
   status: 'status',
   remarks: 'remarks',
@@ -2761,6 +2849,7 @@ export const ExaminationScalarFieldEnum = {
   name: 'name',
   startDate: 'startDate',
   endDate: 'endDate',
+  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2781,8 +2870,6 @@ export const ExaminationSubjectScalarFieldEnum = {
   id: 'id',
   examinationClassId: 'examinationClassId',
   subjectId: 'subjectId',
-  maxMarks: 'maxMarks',
-  passMarks: 'passMarks',
   isOptional: 'isOptional'
 } as const
 
@@ -2793,7 +2880,8 @@ export const StudentMarkScalarFieldEnum = {
   id: 'id',
   enrollmentId: 'enrollmentId',
   examinationSubjectId: 'examinationSubjectId',
-  obtainedMarks: 'obtainedMarks',
+  outcome: 'outcome',
+  percentage: 'percentage',
   remarks: 'remarks',
   enteredAt: 'enteredAt',
   updatedAt: 'updatedAt'
@@ -3092,6 +3180,34 @@ export type ListEnumAttendanceStatusFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'ExaminationStatus'
+ */
+export type EnumExaminationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExaminationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ExaminationStatus[]'
+ */
+export type ListEnumExaminationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExaminationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StudentMarkOutcome'
+ */
+export type EnumStudentMarkOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StudentMarkOutcome'>
+    
+
+
+/**
+ * Reference to a field of type 'StudentMarkOutcome[]'
+ */
+export type ListEnumStudentMarkOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StudentMarkOutcome[]'>
+    
+
+
+/**
  * Reference to a field of type 'Decimal'
  */
 export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
@@ -3364,6 +3480,7 @@ export type GlobalOmitConfig = {
   subject?: Prisma.SubjectOmit
   classSubject?: Prisma.ClassSubjectOmit
   enrollment?: Prisma.EnrollmentOmit
+  attendanceSubmission?: Prisma.AttendanceSubmissionOmit
   teacherAssignment?: Prisma.TeacherAssignmentOmit
   period?: Prisma.PeriodOmit
   timetableEntry?: Prisma.TimetableEntryOmit

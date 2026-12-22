@@ -27,6 +27,7 @@ export type AggregateAttendance = {
 export type AttendanceMinAggregateOutputType = {
   id: string | null
   enrollmentId: string | null
+  submissionId: string | null
   attendanceDate: Date | null
   status: $Enums.AttendanceStatus | null
   remarks: string | null
@@ -37,6 +38,7 @@ export type AttendanceMinAggregateOutputType = {
 export type AttendanceMaxAggregateOutputType = {
   id: string | null
   enrollmentId: string | null
+  submissionId: string | null
   attendanceDate: Date | null
   status: $Enums.AttendanceStatus | null
   remarks: string | null
@@ -47,6 +49,7 @@ export type AttendanceMaxAggregateOutputType = {
 export type AttendanceCountAggregateOutputType = {
   id: number
   enrollmentId: number
+  submissionId: number
   attendanceDate: number
   status: number
   remarks: number
@@ -59,6 +62,7 @@ export type AttendanceCountAggregateOutputType = {
 export type AttendanceMinAggregateInputType = {
   id?: true
   enrollmentId?: true
+  submissionId?: true
   attendanceDate?: true
   status?: true
   remarks?: true
@@ -69,6 +73,7 @@ export type AttendanceMinAggregateInputType = {
 export type AttendanceMaxAggregateInputType = {
   id?: true
   enrollmentId?: true
+  submissionId?: true
   attendanceDate?: true
   status?: true
   remarks?: true
@@ -79,6 +84,7 @@ export type AttendanceMaxAggregateInputType = {
 export type AttendanceCountAggregateInputType = {
   id?: true
   enrollmentId?: true
+  submissionId?: true
   attendanceDate?: true
   status?: true
   remarks?: true
@@ -162,6 +168,7 @@ export type AttendanceGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 export type AttendanceGroupByOutputType = {
   id: string
   enrollmentId: string
+  submissionId: string | null
   attendanceDate: Date
   status: $Enums.AttendanceStatus
   remarks: string | null
@@ -193,23 +200,27 @@ export type AttendanceWhereInput = {
   NOT?: Prisma.AttendanceWhereInput | Prisma.AttendanceWhereInput[]
   id?: Prisma.UuidFilter<"Attendance"> | string
   enrollmentId?: Prisma.UuidFilter<"Attendance"> | string
+  submissionId?: Prisma.UuidNullableFilter<"Attendance"> | string | null
   attendanceDate?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   status?: Prisma.EnumAttendanceStatusFilter<"Attendance"> | $Enums.AttendanceStatus
   remarks?: Prisma.StringNullableFilter<"Attendance"> | string | null
   submittedAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
+  submission?: Prisma.XOR<Prisma.AttendanceSubmissionNullableScalarRelationFilter, Prisma.AttendanceSubmissionWhereInput> | null
 }
 
 export type AttendanceOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  submissionId?: Prisma.SortOrderInput | Prisma.SortOrder
   attendanceDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   enrollment?: Prisma.EnrollmentOrderByWithRelationInput
+  submission?: Prisma.AttendanceSubmissionOrderByWithRelationInput
 }
 
 export type AttendanceWhereUniqueInput = Prisma.AtLeast<{
@@ -219,17 +230,20 @@ export type AttendanceWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.AttendanceWhereInput[]
   NOT?: Prisma.AttendanceWhereInput | Prisma.AttendanceWhereInput[]
   enrollmentId?: Prisma.UuidFilter<"Attendance"> | string
+  submissionId?: Prisma.UuidNullableFilter<"Attendance"> | string | null
   attendanceDate?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   status?: Prisma.EnumAttendanceStatusFilter<"Attendance"> | $Enums.AttendanceStatus
   remarks?: Prisma.StringNullableFilter<"Attendance"> | string | null
   submittedAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
+  submission?: Prisma.XOR<Prisma.AttendanceSubmissionNullableScalarRelationFilter, Prisma.AttendanceSubmissionWhereInput> | null
 }, "id" | "enrollmentId_attendanceDate">
 
 export type AttendanceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  submissionId?: Prisma.SortOrderInput | Prisma.SortOrder
   attendanceDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -246,6 +260,7 @@ export type AttendanceScalarWhereWithAggregatesInput = {
   NOT?: Prisma.AttendanceScalarWhereWithAggregatesInput | Prisma.AttendanceScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Attendance"> | string
   enrollmentId?: Prisma.UuidWithAggregatesFilter<"Attendance"> | string
+  submissionId?: Prisma.UuidNullableWithAggregatesFilter<"Attendance"> | string | null
   attendanceDate?: Prisma.DateTimeWithAggregatesFilter<"Attendance"> | Date | string
   status?: Prisma.EnumAttendanceStatusWithAggregatesFilter<"Attendance"> | $Enums.AttendanceStatus
   remarks?: Prisma.StringNullableWithAggregatesFilter<"Attendance"> | string | null
@@ -261,11 +276,13 @@ export type AttendanceCreateInput = {
   submittedAt?: Date | string
   createdAt?: Date | string
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceInput
+  submission?: Prisma.AttendanceSubmissionCreateNestedOneWithoutAttendanceInput
 }
 
 export type AttendanceUncheckedCreateInput = {
   id?: string
   enrollmentId: string
+  submissionId?: string | null
   attendanceDate: Date | string
   status: $Enums.AttendanceStatus
   remarks?: string | null
@@ -281,11 +298,13 @@ export type AttendanceUpdateInput = {
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceNestedInput
+  submission?: Prisma.AttendanceSubmissionUpdateOneWithoutAttendanceNestedInput
 }
 
 export type AttendanceUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  submissionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendanceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -296,6 +315,7 @@ export type AttendanceUncheckedUpdateInput = {
 export type AttendanceCreateManyInput = {
   id?: string
   enrollmentId: string
+  submissionId?: string | null
   attendanceDate: Date | string
   status: $Enums.AttendanceStatus
   remarks?: string | null
@@ -315,6 +335,7 @@ export type AttendanceUpdateManyMutationInput = {
 export type AttendanceUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  submissionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendanceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -340,6 +361,7 @@ export type AttendanceEnrollmentIdAttendanceDateCompoundUniqueInput = {
 export type AttendanceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  submissionId?: Prisma.SortOrder
   attendanceDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
@@ -350,6 +372,7 @@ export type AttendanceCountOrderByAggregateInput = {
 export type AttendanceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  submissionId?: Prisma.SortOrder
   attendanceDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
@@ -360,6 +383,7 @@ export type AttendanceMaxOrderByAggregateInput = {
 export type AttendanceMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
+  submissionId?: Prisma.SortOrder
   attendanceDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
@@ -409,6 +433,48 @@ export type AttendanceUncheckedUpdateManyWithoutEnrollmentNestedInput = {
   deleteMany?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
 }
 
+export type AttendanceCreateNestedManyWithoutSubmissionInput = {
+  create?: Prisma.XOR<Prisma.AttendanceCreateWithoutSubmissionInput, Prisma.AttendanceUncheckedCreateWithoutSubmissionInput> | Prisma.AttendanceCreateWithoutSubmissionInput[] | Prisma.AttendanceUncheckedCreateWithoutSubmissionInput[]
+  connectOrCreate?: Prisma.AttendanceCreateOrConnectWithoutSubmissionInput | Prisma.AttendanceCreateOrConnectWithoutSubmissionInput[]
+  createMany?: Prisma.AttendanceCreateManySubmissionInputEnvelope
+  connect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+}
+
+export type AttendanceUncheckedCreateNestedManyWithoutSubmissionInput = {
+  create?: Prisma.XOR<Prisma.AttendanceCreateWithoutSubmissionInput, Prisma.AttendanceUncheckedCreateWithoutSubmissionInput> | Prisma.AttendanceCreateWithoutSubmissionInput[] | Prisma.AttendanceUncheckedCreateWithoutSubmissionInput[]
+  connectOrCreate?: Prisma.AttendanceCreateOrConnectWithoutSubmissionInput | Prisma.AttendanceCreateOrConnectWithoutSubmissionInput[]
+  createMany?: Prisma.AttendanceCreateManySubmissionInputEnvelope
+  connect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+}
+
+export type AttendanceUpdateManyWithoutSubmissionNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceCreateWithoutSubmissionInput, Prisma.AttendanceUncheckedCreateWithoutSubmissionInput> | Prisma.AttendanceCreateWithoutSubmissionInput[] | Prisma.AttendanceUncheckedCreateWithoutSubmissionInput[]
+  connectOrCreate?: Prisma.AttendanceCreateOrConnectWithoutSubmissionInput | Prisma.AttendanceCreateOrConnectWithoutSubmissionInput[]
+  upsert?: Prisma.AttendanceUpsertWithWhereUniqueWithoutSubmissionInput | Prisma.AttendanceUpsertWithWhereUniqueWithoutSubmissionInput[]
+  createMany?: Prisma.AttendanceCreateManySubmissionInputEnvelope
+  set?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  disconnect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  delete?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  connect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  update?: Prisma.AttendanceUpdateWithWhereUniqueWithoutSubmissionInput | Prisma.AttendanceUpdateWithWhereUniqueWithoutSubmissionInput[]
+  updateMany?: Prisma.AttendanceUpdateManyWithWhereWithoutSubmissionInput | Prisma.AttendanceUpdateManyWithWhereWithoutSubmissionInput[]
+  deleteMany?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
+}
+
+export type AttendanceUncheckedUpdateManyWithoutSubmissionNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceCreateWithoutSubmissionInput, Prisma.AttendanceUncheckedCreateWithoutSubmissionInput> | Prisma.AttendanceCreateWithoutSubmissionInput[] | Prisma.AttendanceUncheckedCreateWithoutSubmissionInput[]
+  connectOrCreate?: Prisma.AttendanceCreateOrConnectWithoutSubmissionInput | Prisma.AttendanceCreateOrConnectWithoutSubmissionInput[]
+  upsert?: Prisma.AttendanceUpsertWithWhereUniqueWithoutSubmissionInput | Prisma.AttendanceUpsertWithWhereUniqueWithoutSubmissionInput[]
+  createMany?: Prisma.AttendanceCreateManySubmissionInputEnvelope
+  set?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  disconnect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  delete?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  connect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  update?: Prisma.AttendanceUpdateWithWhereUniqueWithoutSubmissionInput | Prisma.AttendanceUpdateWithWhereUniqueWithoutSubmissionInput[]
+  updateMany?: Prisma.AttendanceUpdateManyWithWhereWithoutSubmissionInput | Prisma.AttendanceUpdateManyWithWhereWithoutSubmissionInput[]
+  deleteMany?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
+}
+
 export type EnumAttendanceStatusFieldUpdateOperationsInput = {
   set?: $Enums.AttendanceStatus
 }
@@ -420,10 +486,12 @@ export type AttendanceCreateWithoutEnrollmentInput = {
   remarks?: string | null
   submittedAt?: Date | string
   createdAt?: Date | string
+  submission?: Prisma.AttendanceSubmissionCreateNestedOneWithoutAttendanceInput
 }
 
 export type AttendanceUncheckedCreateWithoutEnrollmentInput = {
   id?: string
+  submissionId?: string | null
   attendanceDate: Date | string
   status: $Enums.AttendanceStatus
   remarks?: string | null
@@ -463,6 +531,7 @@ export type AttendanceScalarWhereInput = {
   NOT?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
   id?: Prisma.UuidFilter<"Attendance"> | string
   enrollmentId?: Prisma.UuidFilter<"Attendance"> | string
+  submissionId?: Prisma.UuidNullableFilter<"Attendance"> | string | null
   attendanceDate?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   status?: Prisma.EnumAttendanceStatusFilter<"Attendance"> | $Enums.AttendanceStatus
   remarks?: Prisma.StringNullableFilter<"Attendance"> | string | null
@@ -470,8 +539,55 @@ export type AttendanceScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
 }
 
+export type AttendanceCreateWithoutSubmissionInput = {
+  id?: string
+  attendanceDate: Date | string
+  status: $Enums.AttendanceStatus
+  remarks?: string | null
+  submittedAt?: Date | string
+  createdAt?: Date | string
+  enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceInput
+}
+
+export type AttendanceUncheckedCreateWithoutSubmissionInput = {
+  id?: string
+  enrollmentId: string
+  attendanceDate: Date | string
+  status: $Enums.AttendanceStatus
+  remarks?: string | null
+  submittedAt?: Date | string
+  createdAt?: Date | string
+}
+
+export type AttendanceCreateOrConnectWithoutSubmissionInput = {
+  where: Prisma.AttendanceWhereUniqueInput
+  create: Prisma.XOR<Prisma.AttendanceCreateWithoutSubmissionInput, Prisma.AttendanceUncheckedCreateWithoutSubmissionInput>
+}
+
+export type AttendanceCreateManySubmissionInputEnvelope = {
+  data: Prisma.AttendanceCreateManySubmissionInput | Prisma.AttendanceCreateManySubmissionInput[]
+  skipDuplicates?: boolean
+}
+
+export type AttendanceUpsertWithWhereUniqueWithoutSubmissionInput = {
+  where: Prisma.AttendanceWhereUniqueInput
+  update: Prisma.XOR<Prisma.AttendanceUpdateWithoutSubmissionInput, Prisma.AttendanceUncheckedUpdateWithoutSubmissionInput>
+  create: Prisma.XOR<Prisma.AttendanceCreateWithoutSubmissionInput, Prisma.AttendanceUncheckedCreateWithoutSubmissionInput>
+}
+
+export type AttendanceUpdateWithWhereUniqueWithoutSubmissionInput = {
+  where: Prisma.AttendanceWhereUniqueInput
+  data: Prisma.XOR<Prisma.AttendanceUpdateWithoutSubmissionInput, Prisma.AttendanceUncheckedUpdateWithoutSubmissionInput>
+}
+
+export type AttendanceUpdateManyWithWhereWithoutSubmissionInput = {
+  where: Prisma.AttendanceScalarWhereInput
+  data: Prisma.XOR<Prisma.AttendanceUpdateManyMutationInput, Prisma.AttendanceUncheckedUpdateManyWithoutSubmissionInput>
+}
+
 export type AttendanceCreateManyEnrollmentInput = {
   id?: string
+  submissionId?: string | null
   attendanceDate: Date | string
   status: $Enums.AttendanceStatus
   remarks?: string | null
@@ -486,10 +602,12 @@ export type AttendanceUpdateWithoutEnrollmentInput = {
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submission?: Prisma.AttendanceSubmissionUpdateOneWithoutAttendanceNestedInput
 }
 
 export type AttendanceUncheckedUpdateWithoutEnrollmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  submissionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attendanceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -499,6 +617,47 @@ export type AttendanceUncheckedUpdateWithoutEnrollmentInput = {
 
 export type AttendanceUncheckedUpdateManyWithoutEnrollmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  submissionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendanceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AttendanceCreateManySubmissionInput = {
+  id?: string
+  enrollmentId: string
+  attendanceDate: Date | string
+  status: $Enums.AttendanceStatus
+  remarks?: string | null
+  submittedAt?: Date | string
+  createdAt?: Date | string
+}
+
+export type AttendanceUpdateWithoutSubmissionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  attendanceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceNestedInput
+}
+
+export type AttendanceUncheckedUpdateWithoutSubmissionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  attendanceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AttendanceUncheckedUpdateManyWithoutSubmissionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
   attendanceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -511,39 +670,46 @@ export type AttendanceUncheckedUpdateManyWithoutEnrollmentInput = {
 export type AttendanceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   enrollmentId?: boolean
+  submissionId?: boolean
   attendanceDate?: boolean
   status?: boolean
   remarks?: boolean
   submittedAt?: boolean
   createdAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  submission?: boolean | Prisma.Attendance$submissionArgs<ExtArgs>
 }, ExtArgs["result"]["attendance"]>
 
 export type AttendanceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   enrollmentId?: boolean
+  submissionId?: boolean
   attendanceDate?: boolean
   status?: boolean
   remarks?: boolean
   submittedAt?: boolean
   createdAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  submission?: boolean | Prisma.Attendance$submissionArgs<ExtArgs>
 }, ExtArgs["result"]["attendance"]>
 
 export type AttendanceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   enrollmentId?: boolean
+  submissionId?: boolean
   attendanceDate?: boolean
   status?: boolean
   remarks?: boolean
   submittedAt?: boolean
   createdAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  submission?: boolean | Prisma.Attendance$submissionArgs<ExtArgs>
 }, ExtArgs["result"]["attendance"]>
 
 export type AttendanceSelectScalar = {
   id?: boolean
   enrollmentId?: boolean
+  submissionId?: boolean
   attendanceDate?: boolean
   status?: boolean
   remarks?: boolean
@@ -551,25 +717,30 @@ export type AttendanceSelectScalar = {
   createdAt?: boolean
 }
 
-export type AttendanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "attendanceDate" | "status" | "remarks" | "submittedAt" | "createdAt", ExtArgs["result"]["attendance"]>
+export type AttendanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "submissionId" | "attendanceDate" | "status" | "remarks" | "submittedAt" | "createdAt", ExtArgs["result"]["attendance"]>
 export type AttendanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  submission?: boolean | Prisma.Attendance$submissionArgs<ExtArgs>
 }
 export type AttendanceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  submission?: boolean | Prisma.Attendance$submissionArgs<ExtArgs>
 }
 export type AttendanceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  submission?: boolean | Prisma.Attendance$submissionArgs<ExtArgs>
 }
 
 export type $AttendancePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Attendance"
   objects: {
     enrollment: Prisma.$EnrollmentPayload<ExtArgs>
+    submission: Prisma.$AttendanceSubmissionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     enrollmentId: string
+    submissionId: string | null
     attendanceDate: Date
     status: $Enums.AttendanceStatus
     remarks: string | null
@@ -970,6 +1141,7 @@ readonly fields: AttendanceFieldRefs;
 export interface Prisma__AttendanceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   enrollment<T extends Prisma.EnrollmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnrollmentDefaultArgs<ExtArgs>>): Prisma.Prisma__EnrollmentClient<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  submission<T extends Prisma.Attendance$submissionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Attendance$submissionArgs<ExtArgs>>): Prisma.Prisma__AttendanceSubmissionClient<runtime.Types.Result.GetResult<Prisma.$AttendanceSubmissionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1001,6 +1173,7 @@ export interface Prisma__AttendanceClient<T, Null = never, ExtArgs extends runti
 export interface AttendanceFieldRefs {
   readonly id: Prisma.FieldRef<"Attendance", 'String'>
   readonly enrollmentId: Prisma.FieldRef<"Attendance", 'String'>
+  readonly submissionId: Prisma.FieldRef<"Attendance", 'String'>
   readonly attendanceDate: Prisma.FieldRef<"Attendance", 'DateTime'>
   readonly status: Prisma.FieldRef<"Attendance", 'AttendanceStatus'>
   readonly remarks: Prisma.FieldRef<"Attendance", 'String'>
@@ -1404,6 +1577,25 @@ export type AttendanceDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Attendances to delete.
    */
   limit?: number
+}
+
+/**
+ * Attendance.submission
+ */
+export type Attendance$submissionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AttendanceSubmission
+   */
+  select?: Prisma.AttendanceSubmissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AttendanceSubmission
+   */
+  omit?: Prisma.AttendanceSubmissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AttendanceSubmissionInclude<ExtArgs> | null
+  where?: Prisma.AttendanceSubmissionWhereInput
 }
 
 /**

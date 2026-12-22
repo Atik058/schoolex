@@ -20,28 +20,14 @@ export type ExaminationSubjectModel = runtime.Types.Result.DefaultSelection<Pris
 
 export type AggregateExaminationSubject = {
   _count: ExaminationSubjectCountAggregateOutputType | null
-  _avg: ExaminationSubjectAvgAggregateOutputType | null
-  _sum: ExaminationSubjectSumAggregateOutputType | null
   _min: ExaminationSubjectMinAggregateOutputType | null
   _max: ExaminationSubjectMaxAggregateOutputType | null
-}
-
-export type ExaminationSubjectAvgAggregateOutputType = {
-  maxMarks: runtime.Decimal | null
-  passMarks: runtime.Decimal | null
-}
-
-export type ExaminationSubjectSumAggregateOutputType = {
-  maxMarks: runtime.Decimal | null
-  passMarks: runtime.Decimal | null
 }
 
 export type ExaminationSubjectMinAggregateOutputType = {
   id: string | null
   examinationClassId: string | null
   subjectId: string | null
-  maxMarks: runtime.Decimal | null
-  passMarks: runtime.Decimal | null
   isOptional: boolean | null
 }
 
@@ -49,8 +35,6 @@ export type ExaminationSubjectMaxAggregateOutputType = {
   id: string | null
   examinationClassId: string | null
   subjectId: string | null
-  maxMarks: runtime.Decimal | null
-  passMarks: runtime.Decimal | null
   isOptional: boolean | null
 }
 
@@ -58,29 +42,15 @@ export type ExaminationSubjectCountAggregateOutputType = {
   id: number
   examinationClassId: number
   subjectId: number
-  maxMarks: number
-  passMarks: number
   isOptional: number
   _all: number
 }
 
 
-export type ExaminationSubjectAvgAggregateInputType = {
-  maxMarks?: true
-  passMarks?: true
-}
-
-export type ExaminationSubjectSumAggregateInputType = {
-  maxMarks?: true
-  passMarks?: true
-}
-
 export type ExaminationSubjectMinAggregateInputType = {
   id?: true
   examinationClassId?: true
   subjectId?: true
-  maxMarks?: true
-  passMarks?: true
   isOptional?: true
 }
 
@@ -88,8 +58,6 @@ export type ExaminationSubjectMaxAggregateInputType = {
   id?: true
   examinationClassId?: true
   subjectId?: true
-  maxMarks?: true
-  passMarks?: true
   isOptional?: true
 }
 
@@ -97,8 +65,6 @@ export type ExaminationSubjectCountAggregateInputType = {
   id?: true
   examinationClassId?: true
   subjectId?: true
-  maxMarks?: true
-  passMarks?: true
   isOptional?: true
   _all?: true
 }
@@ -141,18 +107,6 @@ export type ExaminationSubjectAggregateArgs<ExtArgs extends runtime.Types.Extens
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: ExaminationSubjectAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: ExaminationSubjectSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: ExaminationSubjectMinAggregateInputType
@@ -183,8 +137,6 @@ export type ExaminationSubjectGroupByArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   _count?: ExaminationSubjectCountAggregateInputType | true
-  _avg?: ExaminationSubjectAvgAggregateInputType
-  _sum?: ExaminationSubjectSumAggregateInputType
   _min?: ExaminationSubjectMinAggregateInputType
   _max?: ExaminationSubjectMaxAggregateInputType
 }
@@ -193,12 +145,8 @@ export type ExaminationSubjectGroupByOutputType = {
   id: string
   examinationClassId: string
   subjectId: string
-  maxMarks: runtime.Decimal
-  passMarks: runtime.Decimal | null
   isOptional: boolean
   _count: ExaminationSubjectCountAggregateOutputType | null
-  _avg: ExaminationSubjectAvgAggregateOutputType | null
-  _sum: ExaminationSubjectSumAggregateOutputType | null
   _min: ExaminationSubjectMinAggregateOutputType | null
   _max: ExaminationSubjectMaxAggregateOutputType | null
 }
@@ -225,8 +173,6 @@ export type ExaminationSubjectWhereInput = {
   id?: Prisma.UuidFilter<"ExaminationSubject"> | string
   examinationClassId?: Prisma.UuidFilter<"ExaminationSubject"> | string
   subjectId?: Prisma.UuidFilter<"ExaminationSubject"> | string
-  maxMarks?: Prisma.DecimalFilter<"ExaminationSubject"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.DecimalNullableFilter<"ExaminationSubject"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFilter<"ExaminationSubject"> | boolean
   examinationClass?: Prisma.XOR<Prisma.ExaminationClassScalarRelationFilter, Prisma.ExaminationClassWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectScalarRelationFilter, Prisma.SubjectWhereInput>
@@ -237,8 +183,6 @@ export type ExaminationSubjectOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   examinationClassId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxMarks?: Prisma.SortOrder
-  passMarks?: Prisma.SortOrderInput | Prisma.SortOrder
   isOptional?: Prisma.SortOrder
   examinationClass?: Prisma.ExaminationClassOrderByWithRelationInput
   subject?: Prisma.SubjectOrderByWithRelationInput
@@ -253,8 +197,6 @@ export type ExaminationSubjectWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ExaminationSubjectWhereInput | Prisma.ExaminationSubjectWhereInput[]
   examinationClassId?: Prisma.UuidFilter<"ExaminationSubject"> | string
   subjectId?: Prisma.UuidFilter<"ExaminationSubject"> | string
-  maxMarks?: Prisma.DecimalFilter<"ExaminationSubject"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.DecimalNullableFilter<"ExaminationSubject"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFilter<"ExaminationSubject"> | boolean
   examinationClass?: Prisma.XOR<Prisma.ExaminationClassScalarRelationFilter, Prisma.ExaminationClassWhereInput>
   subject?: Prisma.XOR<Prisma.SubjectScalarRelationFilter, Prisma.SubjectWhereInput>
@@ -265,14 +207,10 @@ export type ExaminationSubjectOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   examinationClassId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxMarks?: Prisma.SortOrder
-  passMarks?: Prisma.SortOrderInput | Prisma.SortOrder
   isOptional?: Prisma.SortOrder
   _count?: Prisma.ExaminationSubjectCountOrderByAggregateInput
-  _avg?: Prisma.ExaminationSubjectAvgOrderByAggregateInput
   _max?: Prisma.ExaminationSubjectMaxOrderByAggregateInput
   _min?: Prisma.ExaminationSubjectMinOrderByAggregateInput
-  _sum?: Prisma.ExaminationSubjectSumOrderByAggregateInput
 }
 
 export type ExaminationSubjectScalarWhereWithAggregatesInput = {
@@ -282,15 +220,11 @@ export type ExaminationSubjectScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"ExaminationSubject"> | string
   examinationClassId?: Prisma.UuidWithAggregatesFilter<"ExaminationSubject"> | string
   subjectId?: Prisma.UuidWithAggregatesFilter<"ExaminationSubject"> | string
-  maxMarks?: Prisma.DecimalWithAggregatesFilter<"ExaminationSubject"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.DecimalNullableWithAggregatesFilter<"ExaminationSubject"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolWithAggregatesFilter<"ExaminationSubject"> | boolean
 }
 
 export type ExaminationSubjectCreateInput = {
   id?: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
   examinationClass: Prisma.ExaminationClassCreateNestedOneWithoutSubjectsInput
   subject: Prisma.SubjectCreateNestedOneWithoutExaminationSubjectsInput
@@ -301,16 +235,12 @@ export type ExaminationSubjectUncheckedCreateInput = {
   id?: string
   examinationClassId: string
   subjectId: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
   marks?: Prisma.StudentMarkUncheckedCreateNestedManyWithoutExaminationSubjectInput
 }
 
 export type ExaminationSubjectUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   examinationClass?: Prisma.ExaminationClassUpdateOneRequiredWithoutSubjectsNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutExaminationSubjectsNestedInput
@@ -321,8 +251,6 @@ export type ExaminationSubjectUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   examinationClassId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   marks?: Prisma.StudentMarkUncheckedUpdateManyWithoutExaminationSubjectNestedInput
 }
@@ -331,15 +259,11 @@ export type ExaminationSubjectCreateManyInput = {
   id?: string
   examinationClassId: string
   subjectId: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
 }
 
 export type ExaminationSubjectUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
@@ -347,8 +271,6 @@ export type ExaminationSubjectUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   examinationClassId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
@@ -371,22 +293,13 @@ export type ExaminationSubjectCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   examinationClassId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxMarks?: Prisma.SortOrder
-  passMarks?: Prisma.SortOrder
   isOptional?: Prisma.SortOrder
-}
-
-export type ExaminationSubjectAvgOrderByAggregateInput = {
-  maxMarks?: Prisma.SortOrder
-  passMarks?: Prisma.SortOrder
 }
 
 export type ExaminationSubjectMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   examinationClassId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxMarks?: Prisma.SortOrder
-  passMarks?: Prisma.SortOrder
   isOptional?: Prisma.SortOrder
 }
 
@@ -394,14 +307,7 @@ export type ExaminationSubjectMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   examinationClassId?: Prisma.SortOrder
   subjectId?: Prisma.SortOrder
-  maxMarks?: Prisma.SortOrder
-  passMarks?: Prisma.SortOrder
   isOptional?: Prisma.SortOrder
-}
-
-export type ExaminationSubjectSumOrderByAggregateInput = {
-  maxMarks?: Prisma.SortOrder
-  passMarks?: Prisma.SortOrder
 }
 
 export type ExaminationSubjectScalarRelationFilter = {
@@ -493,22 +399,6 @@ export type ExaminationSubjectUncheckedUpdateManyWithoutExaminationClassNestedIn
   deleteMany?: Prisma.ExaminationSubjectScalarWhereInput | Prisma.ExaminationSubjectScalarWhereInput[]
 }
 
-export type DecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
-export type NullableDecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
 export type ExaminationSubjectCreateNestedOneWithoutMarksInput = {
   create?: Prisma.XOR<Prisma.ExaminationSubjectCreateWithoutMarksInput, Prisma.ExaminationSubjectUncheckedCreateWithoutMarksInput>
   connectOrCreate?: Prisma.ExaminationSubjectCreateOrConnectWithoutMarksInput
@@ -525,8 +415,6 @@ export type ExaminationSubjectUpdateOneRequiredWithoutMarksNestedInput = {
 
 export type ExaminationSubjectCreateWithoutSubjectInput = {
   id?: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
   examinationClass: Prisma.ExaminationClassCreateNestedOneWithoutSubjectsInput
   marks?: Prisma.StudentMarkCreateNestedManyWithoutExaminationSubjectInput
@@ -535,8 +423,6 @@ export type ExaminationSubjectCreateWithoutSubjectInput = {
 export type ExaminationSubjectUncheckedCreateWithoutSubjectInput = {
   id?: string
   examinationClassId: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
   marks?: Prisma.StudentMarkUncheckedCreateNestedManyWithoutExaminationSubjectInput
 }
@@ -574,15 +460,11 @@ export type ExaminationSubjectScalarWhereInput = {
   id?: Prisma.UuidFilter<"ExaminationSubject"> | string
   examinationClassId?: Prisma.UuidFilter<"ExaminationSubject"> | string
   subjectId?: Prisma.UuidFilter<"ExaminationSubject"> | string
-  maxMarks?: Prisma.DecimalFilter<"ExaminationSubject"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.DecimalNullableFilter<"ExaminationSubject"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFilter<"ExaminationSubject"> | boolean
 }
 
 export type ExaminationSubjectCreateWithoutExaminationClassInput = {
   id?: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
   subject: Prisma.SubjectCreateNestedOneWithoutExaminationSubjectsInput
   marks?: Prisma.StudentMarkCreateNestedManyWithoutExaminationSubjectInput
@@ -591,8 +473,6 @@ export type ExaminationSubjectCreateWithoutExaminationClassInput = {
 export type ExaminationSubjectUncheckedCreateWithoutExaminationClassInput = {
   id?: string
   subjectId: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
   marks?: Prisma.StudentMarkUncheckedCreateNestedManyWithoutExaminationSubjectInput
 }
@@ -625,8 +505,6 @@ export type ExaminationSubjectUpdateManyWithWhereWithoutExaminationClassInput = 
 
 export type ExaminationSubjectCreateWithoutMarksInput = {
   id?: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
   examinationClass: Prisma.ExaminationClassCreateNestedOneWithoutSubjectsInput
   subject: Prisma.SubjectCreateNestedOneWithoutExaminationSubjectsInput
@@ -636,8 +514,6 @@ export type ExaminationSubjectUncheckedCreateWithoutMarksInput = {
   id?: string
   examinationClassId: string
   subjectId: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
 }
 
@@ -659,8 +535,6 @@ export type ExaminationSubjectUpdateToOneWithWhereWithoutMarksInput = {
 
 export type ExaminationSubjectUpdateWithoutMarksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   examinationClass?: Prisma.ExaminationClassUpdateOneRequiredWithoutSubjectsNestedInput
   subject?: Prisma.SubjectUpdateOneRequiredWithoutExaminationSubjectsNestedInput
@@ -670,23 +544,17 @@ export type ExaminationSubjectUncheckedUpdateWithoutMarksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   examinationClassId?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ExaminationSubjectCreateManySubjectInput = {
   id?: string
   examinationClassId: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
 }
 
 export type ExaminationSubjectUpdateWithoutSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   examinationClass?: Prisma.ExaminationClassUpdateOneRequiredWithoutSubjectsNestedInput
   marks?: Prisma.StudentMarkUpdateManyWithoutExaminationSubjectNestedInput
@@ -695,8 +563,6 @@ export type ExaminationSubjectUpdateWithoutSubjectInput = {
 export type ExaminationSubjectUncheckedUpdateWithoutSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   examinationClassId?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   marks?: Prisma.StudentMarkUncheckedUpdateManyWithoutExaminationSubjectNestedInput
 }
@@ -704,23 +570,17 @@ export type ExaminationSubjectUncheckedUpdateWithoutSubjectInput = {
 export type ExaminationSubjectUncheckedUpdateManyWithoutSubjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   examinationClassId?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ExaminationSubjectCreateManyExaminationClassInput = {
   id?: string
   subjectId: string
-  maxMarks: runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: boolean
 }
 
 export type ExaminationSubjectUpdateWithoutExaminationClassInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   subject?: Prisma.SubjectUpdateOneRequiredWithoutExaminationSubjectsNestedInput
   marks?: Prisma.StudentMarkUpdateManyWithoutExaminationSubjectNestedInput
@@ -729,8 +589,6 @@ export type ExaminationSubjectUpdateWithoutExaminationClassInput = {
 export type ExaminationSubjectUncheckedUpdateWithoutExaminationClassInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
   marks?: Prisma.StudentMarkUncheckedUpdateManyWithoutExaminationSubjectNestedInput
 }
@@ -738,8 +596,6 @@ export type ExaminationSubjectUncheckedUpdateWithoutExaminationClassInput = {
 export type ExaminationSubjectUncheckedUpdateManyWithoutExaminationClassInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subjectId?: Prisma.StringFieldUpdateOperationsInput | string
-  maxMarks?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  passMarks?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOptional?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
@@ -778,8 +634,6 @@ export type ExaminationSubjectSelect<ExtArgs extends runtime.Types.Extensions.In
   id?: boolean
   examinationClassId?: boolean
   subjectId?: boolean
-  maxMarks?: boolean
-  passMarks?: boolean
   isOptional?: boolean
   examinationClass?: boolean | Prisma.ExaminationClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
@@ -791,8 +645,6 @@ export type ExaminationSubjectSelectCreateManyAndReturn<ExtArgs extends runtime.
   id?: boolean
   examinationClassId?: boolean
   subjectId?: boolean
-  maxMarks?: boolean
-  passMarks?: boolean
   isOptional?: boolean
   examinationClass?: boolean | Prisma.ExaminationClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
@@ -802,8 +654,6 @@ export type ExaminationSubjectSelectUpdateManyAndReturn<ExtArgs extends runtime.
   id?: boolean
   examinationClassId?: boolean
   subjectId?: boolean
-  maxMarks?: boolean
-  passMarks?: boolean
   isOptional?: boolean
   examinationClass?: boolean | Prisma.ExaminationClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
@@ -813,12 +663,10 @@ export type ExaminationSubjectSelectScalar = {
   id?: boolean
   examinationClassId?: boolean
   subjectId?: boolean
-  maxMarks?: boolean
-  passMarks?: boolean
   isOptional?: boolean
 }
 
-export type ExaminationSubjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "examinationClassId" | "subjectId" | "maxMarks" | "passMarks" | "isOptional", ExtArgs["result"]["examinationSubject"]>
+export type ExaminationSubjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "examinationClassId" | "subjectId" | "isOptional", ExtArgs["result"]["examinationSubject"]>
 export type ExaminationSubjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   examinationClass?: boolean | Prisma.ExaminationClassDefaultArgs<ExtArgs>
   subject?: boolean | Prisma.SubjectDefaultArgs<ExtArgs>
@@ -845,8 +693,6 @@ export type $ExaminationSubjectPayload<ExtArgs extends runtime.Types.Extensions.
     id: string
     examinationClassId: string
     subjectId: string
-    maxMarks: runtime.Decimal
-    passMarks: runtime.Decimal | null
     isOptional: boolean
   }, ExtArgs["result"]["examinationSubject"]>
   composites: {}
@@ -1277,8 +1123,6 @@ export interface ExaminationSubjectFieldRefs {
   readonly id: Prisma.FieldRef<"ExaminationSubject", 'String'>
   readonly examinationClassId: Prisma.FieldRef<"ExaminationSubject", 'String'>
   readonly subjectId: Prisma.FieldRef<"ExaminationSubject", 'String'>
-  readonly maxMarks: Prisma.FieldRef<"ExaminationSubject", 'Decimal'>
-  readonly passMarks: Prisma.FieldRef<"ExaminationSubject", 'Decimal'>
   readonly isOptional: Prisma.FieldRef<"ExaminationSubject", 'Boolean'>
 }
     

@@ -6,6 +6,8 @@ import {
   getAdminSectionById,
   SectionServiceError,
 } from "@/src/modules/section/services/section.service";
+import { getActiveTeachersForAssignmentService } from "@/src/modules/teachers/services/teacher.service";
+import SectionTeacherAssignmentButton from "@/src/modules/section/components/admin/section-teacher-assignment-button";
 
 type PageProps = {
   params: Promise<{
@@ -27,9 +29,13 @@ export default async function SectionDetailsPage({
   const { id } = await params;
 
   let section;
+  let teachers;
 
   try {
-    section = await getAdminSectionById(id);
+    [section, teachers] = await Promise.all([
+      getAdminSectionById(id),
+      getActiveTeachersForAssignmentService(),
+    ]);
   } catch (error) {
     if (
       error instanceof SectionServiceError &&
@@ -88,6 +94,85 @@ export default async function SectionDetailsPage({
           </div>
         </div>
       </div>
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">
+            Subjects for this Section
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Subjects assigned to {section.class.name} for the active academic
+            year.
+          </p>
+        </div>
+
+        {section.class.classSubjects.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              No subjects are assigned to this class for the active academic
+              year.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-xl border border-border bg-surface">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border bg-surface-secondary">
+                  <tr>
+                    <th className="px-4 py-3 font-medium text-foreground">
+                      Subject Name
+                    </th>
+                    <th className="px-4 py-3 font-medium text-foreground">
+                      Subject Code
+                    </th>
+                    <th className="px-4 py-3 font-medium text-foreground">
+                      Teacher Employee No.
+                    </th>
+                    <th className="px-4 py-3 font-medium text-foreground">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {section.class.classSubjects.map((classSubject) => (
+                    <tr
+                      key={classSubject.id}
+                      className="border-b border-border last:border-0"
+                    >
+                      <td className="px-4 py-3 font-medium text-foreground">
+                        {classSubject.subject.name}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {classSubject.subject.code}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {classSubject.assignments[0]?.teacher.employeeNo ??
+                          "Unassigned"}
+                      </td>
+                      <td className="px-4 py-3">
+                        <SectionTeacherAssignmentButton
+                          sectionId={section.id}
+                          classSubjectId={classSubject.id}
+                          subjectName={classSubject.subject.name}
+                          subjectCode={classSubject.subject.code}
+                          currentTeacherId={
+                            classSubject.assignments[0]?.teacher.id ?? null
+                          }
+                          currentTeacherEmployeeNo={
+                            classSubject.assignments[0]?.teacher.employeeNo ??
+                            null
+                          }
+                          teachers={teachers}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

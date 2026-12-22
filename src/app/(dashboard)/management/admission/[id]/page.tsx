@@ -7,6 +7,7 @@ import {
 } from "@/src/modules/admission/services/admin-admission.service";
 import { createAdmissionSignedUrl } from "@/src/lib/supabase/storage";
 import AdminAdmissionDetails from "@/src/modules/admission/components/admin/admin-admission-details";
+import { getInitialEnrollmentOptionsService } from "@/src/modules/enrollment/services/initial-enrollment-read.service";
 
 
 type PageProps = {
@@ -39,17 +40,25 @@ export default async function AdminAdmissionDetailsPage({
 
   // Generate short-lived URLs on the server.
   // Never send private Supabase storage paths to the client.
-  const documents = await Promise.all(
-    application.documents.map(async (document) => ({
-      id: document.id,
-      type: document.type,
-      originalName: document.originalName,
-      mimeType: document.mimeType,
-      sizeBytes: document.sizeBytes,
-      createdAt: document.createdAt,
-      signedUrl: await createAdmissionSignedUrl(document.storagePath),
-    })),
-  );
+  const enrollmentOptionsPromise =
+    application.status === "PAYMENT_COMPLETED" && application.student
+      ? getInitialEnrollmentOptionsService()
+      : Promise.resolve(null);
+
+  const [documents, enrollmentOptions] = await Promise.all([
+    Promise.all(
+      application.documents.map(async (document) => ({
+        id: document.id,
+        type: document.type,
+        originalName: document.originalName,
+        mimeType: document.mimeType,
+        sizeBytes: document.sizeBytes,
+        createdAt: document.createdAt,
+        signedUrl: await createAdmissionSignedUrl(document.storagePath),
+      })),
+    ),
+    enrollmentOptionsPromise,
+  ]);
 
   const { documents: _documents, ...applicationDetails } = application;
 
@@ -57,6 +66,7 @@ export default async function AdminAdmissionDetailsPage({
     <AdminAdmissionDetails
       application={applicationDetails}
       documents={documents}
+      enrollmentOptions={enrollmentOptions}
     />
   );
 }

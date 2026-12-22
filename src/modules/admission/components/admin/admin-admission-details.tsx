@@ -12,6 +12,8 @@ import {
 
 import type { ElementType, ReactNode } from "react";
 import { getAdminAdmissionDetailsService } from "@/src/modules/admission/services/admin-admission.service";
+import type { getInitialEnrollmentOptionsService } from "@/src/modules/enrollment/services/initial-enrollment-read.service";
+import InitialStudentEnrollmentControl from "@/src/modules/enrollment/components/admin/initial-student-enrollment-control";
 import AdmissionReviewForm from "./admission-review-form";
 
 type ApplicationDetails = Awaited<
@@ -28,9 +30,14 @@ type AdmissionDocumentView = {
   signedUrl: string;
 };
 
+type EnrollmentOptions = Awaited<
+  ReturnType<typeof getInitialEnrollmentOptionsService>
+>;
+
 type AdminAdmissionDetailsProps = {
   application: Omit<ApplicationDetails, "documents">;
   documents: AdmissionDocumentView[];
+  enrollmentOptions: EnrollmentOptions | null;
 };
 
 function formatDate(date: Date | null | undefined) {
@@ -152,6 +159,7 @@ function DetailItem({
 export default function AdminAdmissionDetails({
   application,
   documents,
+  enrollmentOptions,
 }: AdminAdmissionDetailsProps) {
   const status = getStatusDetails(application.status);
   const StatusIcon = status.icon;
@@ -427,6 +435,62 @@ export default function AdminAdmissionDetails({
           />
         </div>
       </section>
+
+      {application.status === "PAYMENT_COMPLETED" && (
+        <section className="rounded-card border border-border bg-surface p-5 shadow-sm">
+          <h2 className="font-semibold text-foreground">Student Enrollment</h2>
+
+          {!application.student ? (
+            <p role="alert" className="mt-2 text-sm text-danger">
+              The official Student record is missing. Enrollment is unavailable
+              until the admission record is recovered.
+            </p>
+          ) : (
+            <>
+              {application.student.enrollments.length === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  This student has no enrollment records yet.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {application.student.enrollments.map((enrollment) => (
+                    <div
+                      key={enrollment.id}
+                      className="rounded-lg border border-border p-3"
+                    >
+                      <p className="font-medium text-foreground">
+                        {enrollment.academicYear.name}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {enrollment.section.class.name} · Section{" "}
+                        {enrollment.section.name}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Enrolled {formatDate(enrollment.enrolledAt)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {enrollmentOptions && (
+                <InitialStudentEnrollmentControl
+                  applicationId={application.id}
+                  requestedClassId={application.requestedClass.id}
+                  academicYears={enrollmentOptions.academicYears}
+                  classes={enrollmentOptions.classes}
+                  defaultAcademicYearId={
+                    enrollmentOptions.defaultAcademicYearId
+                  }
+                  enrolledAcademicYearIds={application.student.enrollments.map(
+                    (enrollment) => enrollment.academicYear.id,
+                  )}
+                />
+              )}
+            </>
+          )}
+        </section>
+      )}
 
       {/* Review action */}
       {application.status === "PENDING_REVIEW" && (

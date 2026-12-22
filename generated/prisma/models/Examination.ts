@@ -30,6 +30,7 @@ export type ExaminationMinAggregateOutputType = {
   name: string | null
   startDate: Date | null
   endDate: Date | null
+  status: $Enums.ExaminationStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +41,7 @@ export type ExaminationMaxAggregateOutputType = {
   name: string | null
   startDate: Date | null
   endDate: Date | null
+  status: $Enums.ExaminationStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +52,7 @@ export type ExaminationCountAggregateOutputType = {
   name: number
   startDate: number
   endDate: number
+  status: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -62,6 +65,7 @@ export type ExaminationMinAggregateInputType = {
   name?: true
   startDate?: true
   endDate?: true
+  status?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,6 +76,7 @@ export type ExaminationMaxAggregateInputType = {
   name?: true
   startDate?: true
   endDate?: true
+  status?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +87,7 @@ export type ExaminationCountAggregateInputType = {
   name?: true
   startDate?: true
   endDate?: true
+  status?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -165,6 +171,7 @@ export type ExaminationGroupByOutputType = {
   name: string
   startDate: Date | null
   endDate: Date | null
+  status: $Enums.ExaminationStatus
   createdAt: Date
   updatedAt: Date
   _count: ExaminationCountAggregateOutputType | null
@@ -196,6 +203,7 @@ export type ExaminationWhereInput = {
   name?: Prisma.StringFilter<"Examination"> | string
   startDate?: Prisma.DateTimeNullableFilter<"Examination"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Examination"> | Date | string | null
+  status?: Prisma.EnumExaminationStatusFilter<"Examination"> | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFilter<"Examination"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Examination"> | Date | string
   academicYear?: Prisma.XOR<Prisma.AcademicYearScalarRelationFilter, Prisma.AcademicYearWhereInput>
@@ -208,6 +216,7 @@ export type ExaminationOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   academicYear?: Prisma.AcademicYearOrderByWithRelationInput
@@ -224,6 +233,7 @@ export type ExaminationWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Examination"> | string
   startDate?: Prisma.DateTimeNullableFilter<"Examination"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Examination"> | Date | string | null
+  status?: Prisma.EnumExaminationStatusFilter<"Examination"> | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFilter<"Examination"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Examination"> | Date | string
   academicYear?: Prisma.XOR<Prisma.AcademicYearScalarRelationFilter, Prisma.AcademicYearWhereInput>
@@ -236,6 +246,7 @@ export type ExaminationOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ExaminationCountOrderByAggregateInput
@@ -252,6 +263,7 @@ export type ExaminationScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Examination"> | string
   startDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Examination"> | Date | string | null
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Examination"> | Date | string | null
+  status?: Prisma.EnumExaminationStatusWithAggregatesFilter<"Examination"> | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Examination"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Examination"> | Date | string
 }
@@ -261,6 +273,7 @@ export type ExaminationCreateInput = {
   name: string
   startDate?: Date | string | null
   endDate?: Date | string | null
+  status?: $Enums.ExaminationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   academicYear: Prisma.AcademicYearCreateNestedOneWithoutExaminationsInput
@@ -273,6 +286,7 @@ export type ExaminationUncheckedCreateInput = {
   name: string
   startDate?: Date | string | null
   endDate?: Date | string | null
+  status?: $Enums.ExaminationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   classes?: Prisma.ExaminationClassUncheckedCreateNestedManyWithoutExaminationInput
@@ -283,6 +297,7 @@ export type ExaminationUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExaminationStatusFieldUpdateOperationsInput | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutExaminationsNestedInput
@@ -295,6 +310,7 @@ export type ExaminationUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExaminationStatusFieldUpdateOperationsInput | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classes?: Prisma.ExaminationClassUncheckedUpdateManyWithoutExaminationNestedInput
@@ -306,6 +322,7 @@ export type ExaminationCreateManyInput = {
   name: string
   startDate?: Date | string | null
   endDate?: Date | string | null
+  status?: $Enums.ExaminationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -315,6 +332,7 @@ export type ExaminationUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExaminationStatusFieldUpdateOperationsInput | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -325,6 +343,7 @@ export type ExaminationUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExaminationStatusFieldUpdateOperationsInput | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -350,6 +369,7 @@ export type ExaminationCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -360,6 +380,7 @@ export type ExaminationMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -370,6 +391,7 @@ export type ExaminationMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -421,6 +443,10 @@ export type ExaminationUncheckedUpdateManyWithoutAcademicYearNestedInput = {
   deleteMany?: Prisma.ExaminationScalarWhereInput | Prisma.ExaminationScalarWhereInput[]
 }
 
+export type EnumExaminationStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ExaminationStatus
+}
+
 export type ExaminationCreateNestedOneWithoutClassesInput = {
   create?: Prisma.XOR<Prisma.ExaminationCreateWithoutClassesInput, Prisma.ExaminationUncheckedCreateWithoutClassesInput>
   connectOrCreate?: Prisma.ExaminationCreateOrConnectWithoutClassesInput
@@ -440,6 +466,7 @@ export type ExaminationCreateWithoutAcademicYearInput = {
   name: string
   startDate?: Date | string | null
   endDate?: Date | string | null
+  status?: $Enums.ExaminationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   classes?: Prisma.ExaminationClassCreateNestedManyWithoutExaminationInput
@@ -450,6 +477,7 @@ export type ExaminationUncheckedCreateWithoutAcademicYearInput = {
   name: string
   startDate?: Date | string | null
   endDate?: Date | string | null
+  status?: $Enums.ExaminationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   classes?: Prisma.ExaminationClassUncheckedCreateNestedManyWithoutExaminationInput
@@ -490,6 +518,7 @@ export type ExaminationScalarWhereInput = {
   name?: Prisma.StringFilter<"Examination"> | string
   startDate?: Prisma.DateTimeNullableFilter<"Examination"> | Date | string | null
   endDate?: Prisma.DateTimeNullableFilter<"Examination"> | Date | string | null
+  status?: Prisma.EnumExaminationStatusFilter<"Examination"> | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFilter<"Examination"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Examination"> | Date | string
 }
@@ -499,6 +528,7 @@ export type ExaminationCreateWithoutClassesInput = {
   name: string
   startDate?: Date | string | null
   endDate?: Date | string | null
+  status?: $Enums.ExaminationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   academicYear: Prisma.AcademicYearCreateNestedOneWithoutExaminationsInput
@@ -510,6 +540,7 @@ export type ExaminationUncheckedCreateWithoutClassesInput = {
   name: string
   startDate?: Date | string | null
   endDate?: Date | string | null
+  status?: $Enums.ExaminationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -535,6 +566,7 @@ export type ExaminationUpdateWithoutClassesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExaminationStatusFieldUpdateOperationsInput | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutExaminationsNestedInput
@@ -546,6 +578,7 @@ export type ExaminationUncheckedUpdateWithoutClassesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExaminationStatusFieldUpdateOperationsInput | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -555,6 +588,7 @@ export type ExaminationCreateManyAcademicYearInput = {
   name: string
   startDate?: Date | string | null
   endDate?: Date | string | null
+  status?: $Enums.ExaminationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -564,6 +598,7 @@ export type ExaminationUpdateWithoutAcademicYearInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExaminationStatusFieldUpdateOperationsInput | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classes?: Prisma.ExaminationClassUpdateManyWithoutExaminationNestedInput
@@ -574,6 +609,7 @@ export type ExaminationUncheckedUpdateWithoutAcademicYearInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExaminationStatusFieldUpdateOperationsInput | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classes?: Prisma.ExaminationClassUncheckedUpdateManyWithoutExaminationNestedInput
@@ -584,6 +620,7 @@ export type ExaminationUncheckedUpdateManyWithoutAcademicYearInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumExaminationStatusFieldUpdateOperationsInput | $Enums.ExaminationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -625,6 +662,7 @@ export type ExaminationSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   name?: boolean
   startDate?: boolean
   endDate?: boolean
+  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
@@ -638,6 +676,7 @@ export type ExaminationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   name?: boolean
   startDate?: boolean
   endDate?: boolean
+  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
@@ -649,6 +688,7 @@ export type ExaminationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   name?: boolean
   startDate?: boolean
   endDate?: boolean
+  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
@@ -660,11 +700,12 @@ export type ExaminationSelectScalar = {
   name?: boolean
   startDate?: boolean
   endDate?: boolean
+  status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ExaminationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "academicYearId" | "name" | "startDate" | "endDate" | "createdAt" | "updatedAt", ExtArgs["result"]["examination"]>
+export type ExaminationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "academicYearId" | "name" | "startDate" | "endDate" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["examination"]>
 export type ExaminationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
   classes?: boolean | Prisma.Examination$classesArgs<ExtArgs>
@@ -689,6 +730,7 @@ export type $ExaminationPayload<ExtArgs extends runtime.Types.Extensions.Interna
     name: string
     startDate: Date | null
     endDate: Date | null
+    status: $Enums.ExaminationStatus
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["examination"]>
@@ -1121,6 +1163,7 @@ export interface ExaminationFieldRefs {
   readonly name: Prisma.FieldRef<"Examination", 'String'>
   readonly startDate: Prisma.FieldRef<"Examination", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Examination", 'DateTime'>
+  readonly status: Prisma.FieldRef<"Examination", 'ExaminationStatus'>
   readonly createdAt: Prisma.FieldRef<"Examination", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Examination", 'DateTime'>
 }

@@ -4,12 +4,15 @@ import "server-only";
 import {
   createSection,
   findSectionByClassAndName,
+  getSectionDetailsById,
   getSectionById,
   getSectionSummary,
   getSections,
+  saveSectionTeacherAssignment,
   updateSection,
 } from "../repositories/section.repository";
 
+import type { AssignSectionTeacherInput } from "../schemas/teacher-assignment.schema";
 
 import type {
   CreateSectionInput,
@@ -37,6 +40,23 @@ export class SectionServiceError extends Error {
   ) {
     super(message);
     this.name = "SectionServiceError";
+  }
+}
+
+export type SectionTeacherAssignmentServiceErrorCode =
+  | "SECTION_NOT_FOUND"
+  | "NO_ACTIVE_ACADEMIC_YEAR"
+  | "SUBJECT_NOT_AVAILABLE"
+  | "TEACHER_NOT_ACTIVE"
+  | "CONCURRENT_MODIFICATION";
+
+export class SectionTeacherAssignmentServiceError extends Error {
+  constructor(
+    public readonly code: SectionTeacherAssignmentServiceErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = "SectionTeacherAssignmentServiceError";
   }
 }
 
@@ -82,7 +102,7 @@ export async function getAdminSectionSummary() {
 // -----------------------------------------------------------------------------
 
 export async function getAdminSectionById(id: string) {
-  const section = await getSectionById(id);
+  const section = await getSectionDetailsById(id);
 
   if (!section) {
     throw new SectionServiceError(
@@ -92,6 +112,57 @@ export async function getAdminSectionById(id: string) {
   }
 
   return section;
+}
+
+export async function assignTeacherToSectionSubject(
+  input: AssignSectionTeacherInput,
+) {
+  try {
+    const result = await saveSectionTeacherAssignment(input);
+
+    switch (result.status) {
+      case "SECTION_NOT_FOUND":
+        throw new SectionTeacherAssignmentServiceError(
+          "SECTION_NOT_FOUND",
+          "The requested section was not found.",
+        );
+      case "NO_ACTIVE_ACADEMIC_YEAR":
+        throw new SectionTeacherAssignmentServiceError(
+          "NO_ACTIVE_ACADEMIC_YEAR",
+          "Activate an academic year before assigning teachers.",
+        );
+      case "SUBJECT_NOT_AVAILABLE":
+        throw new SectionTeacherAssignmentServiceError(
+          "SUBJECT_NOT_AVAILABLE",
+          "This subject is not assigned to the section's class for the active academic year.",
+        );
+      case "TEACHER_NOT_ACTIVE":
+        throw new SectionTeacherAssignmentServiceError(
+          "TEACHER_NOT_ACTIVE",
+          "Select an active teacher.",
+        );
+      case "SUCCESS":
+        return { success: true };
+    }
+  } catch (error) {
+    if (error instanceof SectionTeacherAssignmentServiceError) {
+      throw error;
+    }
+
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2034"
+    ) {
+      throw new SectionTeacherAssignmentServiceError(
+        "CONCURRENT_MODIFICATION",
+        "This assignment changed while you were saving. Refresh the page and try again.",
+      );
+    }
+
+    throw error;
+  }
 }
 
 // -----------------------------------------------------------------------------

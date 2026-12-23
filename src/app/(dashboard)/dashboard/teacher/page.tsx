@@ -1,8 +1,17 @@
 import { requireTeacher } from "@/src/modules/auth/services/authorization.service";
 import TeacherAssignmentTable from "@/src/modules/teachers/components/portal/teacher-assignment-table";
 import { getTeacherDashboardService } from "@/src/modules/teachers/services/teacher.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
-export default async function TeacherDashboardPage() {
+export default function TeacherDashboardPage() {
+  return (
+    <PageContentBoundary variant="dashboard">
+      <TeacherDashboardContent />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherDashboardContent() {
   const user = await requireTeacher();
   const dashboard = await getTeacherDashboardService(user.teacher.id);
   const teacherName = [dashboard.profile.firstName, dashboard.profile.lastName]

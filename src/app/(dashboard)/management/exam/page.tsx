@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 import ExaminationStatusControl from "@/src/modules/examination/components/admin/examination-status-control";
 import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
@@ -25,7 +26,15 @@ const statusLabels = {
   COMPLETED: "Completed",
 } as const;
 
-export default async function ExamPage() {
+export default function ExamPage() {
+  return (
+    <PageContentBoundary variant="list">
+      <ExamContent />
+    </PageContentBoundary>
+  );
+}
+
+async function ExamContent() {
   await requireAdmin();
   const examinations = await getAdminExaminationsService();
 

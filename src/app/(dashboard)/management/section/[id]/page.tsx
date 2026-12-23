@@ -8,6 +8,7 @@ import {
 } from "@/src/modules/section/services/section.service";
 import { getActiveTeachersForAssignmentService } from "@/src/modules/teachers/services/teacher.service";
 import SectionTeacherAssignmentButton from "@/src/modules/section/components/admin/section-teacher-assignment-button";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   params: Promise<{
@@ -15,7 +16,15 @@ type PageProps = {
   }>;
 };
 
-export default async function SectionDetailsPage({
+export default function SectionDetailsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="detail">
+      <SectionDetailsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function SectionDetailsContent({
   params,
 }: PageProps) {
   const user = await getCurrentUser();

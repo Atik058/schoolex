@@ -2,12 +2,21 @@ import { requireTeacher } from "@/src/modules/auth/services/authorization.servic
 import TeacherAssignmentTable from "@/src/modules/teachers/components/portal/teacher-assignment-table";
 import { teacherAssignmentsQuerySchema } from "@/src/modules/teachers/schemas/teacher-portal.schema";
 import { getTeacherTeachingAssignmentsService } from "@/src/modules/teachers/services/teacher.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function TeacherAssignmentsPage({
+export default function TeacherAssignmentsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="list">
+      <TeacherAssignmentsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherAssignmentsContent({
   searchParams,
 }: PageProps) {
   const user = await requireTeacher();

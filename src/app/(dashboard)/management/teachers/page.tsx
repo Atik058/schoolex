@@ -3,6 +3,7 @@ import { getTeachers } from "@/src/modules/teachers/repositories/teacher.reposit
 import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
 import type { TableColumn } from "@/src/components/shared/TableColumn";
 import Table from "@/src/components/shared/Table";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 import TeacherActions from "./TeacherActions";
 
 type TeacherRow = {
@@ -16,7 +17,15 @@ type TeacherRow = {
   joiningDate: Date | null;
 };
 
-export default async function TeachersPage() {
+export default function TeachersPage() {
+  return (
+    <PageContentBoundary variant="list">
+      <TeachersContent />
+    </PageContentBoundary>
+  );
+}
+
+async function TeachersContent() {
   await requireAdmin();
 
   const teachers = await getTeachers();

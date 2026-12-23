@@ -1,5 +1,12 @@
+import { DashboardUserGuard } from "@/src/components/layouts/dashboard-user-guard";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
+
 export default function Page() {
-    return (
+  return (
+    <PageContentBoundary>
+      <DashboardUserGuard>
         <div> Announcements</div>
-    );
+      </DashboardUserGuard>
+    </PageContentBoundary>
+  );
 }

@@ -4,12 +4,21 @@ import { requireTeacher } from "@/src/modules/auth/services/authorization.servic
 import TeacherStudentList from "@/src/modules/teachers/components/portal/teacher-student-list";
 import { teacherStudentsQuerySchema } from "@/src/modules/teachers/schemas/teacher-portal.schema";
 import { getTeacherStudentsPageService } from "@/src/modules/teachers/services/teacher-student.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function TeacherStudentsPage({
+export default function TeacherStudentsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="list">
+      <TeacherStudentsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherStudentsContent({
   searchParams,
 }: PageProps) {
   const user = await requireTeacher();

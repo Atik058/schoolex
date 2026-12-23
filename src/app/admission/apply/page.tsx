@@ -1,10 +1,14 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { findAdmissionClasses } from "@/src/modules/classes/repositories/class.repository";
 import { AdmissionApplicationForm } from "@/src/modules/admission/components/applicant/admission-application-form";
+import { PageLoadingFallback } from "@/src/components/layouts/page-loading-fallback";
 
-export default async function AdmissionApplyPage() {
+export const instant = false;
+
+async function AdmissionApplyContent() {
   const { userId } = await auth();
 
   if (!userId) {
@@ -31,5 +35,13 @@ export default async function AdmissionApplyPage() {
         />
       </div>
     </main>
+  );
+}
+
+export default function AdmissionApplyPage() {
+  return (
+    <Suspense fallback={<PageLoadingFallback variant="form" />}>
+      <AdmissionApplyContent />
+    </Suspense>
   );
 }

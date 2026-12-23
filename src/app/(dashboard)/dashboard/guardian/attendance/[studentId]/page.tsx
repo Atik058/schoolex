@@ -8,13 +8,22 @@ import {
   getGuardianAttendanceHistoryService,
 } from "@/src/modules/attendance/services/attendance.service";
 import { guardianAttendanceQuerySchema } from "@/src/modules/attendance/schemas/attendance.schema";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   params: Promise<{ studentId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function GuardianAttendanceHistoryPage({
+export default function GuardianAttendanceHistoryPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="detail">
+      <GuardianAttendanceHistoryContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function GuardianAttendanceHistoryContent({
   params,
   searchParams,
 }: PageProps) {

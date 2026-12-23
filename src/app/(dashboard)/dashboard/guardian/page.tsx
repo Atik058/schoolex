@@ -3,8 +3,17 @@ import { Users } from "lucide-react";
 
 import { UserRole } from "@/generated/prisma/client";
 import { requireRole } from "@/src/modules/auth/services/authorization.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
-export default async function GuardianDashboardPage() {
+export default function GuardianDashboardPage() {
+  return (
+    <PageContentBoundary variant="dashboard">
+      <GuardianDashboardContent />
+    </PageContentBoundary>
+  );
+}
+
+async function GuardianDashboardContent() {
   await requireRole([UserRole.GUARDIAN]);
 
   return (

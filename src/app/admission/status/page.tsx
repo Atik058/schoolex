@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import {
   getApplicantAdmissionStatusService,
@@ -13,10 +14,11 @@ import AdmissionPaymentCard from "@/src/modules/admission/components/applicant/a
 import RejectionDetails from "@/src/modules/admission/components/applicant/rejection-details";
 import SubmittedDocuments from "@/src/modules/admission/components/applicant/submitted-documents";
 import ApplicantEnrollmentInformation from "@/src/modules/admission/components/applicant/applicant-enrollment-information";
+import { PageLoadingFallback } from "@/src/components/layouts/page-loading-fallback";
 
 
 
-export default async function AdmissionStatusPage() {
+async function AdmissionStatusContent() {
   const { userId } = await auth();
 
   if (!userId) {
@@ -111,5 +113,13 @@ export default async function AdmissionStatusPage() {
 
       <SubmittedDocuments documents={application.documents} />
     </div>
+  );
+}
+
+export default function AdmissionStatusPage() {
+  return (
+    <Suspense fallback={<PageLoadingFallback />}>
+      <AdmissionStatusContent />
+    </Suspense>
   );
 }

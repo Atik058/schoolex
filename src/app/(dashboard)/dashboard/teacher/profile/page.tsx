@@ -1,5 +1,6 @@
 import { requireTeacher } from "@/src/modules/auth/services/authorization.service";
 import { getTeacherPortalProfileService } from "@/src/modules/teachers/services/teacher.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 function formatDate(value: Date | null) {
   return value
@@ -23,7 +24,15 @@ function ProfileField({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default async function TeacherProfilePage() {
+export default function TeacherProfilePage() {
+  return (
+    <PageContentBoundary variant="detail">
+      <TeacherProfileContent />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherProfileContent() {
   const user = await requireTeacher();
   const profile = await getTeacherPortalProfileService(user.teacher.id);
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import EmptyState from "@/src/components/shared/feedback/empty-state";
 import { requireTeacher } from "@/src/modules/auth/services/authorization.service";
 import { getTeacherOpenExaminationTargetsService } from "@/src/modules/examination/services/examination.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 function formatDate(date: Date | null) {
   if (!date) return null;
@@ -13,7 +14,15 @@ function formatDate(date: Date | null) {
   }).format(date);
 }
 
-export default async function TeacherExamsResultsPage() {
+export default function TeacherExamsResultsPage() {
+  return (
+    <PageContentBoundary variant="list">
+      <TeacherExamsResultsContent />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherExamsResultsContent() {
   const user = await requireTeacher();
   const targets = await getTeacherOpenExaminationTargetsService(
     user.teacher.id,

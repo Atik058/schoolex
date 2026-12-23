@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
 import ExaminationForm from "@/src/modules/examination/components/admin/examination-form";
@@ -16,7 +17,15 @@ function formatDateInput(date: Date | null) {
   return date?.toISOString().slice(0, 10) ?? "";
 }
 
-export default async function EditExamPage({ params }: EditExamPageProps) {
+export default function EditExamPage(props: EditExamPageProps) {
+  return (
+    <PageContentBoundary variant="form">
+      <EditExamContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function EditExamContent({ params }: EditExamPageProps) {
   await requireAdmin();
   const { id } = await params;
   const examination = await getAdminExaminationByIdService(id);

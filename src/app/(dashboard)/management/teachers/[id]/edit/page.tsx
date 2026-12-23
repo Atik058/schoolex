@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
 import TeacherEditForm from "@/src/modules/teachers/components/admin/teacher-edit-form";
@@ -12,7 +13,15 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function TeacherEditPage({ params }: PageProps) {
+export default function TeacherEditPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="form">
+      <TeacherEditContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherEditContent({ params }: PageProps) {
   await requireAdmin();
   const { id } = await params;
 

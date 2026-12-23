@@ -2,6 +2,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { Suspense } from "react";
+
 import {
   ArrowRight,
   CheckCircle2,
@@ -10,6 +12,7 @@ import {
   Image,
   CreditCard,
 } from "lucide-react";
+import { PageLoadingFallback } from "@/src/components/layouts/page-loading-fallback";
 
 const requirements = [
   "Student's recent passport-size photograph (JPG, PNG, or WebP).",
@@ -45,7 +48,7 @@ const steps = [
   },
 ];
 
-export default async function AdmissionGuidelinesPage() {
+async function AdmissionGuidelinesContent() {
   const { userId } = await auth();
 
   if (!userId) {
@@ -209,5 +212,13 @@ export default async function AdmissionGuidelinesPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function AdmissionGuidelinesPage() {
+  return (
+    <Suspense fallback={<PageLoadingFallback />}>
+      <AdmissionGuidelinesContent />
+    </Suspense>
   );
 }

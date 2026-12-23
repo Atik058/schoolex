@@ -8,6 +8,7 @@ import {
 } from "@/src/modules/classes/services/admin-class.service";
 
 import AdminClassDetails from "@/src/modules/classes/components/admin/admin-class-details";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type Props = {
   params: Promise<{
@@ -15,7 +16,15 @@ type Props = {
   }>;
 };
 
-export default async function ClassDetailsPage({ params }: Props) {
+export default function ClassDetailsPage(props: Props) {
+  return (
+    <PageContentBoundary variant="detail">
+      <ClassDetailsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function ClassDetailsContent({ params }: Props) {
   await requireAdmin();
 
   const { id } = await params;

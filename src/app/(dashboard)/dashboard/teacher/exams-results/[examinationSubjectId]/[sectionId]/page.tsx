@@ -7,6 +7,7 @@ import {
   ExaminationServiceError,
   getTeacherExaminationMarkRosterService,
 } from "@/src/modules/examination/services/examination.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type TeacherExaminationMarkPageProps = {
   params: Promise<{
@@ -34,7 +35,17 @@ function MarkEntryUnavailable({ message }: { message: string }) {
   );
 }
 
-export default async function TeacherExaminationMarkPage({
+export default function TeacherExaminationMarkPage(
+  props: TeacherExaminationMarkPageProps,
+) {
+  return (
+    <PageContentBoundary variant="form">
+      <TeacherExaminationMarkContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherExaminationMarkContent({
   params,
 }: TeacherExaminationMarkPageProps) {
   const user = await requireTeacher();

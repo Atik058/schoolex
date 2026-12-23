@@ -9,6 +9,7 @@ import {
 } from "@/src/modules/admission/services/admin-admission.service";
 
 import AdminAdmissionList from "@/src/modules/admission/components/admin/admin-admission-list";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   searchParams: Promise<{
@@ -22,7 +23,15 @@ type PageProps = {
   }>;
 };
 
-export default async function AdminAdmissionsPage({
+export default function AdminAdmissionsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="list">
+      <AdminAdmissionsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function AdminAdmissionsContent({
   searchParams,
 }: PageProps) {
   await requireAdmin();

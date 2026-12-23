@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { requireTeacher } from "@/src/modules/auth/services/authorization.service";
 import { getTeacherAnnouncementDetailsService } from "@/src/modules/teachers/services/teacher-announcement.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   params: Promise<{ announcementId: string }>;
@@ -19,7 +20,15 @@ function formatDate(value: Date | null) {
     : "—";
 }
 
-export default async function TeacherAnnouncementDetailsPage({
+export default function TeacherAnnouncementDetailsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="detail">
+      <TeacherAnnouncementDetailsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherAnnouncementDetailsContent({
   params,
 }: PageProps) {
   const user = await requireTeacher();

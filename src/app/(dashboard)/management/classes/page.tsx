@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/src/modules/auth/services/auth.service";
 import { getClassesForUser } from "@/src/modules/classes/services/get-classes-for-user.service";
 import AdminClassList from "@/src/modules/classes/components/admin/admin-class-list";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type Props = {
   searchParams: Promise<{
@@ -16,7 +17,15 @@ type Props = {
   }>;
 };
 
-export default async function ClassesPage({ searchParams }: Props) {
+export default function ClassesPage(props: Props) {
+  return (
+    <PageContentBoundary variant="list">
+      <ClassesContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function ClassesContent({ searchParams }: Props) {
   const user = await getCurrentUser();
 
   if (!user) redirect("/login");

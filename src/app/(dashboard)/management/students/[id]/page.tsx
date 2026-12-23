@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
 import { createAdmissionSignedUrl } from "@/src/lib/supabase/storage";
@@ -12,7 +13,15 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-export default async function StudentDetailsPage({ params }: PageProps) {
+export default function StudentDetailsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="detail">
+      <StudentDetailsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function StudentDetailsContent({ params }: PageProps) {
   await requireAdmin();
   const { id } = await params;
 

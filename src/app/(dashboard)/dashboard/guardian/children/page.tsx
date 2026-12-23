@@ -6,6 +6,7 @@ import {
   getGuardianChildrenService,
   StudentServiceError,
 } from "@/src/modules/students/services/student.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 function ConfigurationError({ message }: { message: string }) {
   return (
@@ -18,7 +19,15 @@ function ConfigurationError({ message }: { message: string }) {
   );
 }
 
-export default async function GuardianChildrenPage() {
+export default function GuardianChildrenPage() {
+  return (
+    <PageContentBoundary variant="list">
+      <GuardianChildrenContent />
+    </PageContentBoundary>
+  );
+}
+
+async function GuardianChildrenContent() {
   const user = await requireRole([UserRole.GUARDIAN]);
 
   let result;

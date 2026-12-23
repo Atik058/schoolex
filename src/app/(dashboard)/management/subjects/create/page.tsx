@@ -3,9 +3,18 @@ import Link from "next/link";
 
 import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
 import SubjectForm from "@/src/modules/subject/components/admin/subject-form";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 
-export default async function CreateSubjectPage() {
+export default function CreateSubjectPage() {
+  return (
+    <PageContentBoundary variant="form">
+      <CreateSubjectContent />
+    </PageContentBoundary>
+  );
+}
+
+async function CreateSubjectContent() {
   await requireAdmin();
 
   return (

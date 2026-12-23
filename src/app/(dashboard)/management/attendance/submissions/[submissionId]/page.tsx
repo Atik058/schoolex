@@ -3,12 +3,21 @@ import { notFound } from "next/navigation";
 
 import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
 import { getAdminAttendanceSubmissionService } from "@/src/modules/attendance/services/attendance.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   params: Promise<{ submissionId: string }>;
 };
 
-export default async function AdminAttendanceSubmissionPage({
+export default function AdminAttendanceSubmissionPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="detail">
+      <AdminAttendanceSubmissionContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function AdminAttendanceSubmissionContent({
   params,
 }: PageProps) {
   await requireAdmin();

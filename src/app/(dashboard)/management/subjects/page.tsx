@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/src/modules/auth/services/auth.service";
 import { subjectQuerySchema } from "@/src/modules/subject/schemas/subject.schema";
 import { getSubjectsForUser } from "@/src/modules/subject/services/subjects-for-user.service";
 import AdminSubjectList from "@/src/modules/subject/components/admin/admin-subject-list";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 
 type PageProps = {
@@ -17,7 +18,15 @@ type PageProps = {
   }>;
 };
 
-export default async function SubjectsPage({ searchParams }: PageProps) {
+export default function SubjectsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="list">
+      <SubjectsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function SubjectsContent({ searchParams }: PageProps) {
   const user = await getCurrentUser();
 
   if (!user) redirect("/login");

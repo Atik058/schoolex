@@ -4,6 +4,7 @@ import { requireTeacher } from "@/src/modules/auth/services/authorization.servic
 import { teacherAttendanceQuerySchema } from "@/src/modules/attendance/schemas/attendance.schema";
 import { getTeacherAttendancePageService } from "@/src/modules/attendance/services/attendance.service";
 import EmptyState from "@/src/components/shared/feedback/empty-state";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -14,7 +15,15 @@ function calculateDisplayPercentage(present: number, recorded: number) {
   return ((present / recorded) * 100).toFixed(2);
 }
 
-export default async function TeacherAttendancePage({
+export default function TeacherAttendancePage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="dashboard">
+      <TeacherAttendanceContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherAttendanceContent({
   searchParams,
 }: PageProps) {
   const user = await requireTeacher();

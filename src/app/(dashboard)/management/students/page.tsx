@@ -5,12 +5,21 @@ import {
 } from "@/src/modules/students/services/student.service";
 import { studentQuerySchema } from "@/src/modules/students/schemas/student.schema";
 import StudentDirectory from "@/src/modules/students/components/admin/student-directory";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function StudentsPage({ searchParams }: PageProps) {
+export default function StudentsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="list">
+      <StudentsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function StudentsContent({ searchParams }: PageProps) {
   await requireAdmin();
 
   const params = await searchParams;

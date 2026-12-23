@@ -9,13 +9,22 @@ import {
 } from "@/src/modules/attendance/services/attendance.service";
 import TeacherAttendanceMarkingForm from "@/src/modules/attendance/components/teacher/teacher-attendance-marking-form";
 import SubmittedAttendanceView from "@/src/modules/attendance/components/teacher/submitted-attendance-view";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   params: Promise<{ academicYearId: string; sectionId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function TeacherAttendanceMarkingPage({
+export default function TeacherAttendanceMarkingPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="form">
+      <TeacherAttendanceMarkingContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherAttendanceMarkingContent({
   params,
   searchParams,
 }: PageProps) {

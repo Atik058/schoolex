@@ -6,12 +6,21 @@ import {
   AttendanceServiceError,
   getAdminAttendancePageService,
 } from "@/src/modules/attendance/services/attendance.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function AdminAttendancePage({
+export default function AdminAttendancePage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="dashboard">
+      <AdminAttendanceContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function AdminAttendanceContent({
   searchParams,
 }: PageProps) {
   await requireAdmin();

@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/src/modules/auth/services/auth.service";
 import { sectionQuerySchema } from "@/src/modules/section/schemas/section.schema";
 import { getSectionsForUser } from "@/src/modules/section/services/get-section-for-user";
 import AdminSectionList from "@/src/modules/section/components/admin/admin-section-list";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   searchParams: Promise<{
@@ -16,7 +17,15 @@ type PageProps = {
   }>;
 };
 
-export default async function SectionsPage({ searchParams }: PageProps) {
+export default function SectionsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="list">
+      <SectionsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function SectionsContent({ searchParams }: PageProps) {
   const user = await getCurrentUser();
 
   if (!user) redirect("/login");

@@ -5,8 +5,17 @@ import { requireAdmin } from "@/src/modules/auth/services/authorization.service"
 import { getAdminClasses } from "@/src/modules/classes/services/admin-class.service";
 
 import SectionForm from "@/src/modules/section/components/admin/section-form";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
-export default async function CreateSectionPage() {
+export default function CreateSectionPage() {
+  return (
+    <PageContentBoundary variant="form">
+      <CreateSectionContent />
+    </PageContentBoundary>
+  );
+}
+
+async function CreateSectionContent() {
   await requireAdmin();
 
   const classResult = await getAdminClasses({

@@ -6,6 +6,7 @@ import StudentPhoto from "@/src/modules/students/components/admin/student-photo"
 import { createAdmissionSignedUrl } from "@/src/lib/supabase/storage";
 import { teacherAssignmentsQuerySchema } from "@/src/modules/teachers/schemas/teacher-portal.schema";
 import { getTeacherStudentDetailsService } from "@/src/modules/teachers/services/teacher-student.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   params: Promise<{ studentId: string }>;
@@ -40,7 +41,15 @@ function DetailField({
   );
 }
 
-export default async function TeacherStudentDetailsPage({
+export default function TeacherStudentDetailsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="detail">
+      <TeacherStudentDetailsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherStudentDetailsContent({
   params,
   searchParams,
 }: PageProps) {

@@ -3,8 +3,17 @@ import Link from "next/link";
 import { UserRole } from "@/generated/prisma/client";
 import { requireRole } from "@/src/modules/auth/services/authorization.service";
 import { getGuardianAttendanceOverviewService } from "@/src/modules/attendance/services/attendance.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
-export default async function GuardianAttendancePage() {
+export default function GuardianAttendancePage() {
+  return (
+    <PageContentBoundary variant="dashboard">
+      <GuardianAttendanceContent />
+    </PageContentBoundary>
+  );
+}
+
+async function GuardianAttendanceContent() {
   const user = await requireRole([UserRole.GUARDIAN]);
   const data = await getGuardianAttendanceOverviewService(user.id);
 

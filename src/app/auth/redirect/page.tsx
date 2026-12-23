@@ -1,10 +1,17 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 import { prisma } from "@/src/lib/prisma";
 
-// export const dynamic = "force-dynamic";
+export default function AuthRedirectPage() {
+  return (
+    <PageContentBoundary>
+      <AuthRedirectContent />
+    </PageContentBoundary>
+  );
+}
 
-export default async function AuthRedirectPage() {
+async function AuthRedirectContent() {
   const { userId } = await auth();
 
   if (!userId) {
@@ -47,4 +54,6 @@ export default async function AuthRedirectPage() {
     default:
       redirect("/unauthorized");
   }
+
+  return null;
 }

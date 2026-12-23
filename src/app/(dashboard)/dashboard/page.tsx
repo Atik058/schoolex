@@ -1,8 +1,17 @@
 import { getCurrentUser } from "@/src/modules/auth/services/auth.service";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
-export default async function DashboardPage() {
+export default function DashboardPage() {
+  return (
+    <PageContentBoundary variant="dashboard">
+      <DashboardContent />
+    </PageContentBoundary>
+  );
+}
+
+async function DashboardContent() {
   await connection();
   const user = await getCurrentUser();
 
@@ -26,4 +35,6 @@ export default async function DashboardPage() {
     default:
       redirect("/sign-in");
   }
+
+  return null;
 }

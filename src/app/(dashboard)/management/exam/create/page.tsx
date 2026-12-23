@@ -1,10 +1,19 @@
 import Link from "next/link";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
 import ExaminationForm from "@/src/modules/examination/components/admin/examination-form";
 import { getAdminExaminationOptionsService } from "@/src/modules/examination/services/examination.service";
 
-export default async function CreateExamPage() {
+export default function CreateExamPage() {
+  return (
+    <PageContentBoundary variant="form">
+      <CreateExamContent />
+    </PageContentBoundary>
+  );
+}
+
+async function CreateExamContent() {
   await requireAdmin();
   const { academicYears, classSubjects } =
     await getAdminExaminationOptionsService();

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { requireTeacher } from "@/src/modules/auth/services/authorization.service";
 import { getTeacherAnnouncementsService } from "@/src/modules/teachers/services/teacher-announcement.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 function formatDate(value: Date | null) {
   return value
@@ -14,7 +15,15 @@ function formatDate(value: Date | null) {
     : "—";
 }
 
-export default async function TeacherAnnouncementsPage() {
+export default function TeacherAnnouncementsPage() {
+  return (
+    <PageContentBoundary variant="list">
+      <TeacherAnnouncementsContent />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherAnnouncementsContent() {
   const user = await requireTeacher();
   const announcements = await getTeacherAnnouncementsService(user.teacher.id);
 

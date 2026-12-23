@@ -8,6 +8,7 @@ import {
 import { createAdmissionSignedUrl } from "@/src/lib/supabase/storage";
 import AdminAdmissionDetails from "@/src/modules/admission/components/admin/admin-admission-details";
 import { getInitialEnrollmentOptionsService } from "@/src/modules/enrollment/services/initial-enrollment-read.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 
 type PageProps = {
@@ -16,7 +17,15 @@ type PageProps = {
   }>;
 };
 
-export default async function AdminAdmissionDetailsPage({
+export default function AdminAdmissionDetailsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="detail">
+      <AdminAdmissionDetailsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function AdminAdmissionDetailsContent({
   params,
 }: PageProps) {
   await requireAdmin();

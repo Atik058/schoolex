@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 import { requireAdmin } from "@/src/modules/auth/services/authorization.service";
 import TeacherStatusControl from "@/src/modules/teachers/components/admin/teacher-status-control";
@@ -34,7 +35,15 @@ function DetailField({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default async function TeacherDetailsPage({ params }: PageProps) {
+export default function TeacherDetailsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="detail">
+      <TeacherDetailsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function TeacherDetailsContent({ params }: PageProps) {
   await requireAdmin();
   const { id } = await params;
 

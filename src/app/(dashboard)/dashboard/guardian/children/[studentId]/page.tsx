@@ -13,6 +13,7 @@ import {
   getGuardianChildDetailsService,
   StudentServiceError,
 } from "@/src/modules/students/services/student.service";
+import { PageContentBoundary } from "@/src/components/layouts/page-loading-fallback";
 
 type PageProps = {
   params: Promise<{ studentId: string }>;
@@ -29,7 +30,15 @@ function ConfigurationError({ message }: { message: string }) {
   );
 }
 
-export default async function GuardianChildDetailsPage({
+export default function GuardianChildDetailsPage(props: PageProps) {
+  return (
+    <PageContentBoundary variant="detail">
+      <GuardianChildDetailsContent {...props} />
+    </PageContentBoundary>
+  );
+}
+
+async function GuardianChildDetailsContent({
   params,
 }: PageProps) {
   const user = await requireRole([UserRole.GUARDIAN]);

@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import {
   getApplicantAdmissionPaymentService,
 } from "@/src/modules/admission/services/admission.service";
 import MockPaymentConfirmationButton from "@/src/modules/admission/components/applicant/mock-payment-confirmation-button";
+import { PageLoadingFallback } from "@/src/components/layouts/page-loading-fallback";
 
 
 type Props = {
@@ -23,7 +25,7 @@ function formatAmount(amount: number | string, currency: string) {
   }).format(Number(amount));
 }
 
-export default async function AdmissionPaymentPage({
+async function AdmissionPaymentContent({
   params,
 }: Props) {
   const { userId } = await auth();
@@ -191,5 +193,13 @@ export default async function AdmissionPaymentPage({
         </Link>
       </div>
     </div>
+  );
+}
+
+export default function AdmissionPaymentPage(props: Props) {
+  return (
+    <Suspense fallback={<PageLoadingFallback />}>
+      <AdmissionPaymentContent {...props} />
+    </Suspense>
   );
 }

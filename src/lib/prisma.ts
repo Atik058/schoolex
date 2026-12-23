@@ -10,16 +10,28 @@ if (!connectionString) {
 }
 
 if (process.env.VERCEL) {
-  const dbUrl = new URL(connectionString);
+  try {
+    const dbUrl = new URL(connectionString);
 
-  console.info("[Database connection diagnostic]", {
-    hostname: dbUrl.hostname,
-    port: dbUrl.port,
-    database: dbUrl.pathname,
-    username: dbUrl.username,
-    sslmode: dbUrl.searchParams.get("sslmode"),
-    pgbouncer: dbUrl.searchParams.get("pgbouncer"),
-  });
+    console.info("[Database connection diagnostic]", {
+      validUrl: true,
+      protocol: dbUrl.protocol,
+      hostname: dbUrl.hostname,
+      port: dbUrl.port,
+      database: dbUrl.pathname,
+      sslmode: dbUrl.searchParams.get("sslmode"),
+      pgbouncer: dbUrl.searchParams.get("pgbouncer"),
+    });
+  } catch {
+    console.error("[Database connection diagnostic]", {
+      validUrl: false,
+      valueType: typeof connectionString,
+      valueLength: connectionString.length,
+      startsWithPostgres:
+        connectionString.startsWith("postgres://") ||
+        connectionString.startsWith("postgresql://"),
+    });
+  }
 }
 
 const adapter = new PrismaPg({

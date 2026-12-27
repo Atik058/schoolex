@@ -169,10 +169,7 @@ export async function initiateApplicantAdmissionPaymentService(
   }
 
   // 2. Check whether payment has already been completed.
-  if (
-    application.status === "PAYMENT_COMPLETED" ||
-    application.payments.length > 0
-  ) {
+  if (application.status === "PAYMENT_COMPLETED") {
     throw new AdmissionServiceError(
       "PAYMENT_ALREADY_COMPLETED",
       "Admission payment has already been completed.",

@@ -119,6 +119,7 @@ export async function createOrReusePaymentRecord(input: {
           const existingPayment = await tx.admissionPayment.findFirst({
             where: {
               applicationId: input.applicationId,
+              gateway: input.gateway,
               status: {
                 in: ["PENDING", "INITIATED"],
               },
@@ -131,6 +132,20 @@ export async function createOrReusePaymentRecord(input: {
 
           if (existingPayment) {
             return existingPayment;
+          }
+
+          const completedPayment = await tx.admissionPayment.findFirst({
+            where: {
+              applicationId: input.applicationId,
+              status: "PAID",
+            },
+            select: {
+              id: true,
+            },
+          });
+
+          if (completedPayment) {
+            throw new Error("Admission payment has already been completed.");
           }
 
           return tx.admissionPayment.create({

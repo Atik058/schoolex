@@ -29,7 +29,6 @@ export class MockPaymentProvider implements PaymentProvider {
   ): Promise<VerifyProviderPaymentResult> {
     const expectedPrefix = `MOCK-${input.paymentId}-`;
 
-    // Reject references that do not belong to this payment.
     if (!input.providerReference.startsWith(expectedPrefix)) {
       return {
         verified: false,
@@ -37,7 +36,13 @@ export class MockPaymentProvider implements PaymentProvider {
       };
     }
 
-    // Simulate a successful gateway verification.
+    if (input.currency !== "BDT") {
+      return {
+        verified: false,
+        responseCode: "MOCK_INVALID_CURRENCY",
+      };
+    }
+
     return {
       verified: true,
       providerTransactionId: input.providerReference,

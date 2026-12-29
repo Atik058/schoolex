@@ -1,10 +1,10 @@
-
 import "server-only";
 
 import { randomUUID } from "node:crypto";
 
 import { prisma } from "@/src/lib/prisma";
 import type { Prisma } from "@/generated/prisma/browser";
+import { lockAdmissionApplication } from "./admission-payment-lock.repository";
 
 // -----------------------------------------------------------------------------
 // GENERATE GUARDIAN USERNAME
@@ -44,9 +44,7 @@ export async function generateGuardianUsername(
 // -----------------------------------------------------------------------------
 
 function generateAdmissionNumber() {
-  return `ADM-${Date.now()}-${randomUUID()
-    .slice(0, 8)
-    .toUpperCase()}`;
+  return `ADM-${Date.now()}-${randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
 // -----------------------------------------------------------------------------
@@ -59,6 +57,8 @@ export type FinalizeAdmissionInput = {
   providerReference: string;
   providerTransactionId?: string;
   responseCode?: string;
+  validationId?: string;
+  bankTranId?: string;
 };
 
 export async function finalizeAdmissionAfterPayment(
@@ -69,6 +69,8 @@ export async function finalizeAdmissionAfterPayment(
     try {
       return await prisma.$transaction(
         async (tx) => {
+          await lockAdmissionApplication(tx, input.applicationId);
+
           // 1. Find the payment and its application.
           const payment = await tx.admissionPayment.findUnique({
             where: { id: input.paymentId },
@@ -106,20 +108,19 @@ export async function finalizeAdmissionAfterPayment(
 
           // 3. Handle an already-finalized application.
           if (application.status === "PAYMENT_COMPLETED") {
-            const existingStudent =
-              await tx.student.findUnique({
-                where: {
-                  admissionApplicationId: application.id,
-                },
-                select: {
-                  id: true,
-                  guardians: {
-                    select: {
-                      guardianId: true,
-                    },
+            const existingStudent = await tx.student.findUnique({
+              where: {
+                admissionApplicationId: application.id,
+              },
+              select: {
+                id: true,
+                guardians: {
+                  select: {
+                    guardianId: true,
                   },
                 },
-              });
+              },
+            });
 
             if (!existingStudent || !application.userId) {
               throw new Error(
@@ -138,23 +139,21 @@ export async function finalizeAdmissionAfterPayment(
               paymentId: payment.id,
               userId: application.userId,
               studentId: existingStudent.id,
-              guardianId:
-                existingStudent.guardians[0]?.guardianId ?? null,
+              guardianId: existingStudent.guardians[0]?.guardianId ?? null,
               alreadyFinalized: true,
             };
           }
 
           // 4. The application must have been approved.
           if (application.status !== "APPROVED_AWAITING_PAYMENT") {
-            throw new Error(
-              "Admission application is not awaiting payment.",
-            );
+            throw new Error("Admission application is not awaiting payment.");
           }
 
           // 5. Verify the payment state.
           if (
             payment.status !== "PENDING" &&
             payment.status !== "INITIATED" &&
+            payment.status !== "EXPIRED" &&
             payment.status !== "PAID"
           ) {
             throw new Error("Payment is not eligible for finalization.");
@@ -162,30 +161,28 @@ export async function finalizeAdmissionAfterPayment(
 
           // 6. Mark payment as PAID, if it has not already been paid.
           if (payment.status !== "PAID") {
-            const paymentUpdate =
-              await tx.admissionPayment.updateMany({
-                where: {
-                  id: payment.id,
-                  applicationId: application.id,
-                  providerReference: input.providerReference,
-                  status: {
-                    in: ["PENDING", "INITIATED"],
-                  },
+            const paymentUpdate = await tx.admissionPayment.updateMany({
+              where: {
+                id: input.paymentId,
+                applicationId: input.applicationId,
+                providerReference: input.providerReference,
+                status: {
+                  in: ["PENDING", "INITIATED", "EXPIRED"],
                 },
-                data: {
-                  status: "PAID",
-                  providerTransactionId:
-                    input.providerTransactionId,
-                  providerResponseCode: input.responseCode,
-                  gatewayResponseCode: input.responseCode,
-                  paidAt: new Date(),
-                },
-              });
+              },
+              data: {
+                status: "PAID",
+                providerTransactionId: input.providerTransactionId,
+                providerResponseCode: input.responseCode,
+                gatewayResponseCode: input.responseCode,
+                paidAt: new Date(),
+                validationId: input.validationId,
+                bankTranId: input.bankTranId,
+              },
+            });
 
             if (paymentUpdate.count !== 1) {
-              throw new Error(
-                "Unable to update the admission payment.",
-              );
+              throw new Error("Unable to update the admission payment.");
             }
           }
 
@@ -270,24 +267,21 @@ export async function finalizeAdmissionAfterPayment(
           });
 
           // 11. Finalize the admission application.
-          const applicationUpdate =
-            await tx.admissionApplication.updateMany({
-              where: {
-                id: application.id,
-                status: "APPROVED_AWAITING_PAYMENT",
-                userId: null,
-              },
-              data: {
-                status: "PAYMENT_COMPLETED",
-                userId: user.id,
-                paidAt: new Date(),
-              },
-            });
+          const applicationUpdate = await tx.admissionApplication.updateMany({
+            where: {
+              id: application.id,
+              status: "APPROVED_AWAITING_PAYMENT",
+              userId: null,
+            },
+            data: {
+              status: "PAYMENT_COMPLETED",
+              userId: user.id,
+              paidAt: new Date(),
+            },
+          });
 
           if (applicationUpdate.count !== 1) {
-            throw new Error(
-              "Unable to finalize the admission application.",
-            );
+            throw new Error("Unable to finalize the admission application.");
           }
 
           // 12. Return the finalized records.

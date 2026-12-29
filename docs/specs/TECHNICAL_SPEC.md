@@ -389,7 +389,9 @@ The signed manifest implementation uses HMAC SHA-256 and timing-safe signature c
 - `PAYMENT_COMPLETED`
 - `REJECTED`
 
-`AdmissionPaymentStatus` covers pending, initiated, paid, failed, cancelled, refund-pending, and refunded states.
+`AdmissionPaymentStatus` covers pending, initiated, paid, failed, cancelled, expired,
+refund-pending, and refunded states. An expired checkout attempt may still be verified
+with the provider and marked paid only after successful verification.
 
 ### 12.2 Admission Workflow
 

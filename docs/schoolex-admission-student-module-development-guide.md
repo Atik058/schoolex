@@ -57,7 +57,9 @@ Use a status rather than a Boolean `payment` field. Suggested states:
 - `PAID`
 - `FAILED`
 - `CANCELLED`
-- `REFUNDED` (only if refund handling is in scope)
+- `EXPIRED` (the checkout session expired; the attempt may still be verified with the provider)
+- `REFUND_PENDING`
+- `REFUNDED`
 
 Use a separate Payment record so the system can retain gateway transaction references, amount, currency, status, timestamps, and multiple payment attempts. The exact gateway fields depend on the selected provider.
 

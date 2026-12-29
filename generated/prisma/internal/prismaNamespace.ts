@@ -3033,6 +3033,7 @@ export const AdmissionPaymentScalarFieldEnum = {
   initiatedAt: 'initiatedAt',
   paidAt: 'paidAt',
   failedAt: 'failedAt',
+  checkoutExpiresAt: 'checkoutExpiresAt',
   refundReference: 'refundReference',
   refundAmount: 'refundAmount',
   refundedAt: 'refundedAt',

@@ -1,0 +1,1 @@
+ALTER TYPE "AdmissionPaymentStatus" ADD VALUE IF NOT EXISTS 'EXPIRED';

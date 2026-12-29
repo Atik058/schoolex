@@ -119,6 +119,7 @@ export const AdmissionPaymentStatus = {
   PAID: 'PAID',
   FAILED: 'FAILED',
   CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED',
   REFUND_PENDING: 'REFUND_PENDING',
   REFUNDED: 'REFUNDED'
 } as const

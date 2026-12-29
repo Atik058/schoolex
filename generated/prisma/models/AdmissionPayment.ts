@@ -55,6 +55,7 @@ export type AdmissionPaymentMinAggregateOutputType = {
   initiatedAt: Date | null
   paidAt: Date | null
   failedAt: Date | null
+  checkoutExpiresAt: Date | null
   refundReference: string | null
   refundAmount: runtime.Decimal | null
   refundedAt: Date | null
@@ -82,6 +83,7 @@ export type AdmissionPaymentMaxAggregateOutputType = {
   initiatedAt: Date | null
   paidAt: Date | null
   failedAt: Date | null
+  checkoutExpiresAt: Date | null
   refundReference: string | null
   refundAmount: runtime.Decimal | null
   refundedAt: Date | null
@@ -109,6 +111,7 @@ export type AdmissionPaymentCountAggregateOutputType = {
   initiatedAt: number
   paidAt: number
   failedAt: number
+  checkoutExpiresAt: number
   refundReference: number
   refundAmount: number
   refundedAt: number
@@ -148,6 +151,7 @@ export type AdmissionPaymentMinAggregateInputType = {
   initiatedAt?: true
   paidAt?: true
   failedAt?: true
+  checkoutExpiresAt?: true
   refundReference?: true
   refundAmount?: true
   refundedAt?: true
@@ -175,6 +179,7 @@ export type AdmissionPaymentMaxAggregateInputType = {
   initiatedAt?: true
   paidAt?: true
   failedAt?: true
+  checkoutExpiresAt?: true
   refundReference?: true
   refundAmount?: true
   refundedAt?: true
@@ -202,6 +207,7 @@ export type AdmissionPaymentCountAggregateInputType = {
   initiatedAt?: true
   paidAt?: true
   failedAt?: true
+  checkoutExpiresAt?: true
   refundReference?: true
   refundAmount?: true
   refundedAt?: true
@@ -316,6 +322,7 @@ export type AdmissionPaymentGroupByOutputType = {
   initiatedAt: Date | null
   paidAt: Date | null
   failedAt: Date | null
+  checkoutExpiresAt: Date | null
   refundReference: string | null
   refundAmount: runtime.Decimal | null
   refundedAt: Date | null
@@ -366,6 +373,7 @@ export type AdmissionPaymentWhereInput = {
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
+  checkoutExpiresAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   refundReference?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   refundAmount?: Prisma.DecimalNullableFilter<"AdmissionPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -394,6 +402,7 @@ export type AdmissionPaymentOrderByWithRelationInput = {
   initiatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refundReference?: Prisma.SortOrderInput | Prisma.SortOrder
   refundAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -405,6 +414,7 @@ export type AdmissionPaymentOrderByWithRelationInput = {
 
 export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  applicationId?: string
   transactionId?: string
   sessionKey?: string
   validationId?: string
@@ -414,7 +424,6 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.AdmissionPaymentWhereInput | Prisma.AdmissionPaymentWhereInput[]
   OR?: Prisma.AdmissionPaymentWhereInput[]
   NOT?: Prisma.AdmissionPaymentWhereInput | Prisma.AdmissionPaymentWhereInput[]
-  applicationId?: Prisma.UuidFilter<"AdmissionPayment"> | string
   gateway?: Prisma.EnumPaymentGatewayFilter<"AdmissionPayment"> | $Enums.PaymentGateway
   status?: Prisma.EnumAdmissionPaymentStatusFilter<"AdmissionPayment"> | $Enums.AdmissionPaymentStatus
   amount?: Prisma.DecimalFilter<"AdmissionPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -425,6 +434,7 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
+  checkoutExpiresAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   refundReference?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   refundAmount?: Prisma.DecimalNullableFilter<"AdmissionPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -432,7 +442,7 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"AdmissionPayment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdmissionPayment"> | Date | string
   application?: Prisma.XOR<Prisma.AdmissionApplicationScalarRelationFilter, Prisma.AdmissionApplicationWhereInput>
-}, "id" | "transactionId" | "sessionKey" | "validationId" | "providerReference" | "providerSessionId" | "providerTransactionId">
+}, "id" | "transactionId" | "sessionKey" | "validationId" | "providerReference" | "providerSessionId" | "providerTransactionId" | "applicationId">
 
 export type AdmissionPaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -453,6 +463,7 @@ export type AdmissionPaymentOrderByWithAggregationInput = {
   initiatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refundReference?: Prisma.SortOrderInput | Prisma.SortOrder
   refundAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -488,6 +499,7 @@ export type AdmissionPaymentScalarWhereWithAggregatesInput = {
   initiatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
+  checkoutExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
   refundReference?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
   refundAmount?: Prisma.DecimalNullableWithAggregatesFilter<"AdmissionPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
@@ -514,6 +526,7 @@ export type AdmissionPaymentCreateInput = {
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
+  checkoutExpiresAt?: Date | string | null
   refundReference?: string | null
   refundAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Date | string | null
@@ -542,6 +555,7 @@ export type AdmissionPaymentUncheckedCreateInput = {
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
+  checkoutExpiresAt?: Date | string | null
   refundReference?: string | null
   refundAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Date | string | null
@@ -568,6 +582,7 @@ export type AdmissionPaymentUpdateInput = {
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -596,6 +611,7 @@ export type AdmissionPaymentUncheckedUpdateInput = {
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -623,6 +639,7 @@ export type AdmissionPaymentCreateManyInput = {
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
+  checkoutExpiresAt?: Date | string | null
   refundReference?: string | null
   refundAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Date | string | null
@@ -649,6 +666,7 @@ export type AdmissionPaymentUpdateManyMutationInput = {
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -676,6 +694,7 @@ export type AdmissionPaymentUncheckedUpdateManyInput = {
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -713,6 +732,7 @@ export type AdmissionPaymentCountOrderByAggregateInput = {
   initiatedAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrder
   refundReference?: Prisma.SortOrder
   refundAmount?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
@@ -745,6 +765,7 @@ export type AdmissionPaymentMaxOrderByAggregateInput = {
   initiatedAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrder
   refundReference?: Prisma.SortOrder
   refundAmount?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
@@ -772,6 +793,7 @@ export type AdmissionPaymentMinOrderByAggregateInput = {
   initiatedAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrder
   refundReference?: Prisma.SortOrder
   refundAmount?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
@@ -853,6 +875,7 @@ export type AdmissionPaymentCreateWithoutApplicationInput = {
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
+  checkoutExpiresAt?: Date | string | null
   refundReference?: string | null
   refundAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Date | string | null
@@ -879,6 +902,7 @@ export type AdmissionPaymentUncheckedCreateWithoutApplicationInput = {
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
+  checkoutExpiresAt?: Date | string | null
   refundReference?: string | null
   refundAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Date | string | null
@@ -935,6 +959,7 @@ export type AdmissionPaymentScalarWhereInput = {
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
+  checkoutExpiresAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   refundReference?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   refundAmount?: Prisma.DecimalNullableFilter<"AdmissionPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -961,6 +986,7 @@ export type AdmissionPaymentCreateManyApplicationInput = {
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
+  checkoutExpiresAt?: Date | string | null
   refundReference?: string | null
   refundAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Date | string | null
@@ -987,6 +1013,7 @@ export type AdmissionPaymentUpdateWithoutApplicationInput = {
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1013,6 +1040,7 @@ export type AdmissionPaymentUncheckedUpdateWithoutApplicationInput = {
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1039,6 +1067,7 @@ export type AdmissionPaymentUncheckedUpdateManyWithoutApplicationInput = {
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1068,6 +1097,7 @@ export type AdmissionPaymentSelect<ExtArgs extends runtime.Types.Extensions.Inte
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
+  checkoutExpiresAt?: boolean
   refundReference?: boolean
   refundAmount?: boolean
   refundedAt?: boolean
@@ -1096,6 +1126,7 @@ export type AdmissionPaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
+  checkoutExpiresAt?: boolean
   refundReference?: boolean
   refundAmount?: boolean
   refundedAt?: boolean
@@ -1124,6 +1155,7 @@ export type AdmissionPaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
+  checkoutExpiresAt?: boolean
   refundReference?: boolean
   refundAmount?: boolean
   refundedAt?: boolean
@@ -1152,6 +1184,7 @@ export type AdmissionPaymentSelectScalar = {
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
+  checkoutExpiresAt?: boolean
   refundReference?: boolean
   refundAmount?: boolean
   refundedAt?: boolean
@@ -1160,7 +1193,7 @@ export type AdmissionPaymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AdmissionPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "applicationId" | "gateway" | "status" | "amount" | "currency" | "transactionId" | "sessionKey" | "validationId" | "bankTranId" | "providerReference" | "providerSessionId" | "providerTransactionId" | "providerResponseCode" | "checkoutUrl" | "initiatedAt" | "paidAt" | "failedAt" | "refundReference" | "refundAmount" | "refundedAt" | "gatewayResponseCode" | "createdAt" | "updatedAt", ExtArgs["result"]["admissionPayment"]>
+export type AdmissionPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "applicationId" | "gateway" | "status" | "amount" | "currency" | "transactionId" | "sessionKey" | "validationId" | "bankTranId" | "providerReference" | "providerSessionId" | "providerTransactionId" | "providerResponseCode" | "checkoutUrl" | "initiatedAt" | "paidAt" | "failedAt" | "checkoutExpiresAt" | "refundReference" | "refundAmount" | "refundedAt" | "gatewayResponseCode" | "createdAt" | "updatedAt", ExtArgs["result"]["admissionPayment"]>
 export type AdmissionPaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   application?: boolean | Prisma.AdmissionApplicationDefaultArgs<ExtArgs>
 }
@@ -1195,6 +1228,7 @@ export type $AdmissionPaymentPayload<ExtArgs extends runtime.Types.Extensions.In
     initiatedAt: Date | null
     paidAt: Date | null
     failedAt: Date | null
+    checkoutExpiresAt: Date | null
     refundReference: string | null
     refundAmount: runtime.Decimal | null
     refundedAt: Date | null
@@ -1643,6 +1677,7 @@ export interface AdmissionPaymentFieldRefs {
   readonly initiatedAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
   readonly paidAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
   readonly failedAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
+  readonly checkoutExpiresAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
   readonly refundReference: Prisma.FieldRef<"AdmissionPayment", 'String'>
   readonly refundAmount: Prisma.FieldRef<"AdmissionPayment", 'Decimal'>
   readonly refundedAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>

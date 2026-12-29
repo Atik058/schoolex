@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -561,6 +562,7 @@ enum AdmissionPaymentStatus {
   PAID
   FAILED
   CANCELLED
+  EXPIRED
   REFUND_PENDING
   REFUNDED
 }
@@ -678,6 +680,7 @@ model AdmissionPayment {
   initiatedAt DateTime?
   paidAt      DateTime?
   failedAt    DateTime?
+  checkoutExpiresAt DateTime?
 
   // Refund lifecycle
   refundReference String?   @db.VarChar(100)
@@ -691,6 +694,7 @@ model AdmissionPayment {
 
   application AdmissionApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
 
+  @@unique([applicationId], where: raw("\"status\" IN ('PENDING', 'INITIATED')"), map: "AdmissionPayment_one_active_per_application_key")
   @@index([applicationId, status])
   @@index([status, createdAt])
 }

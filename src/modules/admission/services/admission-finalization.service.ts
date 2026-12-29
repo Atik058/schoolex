@@ -81,8 +81,9 @@ export async function finalizeApplicantAdmissionService(input: {
     paymentId: verification.paymentId,
     applicationId: application.id,
     providerReference: verification.providerReference,
-    providerTransactionId:
-      verification.providerTransactionId,
+    providerTransactionId: verification.providerTransactionId,
     responseCode: verification.responseCode,
+    validationId: verification.validationId,
+    bankTranId: verification.bankTranId,
   });
 }

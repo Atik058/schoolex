@@ -4,14 +4,13 @@ import {
   findPaymentById,
   findPaymentForVerification,
   markPaymentAsPaid,
+  PaymentRepositoryError,
   savePaymentCheckoutDetails,
 } from "../repositories/payment.repository";
 
 import { getPaymentProvider } from "../providers/payment-provider.factory";
 
-import type {
-  CreateProviderPaymentInput,
-} from "../providers/payment-provider.types";
+import type { CreateProviderPaymentInput } from "../providers/payment-provider.types";
 
 // -----------------------------------------------------------------------------
 // PAYMENT SERVICE ERRORS
@@ -22,6 +21,7 @@ export type PaymentServiceErrorCode =
   | "PAYMENT_ALREADY_COMPLETED"
   | "PAYMENT_NOT_PAYABLE"
   | "PAYMENT_PROVIDER_MISMATCH"
+  | "PAYMENT_ACTIVE_ATTEMPT_CONFLICT"
   | "PAYMENT_CHECKOUT_ALREADY_CREATED"
   | "PAYMENT_REFERENCE_MISSING"
   | "PAYMENT_VERIFICATION_FAILED";
@@ -36,6 +36,20 @@ export class PaymentServiceError extends Error {
   }
 }
 
+async function createOrReusePayment(
+  input: Parameters<typeof createOrReusePaymentRecord>[0],
+) {
+  try {
+    return await createOrReusePaymentRecord(input);
+  } catch (error) {
+    if (error instanceof PaymentRepositoryError) {
+      throw new PaymentServiceError(error.code, error.message);
+    }
+
+    throw error;
+  }
+}
+
 // -----------------------------------------------------------------------------
 // INITIATE PAYMENT
 // -----------------------------------------------------------------------------
@@ -47,10 +61,8 @@ type InitiatePaymentInput = Omit<
   paymentId: string;
 };
 
-export async function initiatePaymentService(
-  input: InitiatePaymentInput,
-) {
-  const payment = await findPaymentById(input.paymentId);
+export async function initiatePaymentService(input: InitiatePaymentInput) {
+  let payment = await findPaymentById(input.paymentId);
 
   if (!payment) {
     throw new PaymentServiceError(
@@ -66,10 +78,7 @@ export async function initiatePaymentService(
     );
   }
 
-  if (
-    payment.status !== "PENDING" &&
-    payment.status !== "INITIATED"
-  ) {
+  if (payment.status !== "PENDING" && payment.status !== "INITIATED") {
     throw new PaymentServiceError(
       "PAYMENT_NOT_PAYABLE",
       "This payment cannot be initiated.",
@@ -85,7 +94,22 @@ export async function initiatePaymentService(
     );
   }
 
-  // Reuse the existing checkout session instead of creating another one.
+  // Check whether the existing checkout session has expired.
+  if (
+    payment.status === "INITIATED" &&
+    payment.checkoutExpiresAt !== null &&
+    payment.checkoutExpiresAt.getTime() <= Date.now()
+  ) {
+    // Expire the old attempt and obtain a new payment record.
+    payment = await createOrReusePayment({
+      applicationId: payment.applicationId,
+      gateway: payment.gateway,
+      amount: payment.amount,
+      currency: payment.currency,
+    });
+  }
+
+  // Reuse an existing checkout session if it is still valid.
   if (payment.providerReference) {
     return {
       paymentId: payment.id,
@@ -98,6 +122,7 @@ export async function initiatePaymentService(
     };
   }
 
+  // Create a new checkout session through the configured provider.
   const providerResult = await provider.createPayment({
     paymentId: payment.id,
     amount: payment.amount.toString(),
@@ -110,11 +135,13 @@ export async function initiatePaymentService(
     failureUrl: input.failureUrl,
   });
 
+  // Save the provider checkout details and expiry time.
   const updatedPayment = await savePaymentCheckoutDetails({
     paymentId: payment.id,
     providerReference: providerResult.providerReference,
     providerSessionId: providerResult.sessionId,
     checkoutUrl: providerResult.checkoutUrl,
+    checkoutExpiresAt: providerResult.expiresAt,
   });
 
   return {
@@ -127,7 +154,6 @@ export async function initiatePaymentService(
     alreadyInitiated: false,
   };
 }
-
 // -----------------------------------------------------------------------------
 // CREATE OR REUSE PAYMENT AND INITIATE CHECKOUT
 // -----------------------------------------------------------------------------
@@ -147,7 +173,7 @@ export async function createAndInitiatePaymentService(input: {
   const provider = getPaymentProvider();
 
   // Create or reuse a payment record using the selected provider.
-  const payment = await createOrReusePaymentRecord({
+  const payment = await createOrReusePayment({
     applicationId: input.applicationId,
     gateway: provider.name,
     amount: input.amount,
@@ -155,7 +181,7 @@ export async function createAndInitiatePaymentService(input: {
   });
 
   // Initiate checkout through the shared payment service.
-   const initiatedPayment = await initiatePaymentService({
+  const initiatedPayment = await initiatePaymentService({
     paymentId: payment.id,
     customerName: input.customerName,
     customerEmail: input.customerEmail,
@@ -171,7 +197,6 @@ export async function createAndInitiatePaymentService(input: {
     currency: payment.currency,
   };
 }
-
 
 // -----------------------------------------------------------------------------
 // VERIFY PAYMENT
@@ -189,7 +214,6 @@ export async function verifyPaymentService(paymentId: string) {
   }
 
   // 2. Return safely if already paid.
-  // This also allows admission finalization to be retried later.
   if (payment.status === "PAID") {
     return {
       paymentId: payment.id,
@@ -198,10 +222,12 @@ export async function verifyPaymentService(paymentId: string) {
     };
   }
 
-  // 3. Only unfinished payments can be verified.
+  // 3. Allow verification of pending, initiated, and expired attempts.
+  // An expired session may still have a successfully completed transaction.
   if (
     payment.status !== "PENDING" &&
-    payment.status !== "INITIATED"
+    payment.status !== "INITIATED" &&
+    payment.status !== "EXPIRED"
   ) {
     throw new PaymentServiceError(
       "PAYMENT_NOT_PAYABLE",
@@ -231,12 +257,14 @@ export async function verifyPaymentService(paymentId: string) {
   const verification = await provider.verifyPayment({
     paymentId: payment.id,
     providerReference: payment.providerReference,
+    amount: payment.amount.toString(),
+    currency: payment.currency,
   });
 
   if (!verification.verified) {
     throw new PaymentServiceError(
       "PAYMENT_VERIFICATION_FAILED",
-      "The payment provider could not verify this payment.",
+      "Payment could not be verified.",
     );
   }
 
@@ -249,16 +277,19 @@ export async function verifyPaymentService(paymentId: string) {
   });
 
   return {
-    paymentId: result.payment.id,
+    paymentId: payment.id,
     status: result.payment.status,
+    providerReference: payment.providerReference,
+    providerTransactionId: verification.providerTransactionId,
+    responseCode: verification.responseCode,
+    validationId: verification.validationId,
+    bankTranId: verification.bankTranId,
     alreadyPaid: result.alreadyPaid,
   };
 }
 
-
-export async function verifyPaymentForFinalizationService(
-  paymentId: string,
-) {
+export async function verifyPaymentForFinalizationService(paymentId: string) {
+  // 1. Find the payment record.
   const payment = await findPaymentForVerification(paymentId);
 
   if (!payment) {
@@ -268,6 +299,7 @@ export async function verifyPaymentForFinalizationService(
     );
   }
 
+  // 2. A provider reference is required.
   if (!payment.providerReference) {
     throw new PaymentServiceError(
       "PAYMENT_REFERENCE_MISSING",
@@ -275,7 +307,7 @@ export async function verifyPaymentForFinalizationService(
     );
   }
 
-  // A previously paid payment can be used to retry admission finalization.
+  // 3. A previously paid payment can be used to retry admission finalization.
   if (payment.status === "PAID") {
     return {
       paymentId: payment.id,
@@ -286,9 +318,13 @@ export async function verifyPaymentForFinalizationService(
     };
   }
 
+  // 4. Allow verification of pending, initiated, and expired attempts.
+  // An expired checkout session may still have a successfully completed
+  // transaction that needs to be verified.
   if (
     payment.status !== "PENDING" &&
-    payment.status !== "INITIATED"
+    payment.status !== "INITIATED" &&
+    payment.status !== "EXPIRED"
   ) {
     throw new PaymentServiceError(
       "PAYMENT_NOT_PAYABLE",
@@ -296,6 +332,7 @@ export async function verifyPaymentForFinalizationService(
     );
   }
 
+  // 5. Select and validate the configured provider.
   const provider = getPaymentProvider();
 
   if (payment.gateway !== provider.name) {
@@ -305,27 +342,31 @@ export async function verifyPaymentForFinalizationService(
     );
   }
 
+  // 6. Verify directly with the payment provider.
   const verification = await provider.verifyPayment({
     paymentId: payment.id,
     providerReference: payment.providerReference,
+    amount: payment.amount.toString(),
+    currency: payment.currency,
   });
 
   if (!verification.verified) {
     throw new PaymentServiceError(
       "PAYMENT_VERIFICATION_FAILED",
-      "The payment provider could not verify this payment.",
+      "Payment could not be verified.",
     );
   }
 
-  // Important: No database update here.
-  // The admission finalization transaction will mark it PAID.
-
+  // 7. Return verified details.
+  // Admission finalization will mark the payment as PAID
+  // inside its database transaction.
   return {
     paymentId: payment.id,
     providerReference: payment.providerReference,
-    providerTransactionId:
-      verification.providerTransactionId,
+    providerTransactionId: verification.providerTransactionId,
     responseCode: verification.responseCode,
+    validationId: verification.validationId,
+    bankTranId: verification.bankTranId,
     alreadyPaid: false,
   };
 }

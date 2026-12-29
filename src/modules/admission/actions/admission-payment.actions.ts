@@ -71,6 +71,13 @@ export async function initiateAdmissionPaymentAction(): Promise<AdmissionPayment
             success: false,
             message: "Your admission payment has already been completed.",
           };
+
+        case "PAYMENT_ACTIVE_ATTEMPT_CONFLICT":
+          return {
+            success: false,
+            message:
+              "An active payment attempt already exists with another provider. Continue that checkout or wait for it to expire.",
+          };
       }
     }
 

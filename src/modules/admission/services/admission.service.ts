@@ -32,6 +32,9 @@ export type AdmissionServiceErrorCode =
   | "APPLICATION_NOT_APPROVED"
   | "PAYMENT_ALREADY_COMPLETED"
   | "PAYMENT_ACTIVE_ATTEMPT_CONFLICT"
+  | "PAYMENT_CHECKOUT_CLAIMED"
+  | "PAYMENT_CHECKOUT_FAILED"
+  | "PAYMENT_CHECKOUT_UNKNOWN"
   | "PAYMENT_NOT_FOUND"
   | "PAYMENT_NOT_PAYABLE"
   | "MOCK_PAYMENT_DISABLED";
@@ -219,6 +222,11 @@ export async function initiateApplicantAdmissionPaymentService(
     appUrl,
   ).toString();
 
+  const ipnUrl = new URL(
+    "/api/payment/sslcommerz/ipn",
+    appUrl,
+  ).toString();
+
   // 5. Initiate payment through the shared payment module.
   let payment: Awaited<ReturnType<typeof createAndInitiatePaymentService>>;
 
@@ -238,12 +246,16 @@ export async function initiateApplicantAdmissionPaymentService(
       successUrl,
       cancelUrl,
       failureUrl,
+      ipnUrl,
     });
   } catch (error) {
     if (
       error instanceof PaymentServiceError &&
       (error.code === "PAYMENT_ALREADY_COMPLETED" ||
-        error.code === "PAYMENT_ACTIVE_ATTEMPT_CONFLICT")
+        error.code === "PAYMENT_ACTIVE_ATTEMPT_CONFLICT" ||
+        error.code === "PAYMENT_CHECKOUT_CLAIMED" ||
+        error.code === "PAYMENT_CHECKOUT_FAILED" ||
+        error.code === "PAYMENT_CHECKOUT_UNKNOWN")
     ) {
       throw new AdmissionServiceError(error.code, error.message);
     }

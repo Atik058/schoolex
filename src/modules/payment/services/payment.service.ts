@@ -215,6 +215,7 @@ export async function initiatePaymentService(
     successUrl: input.successUrl,
     cancelUrl: input.cancelUrl,
     failureUrl: input.failureUrl,
+    ipnUrl: input.ipnUrl,
   };
 
   let providerResult: CreateProviderPaymentOutcome | undefined;
@@ -366,6 +367,7 @@ export async function createAndInitiatePaymentService(
     successUrl: string;
     cancelUrl: string;
     failureUrl: string;
+    ipnUrl?: string;
   },
   providerOverride?: PaymentProvider,
   repositoryClient?: PrismaClient,
@@ -394,6 +396,7 @@ export async function createAndInitiatePaymentService(
       successUrl: input.successUrl,
       cancelUrl: input.cancelUrl,
       failureUrl: input.failureUrl,
+      ipnUrl: input.ipnUrl,
     },
     provider,
     repositoryClient,

@@ -1,9 +1,6 @@
 import { MockPaymentProvider } from "./mock/mock-payment.provider";
 import type { PaymentProvider } from "./payment-provider.types";
-
-// Future imports:
-// import { SSLCommerzPaymentProvider } from "./sslcommerz/sslcommerz.provider";
-// import { StripePaymentProvider } from "./stripe/stripe.provider";
+import { SSLCommerzPaymentProvider } from "./sslcommerz/sslcommerz.provider";
 
 export function getPaymentProvider(): PaymentProvider {
   const provider = process.env.PAYMENT_PROVIDER;
@@ -16,11 +13,8 @@ export function getPaymentProvider(): PaymentProvider {
 
       return new MockPaymentProvider();
 
-    // case "SSLCOMMERZ":
-    //   return new SSLCommerzPaymentProvider();
-
-    // case "STRIPE":
-    //   return new StripePaymentProvider();
+    case "SSLCOMMERZ":
+      return new SSLCommerzPaymentProvider();
 
     default:
       throw new Error("Unsupported or unconfigured payment provider.");

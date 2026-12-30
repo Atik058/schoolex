@@ -11,6 +11,7 @@ export type CreateProviderPaymentInput = {
   successUrl: string;
   cancelUrl: string;
   failureUrl: string;
+  ipnUrl?: string;
 };
 
 export type CreateProviderPaymentResult = {

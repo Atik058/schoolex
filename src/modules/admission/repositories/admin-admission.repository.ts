@@ -299,6 +299,36 @@ export async function getAdminAdmissionById(id: string) {
           createdAt: "asc",
         },
       },
+
+      payments: {
+        select: {
+          id: true,
+          gateway: true,
+          status: true,
+          amount: true,
+          currency: true,
+          providerReference: true,
+          providerSessionId: true,
+          providerTransactionId: true,
+          providerResponseCode: true,
+          validationId: true,
+          bankTranId: true,
+          checkoutCreationState: true,
+          checkoutLastError: true,
+          initiatedAt: true,
+          paidAt: true,
+          failedAt: true,
+          checkoutExpiresAt: true,
+          refundReference: true,
+          refundAmount: true,
+          refundedAt: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
     },
   });
 }

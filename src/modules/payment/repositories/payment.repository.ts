@@ -736,3 +736,116 @@ export async function markPaymentAsPaid(
 
   throw new Error("Unable to complete payment verification.");
 }
+
+// -----------------------------------------------------------------------------
+// ADMIN PAYMENT LOOKUP & MANUAL REFUND RESOLUTION
+// -----------------------------------------------------------------------------
+
+const paymentAdminSelect = {
+  id: true,
+  applicationId: true,
+  gateway: true,
+  status: true,
+  amount: true,
+  currency: true,
+  providerReference: true,
+  providerSessionId: true,
+  providerTransactionId: true,
+  providerResponseCode: true,
+  validationId: true,
+  bankTranId: true,
+  checkoutCreationState: true,
+  checkoutLastError: true,
+  initiatedAt: true,
+  paidAt: true,
+  failedAt: true,
+  checkoutExpiresAt: true,
+  refundReference: true,
+  refundAmount: true,
+  refundedAt: true,
+  application: {
+    select: {
+      id: true,
+      status: true,
+    },
+  },
+} satisfies Prisma.AdmissionPaymentSelect;
+
+export async function findPaymentForAdminAction(
+  paymentId: string,
+  repositoryClient: PrismaClient = prisma,
+) {
+  return repositoryClient.admissionPayment.findUnique({
+    where: { id: paymentId },
+    select: paymentAdminSelect,
+  });
+}
+
+export async function markPaymentAsRefunded(
+  input: {
+    paymentId: string;
+    applicationId: string;
+    refundReference: string;
+    refundAmount: Prisma.Decimal;
+    refundedAt: Date;
+    auditNote: string;
+  },
+  repositoryClient: PrismaClient = prisma,
+) {
+  return repositoryClient.$transaction(async (tx) => {
+    const lockedPayments = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "AdmissionPayment"
+      WHERE "id" = ${input.paymentId}::uuid
+      FOR UPDATE
+    `;
+
+    if (lockedPayments.length === 0) {
+      return { kind: "not_found" as const };
+    }
+
+    const payment = await tx.admissionPayment.findUnique({
+      where: { id: input.paymentId },
+      select: paymentAdminSelect,
+    });
+
+    if (!payment) {
+      return { kind: "not_found" as const };
+    }
+
+    if (payment.applicationId !== input.applicationId) {
+      return { kind: "application_mismatch" as const };
+    }
+
+    if (payment.status !== "REFUND_PENDING") {
+      return {
+        kind: "invalid_status" as const,
+        status: payment.status,
+      };
+    }
+
+    if (input.refundAmount.gt(payment.amount)) {
+      return {
+        kind: "amount_exceeds_payment" as const,
+        paymentAmount: payment.amount,
+      };
+    }
+
+    const updatedPayment = await tx.admissionPayment.update({
+      where: { id: input.paymentId },
+      data: {
+        status: "REFUNDED",
+        refundReference: input.refundReference,
+        refundAmount: input.refundAmount,
+        refundedAt: input.refundedAt,
+        checkoutLastError: input.auditNote,
+      },
+      select: paymentAdminSelect,
+    });
+
+    return {
+      kind: "refunded" as const,
+      payment: updatedPayment,
+    };
+  });
+}

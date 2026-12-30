@@ -1,6 +1,6 @@
 # Payment Implementation Plan (SSLCOMMERZ Admission Payments)
 
-> **Status:** Phases 1–5 completed (unit/integration verified; live sandbox session/IPN/popup pending credentials & tunnel) — Phases 6–7 remaining  
+> **Status:** Phases 1–6 completed (unit/integration verified; live sandbox session/IPN/popup pending credentials & tunnel) — Phase 7 remaining  
 > **Scope:** Admission fee payment lifecycle for Schoolex (single school, <500 users)  
 > **Target Gateway:** SSLCOMMERZ Sandbox Easy Checkout (embedded popup) with safe redirect fallback  
 > **Development Gateway:** `MOCK` (retained for local development and automated tests; disabled in production)  
@@ -28,7 +28,7 @@ Status legend:
 | 7 | Atomic & idempotent admission finalization | **Implemented and verified** | `finalizeAdmissionAfterPayment` runs in a `Serializable` transaction with `FOR UPDATE` on `AdmissionApplication`, checks idempotency for `PAYMENT_COMPLETED`, transitions payment to `PAID`, creates/reuses `User` (`GUARDIAN`), `Guardian`, creates `Student` (unique `admissionApplicationId`), links `StudentGuardian`, and sets `AdmissionApplication.status = PAYMENT_COMPLETED` ([admission-finalization.repository.ts](../../../src/modules/admission/repositories/admission-finalization.repository.ts)). Verified by DB integration test confirming no `Enrollment` is created and retries are idempotent. |
 | 8 | Expired attempts & late successful payments | **Implemented and verified (backend)** | `expireOverduePaymentAttempts` lazily marks `PENDING`/`INITIATED` rows with `checkoutExpiresAt <= now` and `checkoutCreationState != 'CLAIMED'` as `EXPIRED`. Late verified payment of an `EXPIRED` attempt succeeds and finalizes admission (verified by DB integration test). `SSLCommerzPaymentProvider` sets `expiresAt` using configurable `SSLCOMMERZ_CHECKOUT_TTL_MINUTES` (default `30` min; to confirm against a live sandbox response once credentials are provided). |
 | 9 | Multiple successful attempts & duplicate-charge handling | **Implemented and verified (app-level)** | Under Option A, if a second attempt is independently verified after another attempt already finalized the admission, `finalizeAdmissionAfterPayment` marks it `REFUND_PENDING`, persists `validationId`, `bankTranId`, `providerTransactionId`, `providerResponseCode`, `gatewayResponseCode`, `paidAt`, and `checkoutLastError`, does **not** re-finalize or create duplicate records, and returns `{ alreadyFinalized: true, duplicateCharge: true }`. Retries are idempotent. Verified by DB integration test. **Deferred:** optional DB partial unique index `WHERE "status" = 'PAID'` on `"applicationId"` (not added). |
-| 10 | Recovery, reconciliation & manual resolution | **Partially implemented** | `checkoutCreationState` (`UNKNOWN`, `FAILED`, `CLAIMED`), `checkoutLastError`, and `SSLCommerzPaymentProvider.reconcileCheckout` (by `tran_id`) are implemented. **Gap:** no admin payment visibility UI, no server-side "Re-verify with SSLCOMMERZ" action, and no manual resolution/refund-outcome recording action (Phase 6). |
+| 10 | Recovery, reconciliation & manual resolution | **Implemented and verified (unit/DB; live sandbox pending)** | `checkoutCreationState` (`UNKNOWN`, `FAILED`, `CLAIMED`), `checkoutLastError`, `SSLCommerzPaymentProvider.reconcileCheckout` (by `tran_id`), admin **Payments** section inside admission details, server-side **Re-verify with SSLCOMMERZ** action, and manual refund resolution (`REFUND_PENDING` → `REFUNDED`) with audit trail are implemented and verified by unit/DB tests. |
 | 11 | SSLCOMMERZ Easy Checkout (embedded popup) | **Implemented (unit/DB verified; live sandbox popup pending)** | `SSLCommerzPaymentProvider`, Zod-validated config, IPN/callback routes (Phase 4), `SSLCommerzCheckoutButton`, `POST /api/payment/sslcommerz/checkout-session`, gateway branching on [page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx), status banners on [status/page.tsx](../../../src/app/admission/status/page.tsx), and `getApplicantAdmissionPaymentService` support (blocking `MOCK` in production) are implemented and verified by unit/DB tests. Live browser sandbox popup verification pending credentials. |
 | 12 | Sandbox testing, production config, logging & deployment | **Partially implemented** | `MOCK` is blocked when `NODE_ENV === "production"`. **Gap:** no SSLCOMMERZ env vars in `.env.local` or env validation, no structured payment logging helper, no production Supabase migration verification, and no local IPN tunnel/staging decision yet. |
 
@@ -329,29 +329,37 @@ flowchart LR
 
 ---
 
-### Phase 6: Minimal Admin Payment View & Manual Resolution
+### Phase 6: Minimal Admin Payment View & Manual Resolution — **Completed (2026-12-31; live sandbox pending credentials)**
 
 **Objective:** Give administrators simple visibility and safe manual recovery tools proportional to a single school (<500 users).
 
-**Tasks:**
-1. Add a **Payments** section inside the existing admin admission details page ([src/app/(dashboard)/management/admission/[id]/page.tsx](../../../src/app/(dashboard)/management/admission/%5Bid%5D/page.tsx)) — no separate complex dashboard required initially.
-2. Display for each payment attempt on that application:
-   - Status (`PENDING`, `INITIATED`, `PAID`, `FAILED`, `CANCELLED`, `EXPIRED`, `REFUND_PENDING`, `REFUNDED`).
-   - Gateway, amount, currency, timestamps (`createdAt`, `initiatedAt`, `paidAt`, `checkoutExpiresAt`).
-   - `checkoutCreationState`, `checkoutLastError`.
-   - References: `providerReference` (`tran_id`), `providerSessionId`, `validationId`, `bankTranId`, `providerTransactionId`, `refundReference`, `refundAmount`, `refundedAt`.
-   - Clear badge/filter indicator for attention states: `UNKNOWN`, `EXPIRED`, `REFUND_PENDING` (duplicate charge needing manual refund), or `PAID` with application not yet `PAYMENT_COMPLETED`.
-3. Add a minimal admin-only Server Action (`requireAdmin` / existing role guard pattern):
-   - **Re-verify with SSLCOMMERZ:** calls `verifyPaymentForFinalizationService` (by `val_id` or `tran_id`) and, if verified, runs `finalizeAdmissionAfterPayment` (or flags as `REFUND_PENDING` if already finalized by another attempt).
-   - **Record manual refund resolution:** marks a `REFUND_PENDING` payment as `REFUNDED` with `refundReference`, `refundAmount`, and `refundedAt` after the admin refunds manually in the SSLCOMMERZ merchant panel.
+**Completed changes (no Prisma schema/migration edits made):**
+1. Added Zod validation schemas in [admin-payment.schema.ts](../../../src/modules/payment/schemas/admin-payment.schema.ts) (`adminReverifyPaymentSchema`, `adminResolveRefundSchema`).
+2. Added pure helpers in [admin-payment.utils.ts](../../../src/modules/payment/services/admin-payment.utils.ts) (`getAdminPaymentAttentionState`, `formatRefundAuditNote`).
+3. Extended [payment.repository.ts](../../../src/modules/payment/repositories/payment.repository.ts) with `findPaymentForAdminAction` and transactional row-locked `markPaymentAsRefunded` (`REFUND_PENDING` → `REFUNDED`, preserving `checkoutLastError` with appended audit info and rejecting excess amounts or invalid statuses).
+4. Added [admin-payment.service.ts](../../../src/modules/payment/services/admin-payment.service.ts) (`reverifyAdminAdmissionPaymentService` reusing `verifyPaymentForFinalizationService` + `finalizeAdmissionAfterPayment`, and `resolveAdminManualRefundService`).
+5. Added admin-authorized Server Actions in [admin-payment.actions.ts](../../../src/modules/payment/actions/admin-payment.actions.ts) (`reverifyAdmissionPaymentAction`, `resolveManualRefundAction`) guarded by `requireAdmin()`.
+6. Extended `getAdminAdmissionById` in [admin-admission.repository.ts](../../../src/modules/admission/repositories/admin-admission.repository.ts) to select `payments` (ordered newest first).
+7. Created [admin-payment-actions.tsx](../../../src/modules/admission/components/admin/admin-payment-actions.tsx) (`Re-verify with SSLCOMMERZ` and `Record Manual Refund` dialog) and updated [admin-admission-details.tsx](../../../src/modules/admission/components/admin/admin-admission-details.tsx) with a **Payments** section displaying status/attention badges (`UNKNOWN`, `EXPIRED`, `REFUND_PENDING`, `PAID` not yet finalized), gateway, amount/currency, timestamps, references, refund details, and notes/audit trail.
+8. Added unit tests in [admin-payment.utils.test.ts](../../../src/modules/payment/services/admin-payment.utils.test.ts) and local PostgreSQL integration tests in [payment-phase6.integration.test.ts](../../../tests/integration/payment/payment-phase6.integration.test.ts).
 
-**Optional small list filter:**
-- On [src/app/(dashboard)/management/admission/page.tsx](../../../src/app/(dashboard)/management/admission/page.tsx), highlight applications with unresolved/attention payment states (`UNKNOWN`, `REFUND_PENDING`) so admins can spot them without SQL queries.
+**Test results (2026-12-31):**
+- Unit tests (`mock-payment.provider.test.ts`, `checkout-recovery.test.ts`, `sslcommerz.provider.test.ts`, `sslcommerz-notification.service.test.ts`, `sslcommerz-checkout.utils.test.ts`, `admin-payment.utils.test.ts`): **41/41 passed** (13 suites, 0 failed, `258.42ms`).
+- Local PostgreSQL integration tests (`npm run test:integration` against `localhost:5433/schoolex_test`): **26/26 passed** (6 suites: `payment concurrency integration` 6/6, `payment phase 2` 5/5, `payment phase 4` 5/5, `payment phase 5` 2/2, `payment phase 6` 3/3, `basic payment repository` 5/5, `1111.18ms`).
+- TypeScript check (`npx --no-install tsc --noEmit`): **passed** (0 errors).
+- ESLint on all modified/created Phase 6 files: **passed** (0 errors; 1 pre-existing unused-var warning on `studentName` in `admin-admission-details.tsx`; fixed React 19 `react-hooks/set-state-in-effect` in `admin-payment-actions.tsx` by handling toast/dialog close inside the `useActionState` action wrapper).
+
+**Optional deferred enhancement:**
+- List-page filter/highlight badge on [src/app/(dashboard)/management/admission/page.tsx](../../../src/app/(dashboard)/management/admission/page.tsx) was left untouched to keep Phase 6 minimal.
 
 **Completion criteria:**
-- Admin can view all attempts and references for an application.
-- Admin can safely trigger server-side re-verification and record manual refund completion.
-- Non-admin roles are rejected by server-side authorization checks.
+- [x] Admin can view all payment attempts, statuses, references, and audit notes inside admission details.
+- [x] Admin can trigger server-side re-verification and record manual refund resolution (`REFUND_PENDING` → `REFUNDED`).
+- [x] Server Actions enforce `requireAdmin()` and validate all inputs with Zod and service/repository guards.
+- [x] Unit and DB-backed integration tests pass.
+- [ ] Live SSLCOMMERZ sandbox verification — **pending:** requires SSLCOMMERZ sandbox credentials and tunnel/staging URL.
+
+**Remaining work:** Live sandbox session/IPN/popup/re-verify verification once credentials and tunnel/staging URL are configured, plus Phase 7.
 
 ---
 

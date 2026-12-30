@@ -273,7 +273,7 @@ export async function initiateApplicantAdmissionPaymentService(
 }
 
 // -----------------------------------------------------------------------------
-// APPLICANT: GET MOCK PAYMENT DETAILS
+// APPLICANT: GET ADMISSION PAYMENT DETAILS
 // -----------------------------------------------------------------------------
 
 export async function getApplicantAdmissionPaymentService(
@@ -289,9 +289,13 @@ export async function getApplicantAdmissionPaymentService(
     return null;
   }
 
-  // Only the mock provider is supported at this stage.
+  // Only supported gateways can be opened in checkout.
+  if (payment.gateway !== "MOCK" && payment.gateway !== "SSLCOMMERZ") {
+    return null;
+  }
 
-  if (payment.gateway !== "MOCK") {
+  // Never allow MOCK checkout pages in production.
+  if (payment.gateway === "MOCK" && process.env.NODE_ENV === "production") {
     return null;
   }
 

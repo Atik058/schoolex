@@ -1,6 +1,6 @@
 # Payment Implementation Plan (SSLCOMMERZ Admission Payments)
 
-> **Status:** Phases 1–4 completed (unit/integration verified; live sandbox session/IPN pending credentials & tunnel) — Phases 5–7 remaining  
+> **Status:** Phases 1–5 completed (unit/integration verified; live sandbox session/IPN/popup pending credentials & tunnel) — Phases 6–7 remaining  
 > **Scope:** Admission fee payment lifecycle for Schoolex (single school, <500 users)  
 > **Target Gateway:** SSLCOMMERZ Sandbox Easy Checkout (embedded popup) with safe redirect fallback  
 > **Development Gateway:** `MOCK` (retained for local development and automated tests; disabled in production)  
@@ -29,7 +29,7 @@ Status legend:
 | 8 | Expired attempts & late successful payments | **Implemented and verified (backend)** | `expireOverduePaymentAttempts` lazily marks `PENDING`/`INITIATED` rows with `checkoutExpiresAt <= now` and `checkoutCreationState != 'CLAIMED'` as `EXPIRED`. Late verified payment of an `EXPIRED` attempt succeeds and finalizes admission (verified by DB integration test). `SSLCommerzPaymentProvider` sets `expiresAt` using configurable `SSLCOMMERZ_CHECKOUT_TTL_MINUTES` (default `30` min; to confirm against a live sandbox response once credentials are provided). |
 | 9 | Multiple successful attempts & duplicate-charge handling | **Implemented and verified (app-level)** | Under Option A, if a second attempt is independently verified after another attempt already finalized the admission, `finalizeAdmissionAfterPayment` marks it `REFUND_PENDING`, persists `validationId`, `bankTranId`, `providerTransactionId`, `providerResponseCode`, `gatewayResponseCode`, `paidAt`, and `checkoutLastError`, does **not** re-finalize or create duplicate records, and returns `{ alreadyFinalized: true, duplicateCharge: true }`. Retries are idempotent. Verified by DB integration test. **Deferred:** optional DB partial unique index `WHERE "status" = 'PAID'` on `"applicationId"` (not added). |
 | 10 | Recovery, reconciliation & manual resolution | **Partially implemented** | `checkoutCreationState` (`UNKNOWN`, `FAILED`, `CLAIMED`), `checkoutLastError`, and `SSLCommerzPaymentProvider.reconcileCheckout` (by `tran_id`) are implemented. **Gap:** no admin payment visibility UI, no server-side "Re-verify with SSLCOMMERZ" action, and no manual resolution/refund-outcome recording action (Phase 6). |
-| 11 | SSLCOMMERZ Easy Checkout (embedded popup) | **Partially implemented** | `SSLCommerzPaymentProvider`, Zod-validated config, and IPN/callback routes (Phase 4) are implemented and registered in [payment-provider.factory.ts](../../../src/modules/payment/providers/payment-provider.factory.ts). **Gap:** no Easy Checkout popup client component or redirect fallback (Phase 5). [page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx) and `getApplicantAdmissionPaymentService` still restrict to `MOCK`. |
+| 11 | SSLCOMMERZ Easy Checkout (embedded popup) | **Implemented (unit/DB verified; live sandbox popup pending)** | `SSLCommerzPaymentProvider`, Zod-validated config, IPN/callback routes (Phase 4), `SSLCommerzCheckoutButton`, `POST /api/payment/sslcommerz/checkout-session`, gateway branching on [page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx), status banners on [status/page.tsx](../../../src/app/admission/status/page.tsx), and `getApplicantAdmissionPaymentService` support (blocking `MOCK` in production) are implemented and verified by unit/DB tests. Live browser sandbox popup verification pending credentials. |
 | 12 | Sandbox testing, production config, logging & deployment | **Partially implemented** | `MOCK` is blocked when `NODE_ENV === "production"`. **Gap:** no SSLCOMMERZ env vars in `.env.local` or env validation, no structured payment logging helper, no production Supabase migration verification, and no local IPN tunnel/staging decision yet. |
 
 ---
@@ -298,33 +298,34 @@ flowchart LR
 
 ---
 
-### Phase 5: Easy Checkout Embedded Popup UI & Safe Fallback
+### Phase 5: Easy Checkout Embedded Popup UI & Safe Fallback — **Completed (2026-12-30; live sandbox popup pending credentials)**
 
 **Objective:** Allow applicants to pay via SSLCOMMERZ Easy Checkout embedded popup on `/admission/payment/[paymentId]` with a safe fallback when the popup is blocked or closed.
 
-**Tasks:**
-1. Update `getApplicantAdmissionPaymentService` ([admission.service.ts](../../../src/modules/admission/services/admission.service.ts#L276-L315)) to allow `payment.gateway === "SSLCOMMERZ"` in addition to `"MOCK"` (still blocking `MOCK` in production).
-2. Update [page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx) to branch cleanly on `payment.gateway`:
-   - `MOCK` → existing `MockPaymentConfirmationButton` (dev/test only).
-   - `SSLCOMMERZ` → new `SSLCommerzCheckoutButton` client component.
-3. Build `SSLCommerzCheckoutButton`:
-   - Loads SSLCOMMERZ Easy Checkout `embed.min.js` for the configured environment (sandbox vs. live).
-   - Triggers the embedded popup using the already-created session (`providerSessionId` / `checkoutUrl` / server-prepared endpoint — verify exact Easy Checkout v4 popup invocation contract against official docs).
-   - **Never** creates a new `AdmissionPayment` row when the popup is closed or reopened — always reuses the active attempt.
-   - **Fallback:** provide a clear secondary link/button ("Open payment page directly") pointing to the validated SSLCOMMERZ `GatewayPageURL` (`checkoutUrl`) if the popup is blocked or fails to load.
-   - Provide clear status banners on `/admission/status` for `?payment=success|failed|cancelled` (reminding users that final confirmation depends on server-side verification, not the redirect query param).
-4. Ensure applicants see a clear message if their payment is `EXPIRED`, `UNKNOWN`, or `PAID` awaiting finalization retry.
+**Completed changes (no Prisma schema/migration edits made):**
+1. Created [sslcommerz-checkout.utils.ts](../../../src/modules/payment/services/sslcommerz-checkout.utils.ts) with pure helpers:
+   - `isSafeSSLCommerzCheckoutUrl`: allows only `https:` URLs on `sslcommerz.com` or `*.sslcommerz.com`.
+   - `getSSLCommerzCheckoutViewState`: maps payment state to `ready`, `awaiting_finalization`, `expired`, `unknown`, `failed`, `claimed`, or `unavailable`.
+   - `getPaymentStatusBanner`: generates status banners for `/admission/status?payment=success|failed|cancelled`, explicitly reminding users that final confirmation depends on server-side verification rather than the redirect query param.
+2. Extended `findApplicantAdmissionPayment` in [admission.repository.ts](../../../src/modules/admission/repositories/admission.repository.ts) to select `providerReference`, `providerSessionId`, `checkoutUrl`, `checkoutCreationState`, `checkoutExpiresAt`, `checkoutLastError`, and `paidAt`.
+3. Updated `getApplicantAdmissionPaymentService` in [admission.service.ts](../../../src/modules/admission/services/admission.service.ts) to allow `SSLCOMMERZ` in addition to `MOCK`, while blocking `MOCK` when `NODE_ENV === "production"`.
+4. Created authenticated `POST /api/payment/sslcommerz/checkout-session` ([route.ts](../../../src/app/api/payment/sslcommerz/checkout-session/route.ts)) for Easy Checkout `embed.min.js`: returns `{ status: "success", data: checkoutUrl, logo: "" }` only for the authenticated applicant's active, unexpired, safe `SSLCOMMERZ` session, and **never** creates a new `AdmissionPayment` row.
+5. Created [sslcommerz-checkout-button.tsx](../../../src/modules/admission/components/applicant/sslcommerz-checkout-button.tsx): mounts `#sslczPayBtn`, loads `embed.min.js` for the configured environment, tracks load errors, reuses the existing active payment attempt on close/reopen, and always provides a validated direct fallback link (`Open payment page directly`).
+6. Updated [src/app/admission/payment/[paymentId]/page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx) to branch cleanly on `payment.gateway` (`MOCK` vs. `SSLCOMMERZ`), pass server-resolved `embedScriptUrl` without leaking credentials, and render clear messages for `expired`, `unknown`, `claimed`, `failed`, `awaiting_finalization`, and `unavailable` states.
+7. Updated [src/app/admission/status/page.tsx](../../../src/app/admission/status/page.tsx) to read async `searchParams` and display payment banners derived from `getPaymentStatusBanner`.
+8. Added unit tests in [sslcommerz-checkout.utils.test.ts](../../../src/modules/payment/services/sslcommerz-checkout.utils.test.ts) and local PostgreSQL integration tests in [payment-phase5.integration.test.ts](../../../tests/integration/payment/payment-phase5.integration.test.ts).
 
-**Files likely to change:**
-- [admission.service.ts](../../../src/modules/admission/services/admission.service.ts)
-- [src/app/admission/payment/[paymentId]/page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx)
-- [src/app/admission/status/page.tsx](../../../src/app/admission/status/page.tsx)
-- New: `src/modules/admission/components/applicant/sslcommerz-checkout-button.tsx`
+**Test results (2026-12-30):**
+- Unit tests (`mock-payment.provider.test.ts`, `checkout-recovery.test.ts`, `sslcommerz.provider.test.ts`, `sslcommerz-notification.service.test.ts`, `sslcommerz-checkout.utils.test.ts`): **33/33 passed** (10 suites, 0 failed, `318.18ms`).
+- Local PostgreSQL integration tests (`npm run test:integration` against `localhost:5433/schoolex_test` after starting exited `schoolex-test-postgres`): **23/23 passed** (5 suites: `payment concurrency integration` 6/6, `payment phase 2` 5/5, `payment phase 4` 5/5, `payment phase 5` 2/2, `basic payment repository` 5/5, `930.04ms`).
+- TypeScript check (`npx --no-install tsc --noEmit`): **passed** (0 errors).
+- ESLint on all modified/created Phase 5 files: **passed** (0 errors; 2 pre-existing unused-var warnings in `admission.repository.ts`).
 
 **Completion criteria:**
-- Sandbox Easy Checkout popup opens in browser.
-- Closing/blocking the popup allows resuming or falling back to `GatewayPageURL` without creating duplicate payment attempts.
-- Returning after payment shows accurate status derived strictly from DB state.
+- [x] Popup UI, fallback link, status banners, and reuse endpoint implemented and verified by unit/DB tests.
+- [ ] Live browser sandbox Easy Checkout popup verification — **pending:** requires SSLCOMMERZ sandbox credentials in `.env.local` and tunnel/staging URL for IPN delivery.
+
+**Remaining work:** Live sandbox session/IPN/popup verification once credentials and tunnel/staging URL are configured, plus Phases 6–7.
 
 ---
 

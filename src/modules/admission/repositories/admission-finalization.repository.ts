@@ -64,6 +64,38 @@ export type FinalizeAdmissionInput = {
   bankTranId?: string;
 };
 
+function isSerializationConflictError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+
+  if ("code" in error && error.code === "P2034") {
+    return true;
+  }
+
+  if ("originalCode" in error && error.originalCode === "40001") {
+    return true;
+  }
+
+  if ("meta" in error) {
+    const meta = error.meta;
+    if (
+      typeof meta === "object" &&
+      meta !== null &&
+      "driverAdapterError" in meta &&
+      isSerializationConflictError(meta.driverAdapterError)
+    ) {
+      return true;
+    }
+  }
+
+  if ("cause" in error) {
+    return isSerializationConflictError(error.cause);
+  }
+
+  return false;
+}
+
 export async function finalizeAdmissionAfterPayment(
   input: FinalizeAdmissionInput,
   repositoryClient: PrismaClient = prisma,
@@ -359,13 +391,7 @@ export async function finalizeAdmissionAfterPayment(
         },
       );
     } catch (error) {
-      const isSerializationConflict =
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        error.code === "P2034";
-
-      if (isSerializationConflict && attempt < 3) {
+      if (isSerializationConflictError(error) && attempt < 3) {
         continue;
       }
 

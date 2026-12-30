@@ -208,17 +208,17 @@ export async function initiateApplicantAdmissionPaymentService(
   }
 
   const successUrl = new URL(
-    "/admission/status?payment=success",
+    "/api/payment/sslcommerz/success",
     appUrl,
   ).toString();
 
   const cancelUrl = new URL(
-    "/admission/status?payment=cancelled",
+    "/api/payment/sslcommerz/cancel",
     appUrl,
   ).toString();
 
   const failureUrl = new URL(
-    "/admission/status?payment=failed",
+    "/api/payment/sslcommerz/fail",
     appUrl,
   ).toString();
 

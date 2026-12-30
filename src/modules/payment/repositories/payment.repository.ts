@@ -546,27 +546,89 @@ export async function createOrReusePaymentRecord(
 // FIND PAYMENT FOR VERIFICATION
 // -----------------------------------------------------------------------------
 
+const paymentVerificationSelect = {
+  id: true,
+  applicationId: true,
+  gateway: true,
+  status: true,
+  amount: true,
+  currency: true,
+  providerReference: true,
+  providerTransactionId: true,
+  providerResponseCode: true,
+  validationId: true,
+  bankTranId: true,
+  paidAt: true,
+} satisfies Prisma.AdmissionPaymentSelect;
+
 export async function findPaymentForVerification(
   paymentId: string,
   repositoryClient: PrismaClient = prisma,
 ) {
   return repositoryClient.admissionPayment.findUnique({
     where: { id: paymentId },
+    select: paymentVerificationSelect,
+  });
+}
+
+// -----------------------------------------------------------------------------
+// FIND PAYMENT BY PROVIDER REFERENCE
+// -----------------------------------------------------------------------------
+
+export async function findPaymentByProviderReference(
+  providerReference: string,
+  repositoryClient: PrismaClient = prisma,
+) {
+  return repositoryClient.admissionPayment.findUnique({
+    where: { providerReference },
     select: {
-      id: true,
-      applicationId: true,
-      gateway: true,
-      status: true,
-      amount: true,
-      currency: true,
-      providerReference: true,
-      providerTransactionId: true,
-      providerResponseCode: true,
-      validationId: true,
-      bankTranId: true,
-      paidAt: true,
+      ...paymentVerificationSelect,
+      application: {
+        select: {
+          id: true,
+          status: true,
+        },
+      },
     },
   });
+}
+
+// -----------------------------------------------------------------------------
+// RECORD NON-FINAL PAYMENT STATUS (CONSERVATIVE)
+// -----------------------------------------------------------------------------
+
+export async function recordNonFinalPaymentStatus(
+  input: {
+    paymentId: string;
+    status: "FAILED" | "CANCELLED";
+    responseCode?: string;
+  },
+  repositoryClient: PrismaClient = prisma,
+) {
+  const result = await repositoryClient.admissionPayment.updateMany({
+    where: {
+      id: input.paymentId,
+      status: {
+        in: ["PENDING", "INITIATED"],
+      },
+      checkoutCreationState: {
+        not: "CLAIMED",
+      },
+    },
+    data: {
+      status: input.status,
+      ...(input.responseCode
+        ? {
+            providerResponseCode: input.responseCode,
+            gatewayResponseCode: input.responseCode,
+          }
+        : {}),
+    },
+  });
+
+  return {
+    updated: result.count === 1,
+  };
 }
 
 // -----------------------------------------------------------------------------

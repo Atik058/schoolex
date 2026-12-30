@@ -1,6 +1,6 @@
 # Payment Implementation Plan (SSLCOMMERZ Admission Payments)
 
-> **Status:** Phases 1–3 completed (unit/integration verified; live sandbox call pending credentials) — Phases 4–7 remaining  
+> **Status:** Phases 1–4 completed (unit/integration verified; live sandbox session/IPN pending credentials & tunnel) — Phases 5–7 remaining  
 > **Scope:** Admission fee payment lifecycle for Schoolex (single school, <500 users)  
 > **Target Gateway:** SSLCOMMERZ Sandbox Easy Checkout (embedded popup) with safe redirect fallback  
 > **Development Gateway:** `MOCK` (retained for local development and automated tests; disabled in production)  
@@ -24,12 +24,12 @@ Status legend:
 | 3 | Checkout creation idempotency & uncertain outcomes | **Implemented and verified** | Persisted `checkoutIdempotencyKey`, claim/lease (`acquireCheckoutCreationClaim`, `completeCheckoutCreation`, `recordCheckoutCreationFailure`), and `resolveCheckoutRecovery` are implemented ([payment.service.ts](../../../src/modules/payment/services/payment.service.ts), [checkout-recovery.ts](../../../src/modules/payment/services/checkout-recovery.ts)). Unit tests pass (`19/19` with `--conditions=react-server`) and DB-backed integration tests verify claim acquisition, concurrent double-claim rejection, `FAILED`/`UNKNOWN` transitions, and lease expiry reclaim ([payment-phase2.integration.test.ts](../../../tests/integration/payment/payment-phase2.integration.test.ts)). `SSLCommerzPaymentProvider.reconcileCheckout` queries `merchantTransIDvalidationAPI.php` by `tran_id` (unit-tested with mocked `fetch`). |
 | 4 | Trusted server-side payment verification | **Implemented (unit/DB verified; live sandbox pending)** | `VerifyProviderPaymentInput` supports optional `validationId` (`val_id`) and `callbackContext`; `verifyPaymentService` and `verifyPaymentForFinalizationService` accept `providerOverride` and `verificationContext`. `SSLCommerzPaymentProvider.verifyPayment` validates via `validationserverAPI.php` (when `val_id` is present) or falls back to `merchantTransIDvalidationAPI.php` by `tran_id`, accepting only `VALID` / `VALIDATED`. Unit-tested with mocked `fetch`. |
 | 5 | Amount, currency, payment identity & transaction reference validation | **Implemented and verified** | `assertVerificationMatchesPayment` in [payment.service.ts](../../../src/modules/payment/services/payment.service.ts) enforces exact `providerReference`, case-insensitive trimmed `currency`, and `Prisma.Decimal` equality for `amount` (avoiding floating-point bugs). `markPaymentAsPaid` and `finalizeAdmissionAfterPayment` persist `validationId` and `bankTranId`. Verified by DB integration tests. |
-| 6 | Duplicate & out-of-order notifications | **Not implemented** | No IPN or callback route handlers exist yet (only `/api/admission/submit`, `/api/admission/upload/authorize`, and `/api/webhooks/clerk`). `src/proxy.ts` uses `clerkMiddleware()` so new public SSLCOMMERZ IPN/callback routes must be explicitly handled without Clerk session requirements. |
+| 6 | Duplicate & out-of-order notifications | **Implemented (unit/DB verified; live sandbox IPN pending)** | Public POST route handlers implemented at `/api/payment/sslcommerz/ipn`, `/success`, `/fail`, and `/cancel` backed by [sslcommerz-notification.service.ts](../../../src/modules/payment/services/sslcommerz-notification.service.ts) and [sslcommerz-callback.utils.ts](../../../src/modules/payment/services/sslcommerz-callback.utils.ts). `src/proxy.ts` uses `clerkMiddleware()` with no global `auth.protect()`, so these routes accept unauthenticated gateway POSTs (matching `/api/webhooks/clerk`). Browser callbacks never act as proof of payment; duplicate/out-of-order IPNs are handled idempotently and never downgrade `PAID`/`REFUND_PENDING`. Fixed nested Prisma 7 `40001` serialization conflict retry detection in [admission-finalization.repository.ts](../../../src/modules/admission/repositories/admission-finalization.repository.ts). |
 | 7 | Atomic & idempotent admission finalization | **Implemented and verified** | `finalizeAdmissionAfterPayment` runs in a `Serializable` transaction with `FOR UPDATE` on `AdmissionApplication`, checks idempotency for `PAYMENT_COMPLETED`, transitions payment to `PAID`, creates/reuses `User` (`GUARDIAN`), `Guardian`, creates `Student` (unique `admissionApplicationId`), links `StudentGuardian`, and sets `AdmissionApplication.status = PAYMENT_COMPLETED` ([admission-finalization.repository.ts](../../../src/modules/admission/repositories/admission-finalization.repository.ts)). Verified by DB integration test confirming no `Enrollment` is created and retries are idempotent. |
 | 8 | Expired attempts & late successful payments | **Implemented and verified (backend)** | `expireOverduePaymentAttempts` lazily marks `PENDING`/`INITIATED` rows with `checkoutExpiresAt <= now` and `checkoutCreationState != 'CLAIMED'` as `EXPIRED`. Late verified payment of an `EXPIRED` attempt succeeds and finalizes admission (verified by DB integration test). `SSLCommerzPaymentProvider` sets `expiresAt` using configurable `SSLCOMMERZ_CHECKOUT_TTL_MINUTES` (default `30` min; to confirm against a live sandbox response once credentials are provided). |
 | 9 | Multiple successful attempts & duplicate-charge handling | **Implemented and verified (app-level)** | Under Option A, if a second attempt is independently verified after another attempt already finalized the admission, `finalizeAdmissionAfterPayment` marks it `REFUND_PENDING`, persists `validationId`, `bankTranId`, `providerTransactionId`, `providerResponseCode`, `gatewayResponseCode`, `paidAt`, and `checkoutLastError`, does **not** re-finalize or create duplicate records, and returns `{ alreadyFinalized: true, duplicateCharge: true }`. Retries are idempotent. Verified by DB integration test. **Deferred:** optional DB partial unique index `WHERE "status" = 'PAID'` on `"applicationId"` (not added). |
 | 10 | Recovery, reconciliation & manual resolution | **Partially implemented** | `checkoutCreationState` (`UNKNOWN`, `FAILED`, `CLAIMED`), `checkoutLastError`, and `SSLCommerzPaymentProvider.reconcileCheckout` (by `tran_id`) are implemented. **Gap:** no admin payment visibility UI, no server-side "Re-verify with SSLCOMMERZ" action, and no manual resolution/refund-outcome recording action (Phase 6). |
-| 11 | SSLCOMMERZ Easy Checkout (embedded popup) | **Partially implemented** | `SSLCommerzPaymentProvider` and Zod-validated config are implemented and registered in [payment-provider.factory.ts](../../../src/modules/payment/providers/payment-provider.factory.ts). **Gap:** no IPN/callback routes (Phase 4), no Easy Checkout popup client component or redirect fallback (Phase 5). [page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx) and `getApplicantAdmissionPaymentService` still restrict to `MOCK`. |
+| 11 | SSLCOMMERZ Easy Checkout (embedded popup) | **Partially implemented** | `SSLCommerzPaymentProvider`, Zod-validated config, and IPN/callback routes (Phase 4) are implemented and registered in [payment-provider.factory.ts](../../../src/modules/payment/providers/payment-provider.factory.ts). **Gap:** no Easy Checkout popup client component or redirect fallback (Phase 5). [page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx) and `getApplicantAdmissionPaymentService` still restrict to `MOCK`. |
 | 12 | Sandbox testing, production config, logging & deployment | **Partially implemented** | `MOCK` is blocked when `NODE_ENV === "production"`. **Gap:** no SSLCOMMERZ env vars in `.env.local` or env validation, no structured payment logging helper, no production Supabase migration verification, and no local IPN tunnel/staging decision yet. |
 
 ---
@@ -251,45 +251,50 @@ flowchart LR
 
 ---
 
-### Phase 4: SSLCOMMERZ IPN & Callback Route Handlers
+### Phase 4: SSLCOMMERZ IPN & Callback Route Handlers — **Completed (2026-12-30; live sandbox IPN pending credentials & tunnel)**
 
 **Objective:** Add secure server-side endpoints for SSLCOMMERZ IPN and browser return callbacks without trusting client-supplied statuses.
 
-**Routes to add:**
+**Routes added:**
 1. **`POST /api/payment/sslcommerz/ipn`** (authoritative server-to-server notification):
-   - Public route (must not require Clerk session; update `src/proxy.ts` or confirm route handler runs publicly with `clerkMiddleware` — note: check how `/api/webhooks/clerk` behaves today).
-   - Parse `application/x-www-form-urlencoded` body via `request.formData()` / Zod validation.
-   - Extract `tran_id`, `val_id`, `status` (do **not** trust `status` alone).
-   - Look up `AdmissionPayment` by `providerReference = tran_id`.
-   - If missing, log warning and return HTTP `200`/`400` appropriately (avoid leaking internals).
-   - Verify server-to-server with SSLCOMMERZ (`validationserverAPI.php` using `val_id`).
-   - Run atomic finalization (`finalizeAdmissionAfterPayment`) — idempotent under duplicate or out-of-order IPN deliveries.
-   - Handle `FAILED` / `CANCELLED` notifications conservatively (only transition `PENDING`/`INITIATED` rows; never downgrade `PAID` or `REFUND_PENDING`).
-   - Return `200 OK` quickly for already-processed duplicate IPNs.
+   - Public route (`src/proxy.ts` uses `clerkMiddleware()` without `auth.protect()`, matching `/api/webhooks/clerk`).
+   - Parses `application/x-www-form-urlencoded` body via `request.formData()` and Zod validation (`parseSSLCommerzFormData`).
+   - Looks up `AdmissionPayment` by `providerReference = tran_id` (`findPaymentByProviderReference`).
+   - Returns `200` without leaking internals if the payment record is missing.
+   - Fast-paths already `PAID` (with `PAYMENT_COMPLETED` application) / `REFUND_PENDING` / terminal rows with `200` idempotently.
+   - Always verifies server-side via `verifyPaymentForFinalizationService` (never trusts incoming `status` alone).
+   - Runs atomic `finalizeAdmissionAfterPayment` on verification success.
+   - Conservatively marks `PENDING`/`INITIATED` rows `FAILED`/`CANCELLED` (`recordNonFinalPaymentStatus`) **only** when incoming status is `FAILED`/`CANCELLED` and server-side validation fails with `PAYMENT_VERIFICATION_FAILED`; returns `502` on transient provider errors so SSLCOMMERZ retries.
+   - Rejects forged `status=VALID` payloads with `400` without mutating the payment.
 2. **Return callback routes** (SSLCOMMERZ sends POST to `success_url`, `fail_url`, `cancel_url`):
-   - `POST /api/payment/sslcommerz/success` — validate `val_id` server-side if present, attempt idempotent finalization (safe even if IPN arrives simultaneously or later), then `303 See Other` redirect to `/admission/status?payment=success`.
-   - `POST /api/payment/sslcommerz/fail` — do not trust redirect blindly; redirect `303` to `/admission/status?payment=failed` (optionally recording non-final status safely if still `INITIATED`).
-   - `POST /api/payment/sslcommerz/cancel` — redirect `303` to `/admission/status?payment=cancelled`.
+   - `POST /api/payment/sslcommerz/success` — attempts server-side verification & idempotent finalization (safe concurrently with IPN), then `303 See Other` redirects to `/admission/status?payment=success`.
+   - `POST /api/payment/sslcommerz/fail` — does not trust browser callback; `303 See Other` redirects to `/admission/status?payment=failed`.
+   - `POST /api/payment/sslcommerz/cancel` — does not trust browser callback; `303 See Other` redirects to `/admission/status?payment=cancelled`.
 
-**Important note on Clerk middleware:**
-- Verify in Phase 4 that `src/proxy.ts` allows unauthenticated `POST` requests from SSLCOMMERZ to `/api/payment/sslcommerz/*` (just like `/api/webhooks/clerk`).
+**Completed changes (no Prisma schema/migration edits made):**
+- Added `findPaymentByProviderReference` and `recordNonFinalPaymentStatus` in [payment.repository.ts](../../../src/modules/payment/repositories/payment.repository.ts).
+- Created [sslcommerz-callback.utils.ts](../../../src/modules/payment/services/sslcommerz-callback.utils.ts) (pure Zod form parser and safe `303` redirect URL builder).
+- Created [sslcommerz-notification.service.ts](../../../src/modules/payment/services/sslcommerz-notification.service.ts) (`handleSSLCommerzIpnService`, `handleSSLCommerzSuccessCallbackService`).
+- Created route handlers:
+  - [src/app/api/payment/sslcommerz/ipn/route.ts](../../../src/app/api/payment/sslcommerz/ipn/route.ts)
+  - [src/app/api/payment/sslcommerz/success/route.ts](../../../src/app/api/payment/sslcommerz/success/route.ts)
+  - [src/app/api/payment/sslcommerz/fail/route.ts](../../../src/app/api/payment/sslcommerz/fail/route.ts)
+  - [src/app/api/payment/sslcommerz/cancel/route.ts](../../../src/app/api/payment/sslcommerz/cancel/route.ts)
+- Updated `successUrl`, `cancelUrl`, and `failureUrl` in [admission.service.ts](../../../src/modules/admission/services/admission.service.ts) to point to `/api/payment/sslcommerz/{success,cancel,fail}`.
+- Fixed serialization conflict retry detection in [admission-finalization.repository.ts](../../../src/modules/admission/repositories/admission-finalization.repository.ts) to recognize nested Prisma 7 `@prisma/adapter-pg` `40001` errors (`meta.driverAdapterError.cause.originalCode`), caught by the concurrent `success` + `ipn` integration test.
+- Added [sslcommerz-notification.service.test.ts](../../../src/modules/payment/services/sslcommerz-notification.service.test.ts) (unit) and [payment-phase4.integration.test.ts](../../../tests/integration/payment/payment-phase4.integration.test.ts) (local PostgreSQL integration).
 
-**Files likely to change:**
-- New: `src/app/api/payment/sslcommerz/ipn/route.ts`
-- New: `src/app/api/payment/sslcommerz/success/route.ts`
-- New: `src/app/api/payment/sslcommerz/fail/route.ts`
-- New: `src/app/api/payment/sslcommerz/cancel/route.ts`
-- Reuse: `payment.service.ts`, `admission-finalization.repository.ts`, `admission-finalization.service.ts`.
-- Check: [src/proxy.ts](../../../src/proxy.ts).
-
-**Essential tests:**
-- Duplicate IPN calls for the same `tran_id`/`val_id` result in one finalization and zero duplicate `User`/`Guardian`/`Student` records.
-- Forged IPN payload with fake `status=VALID` fails server-side validation and does not mark payment `PAID`.
-- Out-of-order IPN (e.g., `FAILED` arriving after `PAID`) never downgrades a `PAID` payment.
-- Concurrent `success` callback + `ipn` call finalize exactly once.
+**Test results (2026-12-30):**
+- Unit tests (`mock-payment.provider.test.ts`, `checkout-recovery.test.ts`, `sslcommerz.provider.test.ts`, `sslcommerz-notification.service.test.ts`): **23/23 passed** (6 suites, 0 failed, `263.12ms`).
+- Local PostgreSQL integration tests (`npm run test:integration` against `localhost:5433/schoolex_test`): **21/21 passed** (4 suites: `payment concurrency integration` 6/6, `payment phase 2 verification and finalization integration` 5/5, `payment phase 4 sslcommerz ipn and callback integration` 5/5, `basic payment repository integration` 5/5, `918.77ms`).
+- TypeScript check (`npx --no-install tsc --noEmit`): **passed** (0 errors).
+- ESLint on all modified/created Phase 4 files: **passed** (0 errors, 0 warnings).
 
 **Completion criteria:**
-- Route handlers verified with integration tests and (once tunnel/staging URL is chosen) live sandbox IPN delivery.
+- [x] Route handlers and notification services verified with unit and local PostgreSQL integration tests.
+- [ ] Live SSLCOMMERZ sandbox IPN delivery verification — **pending:** requires SSLCOMMERZ sandbox credentials and a public tunnel/staging URL.
+
+**Remaining work:** Live sandbox session/IPN verification once credentials and tunnel/staging URL are configured, plus Phases 5–7.
 
 ---
 

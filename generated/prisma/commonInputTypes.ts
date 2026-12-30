@@ -511,6 +511,13 @@ export type EnumAdmissionPaymentStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel> | $Enums.AdmissionPaymentStatus
 }
 
+export type EnumCheckoutCreationStateFilter<$PrismaModel = never> = {
+  equals?: $Enums.CheckoutCreationState | Prisma.EnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  in?: $Enums.CheckoutCreationState[] | Prisma.ListEnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CheckoutCreationState[] | Prisma.ListEnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCheckoutCreationStateFilter<$PrismaModel> | $Enums.CheckoutCreationState
+}
+
 export type EnumPaymentGatewayWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.PaymentGateway | Prisma.EnumPaymentGatewayFieldRefInput<$PrismaModel>
   in?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
@@ -529,6 +536,16 @@ export type EnumAdmissionPaymentStatusWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel>
+}
+
+export type EnumCheckoutCreationStateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CheckoutCreationState | Prisma.EnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  in?: $Enums.CheckoutCreationState[] | Prisma.ListEnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CheckoutCreationState[] | Prisma.ListEnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCheckoutCreationStateWithAggregatesFilter<$PrismaModel> | $Enums.CheckoutCreationState
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCheckoutCreationStateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCheckoutCreationStateFilter<$PrismaModel>
 }
 
 export type NestedUuidFilter<$PrismaModel = never> = {
@@ -1037,6 +1054,13 @@ export type NestedEnumAdmissionPaymentStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel> | $Enums.AdmissionPaymentStatus
 }
 
+export type NestedEnumCheckoutCreationStateFilter<$PrismaModel = never> = {
+  equals?: $Enums.CheckoutCreationState | Prisma.EnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  in?: $Enums.CheckoutCreationState[] | Prisma.ListEnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CheckoutCreationState[] | Prisma.ListEnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCheckoutCreationStateFilter<$PrismaModel> | $Enums.CheckoutCreationState
+}
+
 export type NestedEnumPaymentGatewayWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.PaymentGateway | Prisma.EnumPaymentGatewayFieldRefInput<$PrismaModel>
   in?: $Enums.PaymentGateway[] | Prisma.ListEnumPaymentGatewayFieldRefInput<$PrismaModel>
@@ -1055,6 +1079,16 @@ export type NestedEnumAdmissionPaymentStatusWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAdmissionPaymentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumCheckoutCreationStateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CheckoutCreationState | Prisma.EnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  in?: $Enums.CheckoutCreationState[] | Prisma.ListEnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CheckoutCreationState[] | Prisma.ListEnumCheckoutCreationStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCheckoutCreationStateWithAggregatesFilter<$PrismaModel> | $Enums.CheckoutCreationState
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCheckoutCreationStateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCheckoutCreationStateFilter<$PrismaModel>
 }
 
 

@@ -52,6 +52,12 @@ export type AdmissionPaymentMinAggregateOutputType = {
   providerTransactionId: string | null
   providerResponseCode: string | null
   checkoutUrl: string | null
+  checkoutCreationState: $Enums.CheckoutCreationState | null
+  checkoutIdempotencyKey: string | null
+  checkoutClaimToken: string | null
+  checkoutClaimedAt: Date | null
+  checkoutClaimExpiresAt: Date | null
+  checkoutLastError: string | null
   initiatedAt: Date | null
   paidAt: Date | null
   failedAt: Date | null
@@ -80,6 +86,12 @@ export type AdmissionPaymentMaxAggregateOutputType = {
   providerTransactionId: string | null
   providerResponseCode: string | null
   checkoutUrl: string | null
+  checkoutCreationState: $Enums.CheckoutCreationState | null
+  checkoutIdempotencyKey: string | null
+  checkoutClaimToken: string | null
+  checkoutClaimedAt: Date | null
+  checkoutClaimExpiresAt: Date | null
+  checkoutLastError: string | null
   initiatedAt: Date | null
   paidAt: Date | null
   failedAt: Date | null
@@ -108,6 +120,12 @@ export type AdmissionPaymentCountAggregateOutputType = {
   providerTransactionId: number
   providerResponseCode: number
   checkoutUrl: number
+  checkoutCreationState: number
+  checkoutIdempotencyKey: number
+  checkoutClaimToken: number
+  checkoutClaimedAt: number
+  checkoutClaimExpiresAt: number
+  checkoutLastError: number
   initiatedAt: number
   paidAt: number
   failedAt: number
@@ -148,6 +166,12 @@ export type AdmissionPaymentMinAggregateInputType = {
   providerTransactionId?: true
   providerResponseCode?: true
   checkoutUrl?: true
+  checkoutCreationState?: true
+  checkoutIdempotencyKey?: true
+  checkoutClaimToken?: true
+  checkoutClaimedAt?: true
+  checkoutClaimExpiresAt?: true
+  checkoutLastError?: true
   initiatedAt?: true
   paidAt?: true
   failedAt?: true
@@ -176,6 +200,12 @@ export type AdmissionPaymentMaxAggregateInputType = {
   providerTransactionId?: true
   providerResponseCode?: true
   checkoutUrl?: true
+  checkoutCreationState?: true
+  checkoutIdempotencyKey?: true
+  checkoutClaimToken?: true
+  checkoutClaimedAt?: true
+  checkoutClaimExpiresAt?: true
+  checkoutLastError?: true
   initiatedAt?: true
   paidAt?: true
   failedAt?: true
@@ -204,6 +234,12 @@ export type AdmissionPaymentCountAggregateInputType = {
   providerTransactionId?: true
   providerResponseCode?: true
   checkoutUrl?: true
+  checkoutCreationState?: true
+  checkoutIdempotencyKey?: true
+  checkoutClaimToken?: true
+  checkoutClaimedAt?: true
+  checkoutClaimExpiresAt?: true
+  checkoutLastError?: true
   initiatedAt?: true
   paidAt?: true
   failedAt?: true
@@ -319,6 +355,12 @@ export type AdmissionPaymentGroupByOutputType = {
   providerTransactionId: string | null
   providerResponseCode: string | null
   checkoutUrl: string | null
+  checkoutCreationState: $Enums.CheckoutCreationState
+  checkoutIdempotencyKey: string
+  checkoutClaimToken: string | null
+  checkoutClaimedAt: Date | null
+  checkoutClaimExpiresAt: Date | null
+  checkoutLastError: string | null
   initiatedAt: Date | null
   paidAt: Date | null
   failedAt: Date | null
@@ -370,6 +412,12 @@ export type AdmissionPaymentWhereInput = {
   providerTransactionId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   providerResponseCode?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   checkoutUrl?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFilter<"AdmissionPayment"> | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.UuidFilter<"AdmissionPayment"> | string
+  checkoutClaimToken?: Prisma.UuidNullableFilter<"AdmissionPayment"> | string | null
+  checkoutClaimedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
+  checkoutLastError?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -399,6 +447,12 @@ export type AdmissionPaymentOrderByWithRelationInput = {
   providerTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   providerResponseCode?: Prisma.SortOrderInput | Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutCreationState?: Prisma.SortOrder
+  checkoutIdempotencyKey?: Prisma.SortOrder
+  checkoutClaimToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutClaimedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutClaimExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutLastError?: Prisma.SortOrderInput | Prisma.SortOrder
   initiatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -421,6 +475,7 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   providerReference?: string
   providerSessionId?: string
   providerTransactionId?: string
+  checkoutIdempotencyKey?: string
   AND?: Prisma.AdmissionPaymentWhereInput | Prisma.AdmissionPaymentWhereInput[]
   OR?: Prisma.AdmissionPaymentWhereInput[]
   NOT?: Prisma.AdmissionPaymentWhereInput | Prisma.AdmissionPaymentWhereInput[]
@@ -431,6 +486,11 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   bankTranId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   providerResponseCode?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   checkoutUrl?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFilter<"AdmissionPayment"> | $Enums.CheckoutCreationState
+  checkoutClaimToken?: Prisma.UuidNullableFilter<"AdmissionPayment"> | string | null
+  checkoutClaimedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
+  checkoutLastError?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -442,7 +502,7 @@ export type AdmissionPaymentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"AdmissionPayment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdmissionPayment"> | Date | string
   application?: Prisma.XOR<Prisma.AdmissionApplicationScalarRelationFilter, Prisma.AdmissionApplicationWhereInput>
-}, "id" | "transactionId" | "sessionKey" | "validationId" | "providerReference" | "providerSessionId" | "providerTransactionId" | "applicationId">
+}, "id" | "transactionId" | "sessionKey" | "validationId" | "providerReference" | "providerSessionId" | "providerTransactionId" | "checkoutIdempotencyKey" | "applicationId">
 
 export type AdmissionPaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -460,6 +520,12 @@ export type AdmissionPaymentOrderByWithAggregationInput = {
   providerTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   providerResponseCode?: Prisma.SortOrderInput | Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutCreationState?: Prisma.SortOrder
+  checkoutIdempotencyKey?: Prisma.SortOrder
+  checkoutClaimToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutClaimedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutClaimExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutLastError?: Prisma.SortOrderInput | Prisma.SortOrder
   initiatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -496,6 +562,12 @@ export type AdmissionPaymentScalarWhereWithAggregatesInput = {
   providerTransactionId?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
   providerResponseCode?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
   checkoutUrl?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateWithAggregatesFilter<"AdmissionPayment"> | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.UuidWithAggregatesFilter<"AdmissionPayment"> | string
+  checkoutClaimToken?: Prisma.UuidNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
+  checkoutClaimedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
+  checkoutLastError?: Prisma.StringNullableWithAggregatesFilter<"AdmissionPayment"> | string | null
   initiatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AdmissionPayment"> | Date | string | null
@@ -523,6 +595,12 @@ export type AdmissionPaymentCreateInput = {
   providerTransactionId?: string | null
   providerResponseCode?: string | null
   checkoutUrl?: string | null
+  checkoutCreationState?: $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: string
+  checkoutClaimToken?: string | null
+  checkoutClaimedAt?: Date | string | null
+  checkoutClaimExpiresAt?: Date | string | null
+  checkoutLastError?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -552,6 +630,12 @@ export type AdmissionPaymentUncheckedCreateInput = {
   providerTransactionId?: string | null
   providerResponseCode?: string | null
   checkoutUrl?: string | null
+  checkoutCreationState?: $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: string
+  checkoutClaimToken?: string | null
+  checkoutClaimedAt?: Date | string | null
+  checkoutClaimExpiresAt?: Date | string | null
+  checkoutLastError?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -579,6 +663,12 @@ export type AdmissionPaymentUpdateInput = {
   providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFieldUpdateOperationsInput | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  checkoutClaimToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -608,6 +698,12 @@ export type AdmissionPaymentUncheckedUpdateInput = {
   providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFieldUpdateOperationsInput | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  checkoutClaimToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -636,6 +732,12 @@ export type AdmissionPaymentCreateManyInput = {
   providerTransactionId?: string | null
   providerResponseCode?: string | null
   checkoutUrl?: string | null
+  checkoutCreationState?: $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: string
+  checkoutClaimToken?: string | null
+  checkoutClaimedAt?: Date | string | null
+  checkoutClaimExpiresAt?: Date | string | null
+  checkoutLastError?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -663,6 +765,12 @@ export type AdmissionPaymentUpdateManyMutationInput = {
   providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFieldUpdateOperationsInput | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  checkoutClaimToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -691,6 +799,12 @@ export type AdmissionPaymentUncheckedUpdateManyInput = {
   providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFieldUpdateOperationsInput | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  checkoutClaimToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -729,6 +843,12 @@ export type AdmissionPaymentCountOrderByAggregateInput = {
   providerTransactionId?: Prisma.SortOrder
   providerResponseCode?: Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrder
+  checkoutCreationState?: Prisma.SortOrder
+  checkoutIdempotencyKey?: Prisma.SortOrder
+  checkoutClaimToken?: Prisma.SortOrder
+  checkoutClaimedAt?: Prisma.SortOrder
+  checkoutClaimExpiresAt?: Prisma.SortOrder
+  checkoutLastError?: Prisma.SortOrder
   initiatedAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
@@ -762,6 +882,12 @@ export type AdmissionPaymentMaxOrderByAggregateInput = {
   providerTransactionId?: Prisma.SortOrder
   providerResponseCode?: Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrder
+  checkoutCreationState?: Prisma.SortOrder
+  checkoutIdempotencyKey?: Prisma.SortOrder
+  checkoutClaimToken?: Prisma.SortOrder
+  checkoutClaimedAt?: Prisma.SortOrder
+  checkoutClaimExpiresAt?: Prisma.SortOrder
+  checkoutLastError?: Prisma.SortOrder
   initiatedAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
@@ -790,6 +916,12 @@ export type AdmissionPaymentMinOrderByAggregateInput = {
   providerTransactionId?: Prisma.SortOrder
   providerResponseCode?: Prisma.SortOrder
   checkoutUrl?: Prisma.SortOrder
+  checkoutCreationState?: Prisma.SortOrder
+  checkoutIdempotencyKey?: Prisma.SortOrder
+  checkoutClaimToken?: Prisma.SortOrder
+  checkoutClaimedAt?: Prisma.SortOrder
+  checkoutClaimExpiresAt?: Prisma.SortOrder
+  checkoutLastError?: Prisma.SortOrder
   initiatedAt?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   failedAt?: Prisma.SortOrder
@@ -857,6 +989,10 @@ export type EnumAdmissionPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.AdmissionPaymentStatus
 }
 
+export type EnumCheckoutCreationStateFieldUpdateOperationsInput = {
+  set?: $Enums.CheckoutCreationState
+}
+
 export type AdmissionPaymentCreateWithoutApplicationInput = {
   id?: string
   gateway: $Enums.PaymentGateway
@@ -872,6 +1008,12 @@ export type AdmissionPaymentCreateWithoutApplicationInput = {
   providerTransactionId?: string | null
   providerResponseCode?: string | null
   checkoutUrl?: string | null
+  checkoutCreationState?: $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: string
+  checkoutClaimToken?: string | null
+  checkoutClaimedAt?: Date | string | null
+  checkoutClaimExpiresAt?: Date | string | null
+  checkoutLastError?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -899,6 +1041,12 @@ export type AdmissionPaymentUncheckedCreateWithoutApplicationInput = {
   providerTransactionId?: string | null
   providerResponseCode?: string | null
   checkoutUrl?: string | null
+  checkoutCreationState?: $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: string
+  checkoutClaimToken?: string | null
+  checkoutClaimedAt?: Date | string | null
+  checkoutClaimExpiresAt?: Date | string | null
+  checkoutLastError?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -956,6 +1104,12 @@ export type AdmissionPaymentScalarWhereInput = {
   providerTransactionId?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   providerResponseCode?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   checkoutUrl?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFilter<"AdmissionPayment"> | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.UuidFilter<"AdmissionPayment"> | string
+  checkoutClaimToken?: Prisma.UuidNullableFilter<"AdmissionPayment"> | string | null
+  checkoutClaimedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
+  checkoutLastError?: Prisma.StringNullableFilter<"AdmissionPayment"> | string | null
   initiatedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
   failedAt?: Prisma.DateTimeNullableFilter<"AdmissionPayment"> | Date | string | null
@@ -983,6 +1137,12 @@ export type AdmissionPaymentCreateManyApplicationInput = {
   providerTransactionId?: string | null
   providerResponseCode?: string | null
   checkoutUrl?: string | null
+  checkoutCreationState?: $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: string
+  checkoutClaimToken?: string | null
+  checkoutClaimedAt?: Date | string | null
+  checkoutClaimExpiresAt?: Date | string | null
+  checkoutLastError?: string | null
   initiatedAt?: Date | string | null
   paidAt?: Date | string | null
   failedAt?: Date | string | null
@@ -1010,6 +1170,12 @@ export type AdmissionPaymentUpdateWithoutApplicationInput = {
   providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFieldUpdateOperationsInput | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  checkoutClaimToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1037,6 +1203,12 @@ export type AdmissionPaymentUncheckedUpdateWithoutApplicationInput = {
   providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFieldUpdateOperationsInput | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  checkoutClaimToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1064,6 +1236,12 @@ export type AdmissionPaymentUncheckedUpdateManyWithoutApplicationInput = {
   providerTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerResponseCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutCreationState?: Prisma.EnumCheckoutCreationStateFieldUpdateOperationsInput | $Enums.CheckoutCreationState
+  checkoutIdempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  checkoutClaimToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutClaimExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   initiatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1094,6 +1272,12 @@ export type AdmissionPaymentSelect<ExtArgs extends runtime.Types.Extensions.Inte
   providerTransactionId?: boolean
   providerResponseCode?: boolean
   checkoutUrl?: boolean
+  checkoutCreationState?: boolean
+  checkoutIdempotencyKey?: boolean
+  checkoutClaimToken?: boolean
+  checkoutClaimedAt?: boolean
+  checkoutClaimExpiresAt?: boolean
+  checkoutLastError?: boolean
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
@@ -1123,6 +1307,12 @@ export type AdmissionPaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   providerTransactionId?: boolean
   providerResponseCode?: boolean
   checkoutUrl?: boolean
+  checkoutCreationState?: boolean
+  checkoutIdempotencyKey?: boolean
+  checkoutClaimToken?: boolean
+  checkoutClaimedAt?: boolean
+  checkoutClaimExpiresAt?: boolean
+  checkoutLastError?: boolean
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
@@ -1152,6 +1342,12 @@ export type AdmissionPaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   providerTransactionId?: boolean
   providerResponseCode?: boolean
   checkoutUrl?: boolean
+  checkoutCreationState?: boolean
+  checkoutIdempotencyKey?: boolean
+  checkoutClaimToken?: boolean
+  checkoutClaimedAt?: boolean
+  checkoutClaimExpiresAt?: boolean
+  checkoutLastError?: boolean
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
@@ -1181,6 +1377,12 @@ export type AdmissionPaymentSelectScalar = {
   providerTransactionId?: boolean
   providerResponseCode?: boolean
   checkoutUrl?: boolean
+  checkoutCreationState?: boolean
+  checkoutIdempotencyKey?: boolean
+  checkoutClaimToken?: boolean
+  checkoutClaimedAt?: boolean
+  checkoutClaimExpiresAt?: boolean
+  checkoutLastError?: boolean
   initiatedAt?: boolean
   paidAt?: boolean
   failedAt?: boolean
@@ -1193,7 +1395,7 @@ export type AdmissionPaymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AdmissionPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "applicationId" | "gateway" | "status" | "amount" | "currency" | "transactionId" | "sessionKey" | "validationId" | "bankTranId" | "providerReference" | "providerSessionId" | "providerTransactionId" | "providerResponseCode" | "checkoutUrl" | "initiatedAt" | "paidAt" | "failedAt" | "checkoutExpiresAt" | "refundReference" | "refundAmount" | "refundedAt" | "gatewayResponseCode" | "createdAt" | "updatedAt", ExtArgs["result"]["admissionPayment"]>
+export type AdmissionPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "applicationId" | "gateway" | "status" | "amount" | "currency" | "transactionId" | "sessionKey" | "validationId" | "bankTranId" | "providerReference" | "providerSessionId" | "providerTransactionId" | "providerResponseCode" | "checkoutUrl" | "checkoutCreationState" | "checkoutIdempotencyKey" | "checkoutClaimToken" | "checkoutClaimedAt" | "checkoutClaimExpiresAt" | "checkoutLastError" | "initiatedAt" | "paidAt" | "failedAt" | "checkoutExpiresAt" | "refundReference" | "refundAmount" | "refundedAt" | "gatewayResponseCode" | "createdAt" | "updatedAt", ExtArgs["result"]["admissionPayment"]>
 export type AdmissionPaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   application?: boolean | Prisma.AdmissionApplicationDefaultArgs<ExtArgs>
 }
@@ -1225,6 +1427,12 @@ export type $AdmissionPaymentPayload<ExtArgs extends runtime.Types.Extensions.In
     providerTransactionId: string | null
     providerResponseCode: string | null
     checkoutUrl: string | null
+    checkoutCreationState: $Enums.CheckoutCreationState
+    checkoutIdempotencyKey: string
+    checkoutClaimToken: string | null
+    checkoutClaimedAt: Date | null
+    checkoutClaimExpiresAt: Date | null
+    checkoutLastError: string | null
     initiatedAt: Date | null
     paidAt: Date | null
     failedAt: Date | null
@@ -1674,6 +1882,12 @@ export interface AdmissionPaymentFieldRefs {
   readonly providerTransactionId: Prisma.FieldRef<"AdmissionPayment", 'String'>
   readonly providerResponseCode: Prisma.FieldRef<"AdmissionPayment", 'String'>
   readonly checkoutUrl: Prisma.FieldRef<"AdmissionPayment", 'String'>
+  readonly checkoutCreationState: Prisma.FieldRef<"AdmissionPayment", 'CheckoutCreationState'>
+  readonly checkoutIdempotencyKey: Prisma.FieldRef<"AdmissionPayment", 'String'>
+  readonly checkoutClaimToken: Prisma.FieldRef<"AdmissionPayment", 'String'>
+  readonly checkoutClaimedAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
+  readonly checkoutClaimExpiresAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
+  readonly checkoutLastError: Prisma.FieldRef<"AdmissionPayment", 'String'>
   readonly initiatedAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
   readonly paidAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>
   readonly failedAt: Prisma.FieldRef<"AdmissionPayment", 'DateTime'>

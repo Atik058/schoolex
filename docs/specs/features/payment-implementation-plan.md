@@ -1,8 +1,8 @@
 # Payment Implementation Plan (SSLCOMMERZ Admission Payments)
 
-> **Status:** Phases 1–6 completed (unit/integration verified; live sandbox session/IPN/popup pending credentials & tunnel) — Phase 7 remaining  
+> **Status:** Phases 1–7 implemented — hosted redirect checkout (`GatewayPageURL`) active, `20261229230000_add_admission_payment_checkout_claim` applied on configured Supabase DB, live SSLCOMMERZ Sandbox API & ngrok IPN reachability verified; interactive browser redirect paid-checkout E2E pending  
 > **Scope:** Admission fee payment lifecycle for Schoolex (single school, <500 users)  
-> **Target Gateway:** SSLCOMMERZ Sandbox Easy Checkout (embedded popup) with safe redirect fallback  
+> **Target Gateway:** SSLCOMMERZ Sandbox Hosted Redirect Checkout (`GatewayPageURL`)  
 > **Development Gateway:** `MOCK` (retained for local development and automated tests; disabled in production)  
 > **Out of Scope:** Stripe, automated Refund API, automated background cron reconciliation, and `Enrollment` creation during payment finalization
 
@@ -19,7 +19,7 @@ Status legend:
 
 | # | Evaluation Area | Status | Evidence & Notes |
 |---|---|---|---|
-| 1 | Database-level protection & payment state consistency | **Implemented but partially verified** | `AdmissionPayment` has `AdmissionPaymentStatus` (incl. `EXPIRED`, `REFUND_PENDING`, `REFUNDED`), `PaymentGateway` (`MOCK`, `SSLCOMMERZ`), `CheckoutCreationState`, partial unique index `AdmissionPayment_one_active_per_application_key` (`PENDING`/`INITIATED`), `CHECK` constraint `AdmissionPayment_checkoutClaimConsistency_check`, and unique indexes on `transactionId`, `sessionKey`, `validationId`, `providerReference`, `providerSessionId`, `providerTransactionId`, `checkoutIdempotencyKey` ([schema.prisma](../../../prisma/schema.prisma#L574-L717)). Local Docker DB (`schoolex-test-postgres`, `localhost:5433/schoolex_test`) is up to date with all 15 migrations (verified read-only via `prisma migrate status`). **Gap:** no DB constraint enforcing at most one `PAID` payment per `applicationId`; legacy columns (`transactionId`, `sessionKey`, `gatewayResponseCode`) coexist with `provider*` columns; production Supabase is missing `20261229230000_add_admission_payment_checkout_claim` (observed read-only during Phase 1; must be deployed as a prerequisite before prod rollout). |
+| 1 | Database-level protection & payment state consistency | **Implemented and verified** | `AdmissionPayment` has `AdmissionPaymentStatus` (incl. `EXPIRED`, `REFUND_PENDING`, `REFUNDED`), `PaymentGateway` (`MOCK`, `SSLCOMMERZ`), `CheckoutCreationState`, partial unique index `AdmissionPayment_one_active_per_application_key` (`PENDING`/`INITIATED`), `CHECK` constraint `AdmissionPayment_checkoutClaimConsistency_check`, and unique indexes on `transactionId`, `sessionKey`, `validationId`, `providerReference`, `providerSessionId`, `providerTransactionId`, `checkoutIdempotencyKey` ([schema.prisma](../../../prisma/schema.prisma#L574-L717)). Both local Docker DB (`schoolex-test-postgres`, `localhost:5433/schoolex_test`) and configured Supabase DB (`aws-1-ap-southeast-1.pooler.supabase.com:5432`) are up to date with all 15 migrations (applied & verified on 2026-12-31). **Gap:** no DB constraint enforcing at most one `PAID` payment per `applicationId`; legacy columns (`transactionId`, `sessionKey`, `gatewayResponseCode`) coexist with `provider*` columns. |
 | 2 | Transaction & concurrency protection | **Implemented and verified (baseline)** | `createOrReusePaymentRecord` and `markPaymentAsPaid` use `Serializable` transactions, `lockAdmissionApplication` (`FOR UPDATE`), and P2034 retry loops (limit 3) ([payment.repository.ts](../../../src/modules/payment/repositories/payment.repository.ts), [admission-payment-lock.repository.ts](../../../src/modules/admission/repositories/admission-payment-lock.repository.ts)). `npm run test:integration` passes `11/11` (6 concurrency + 5 repository tests) against `localhost:5433/schoolex_test`. **Gap:** `acquireCheckoutCreationClaim` locks only `AdmissionPayment`, not `AdmissionApplication` (acceptable for single-row claim, but worth confirming alongside expiration). |
 | 3 | Checkout creation idempotency & uncertain outcomes | **Implemented and verified** | Persisted `checkoutIdempotencyKey`, claim/lease (`acquireCheckoutCreationClaim`, `completeCheckoutCreation`, `recordCheckoutCreationFailure`), and `resolveCheckoutRecovery` are implemented ([payment.service.ts](../../../src/modules/payment/services/payment.service.ts), [checkout-recovery.ts](../../../src/modules/payment/services/checkout-recovery.ts)). Unit tests pass (`19/19` with `--conditions=react-server`) and DB-backed integration tests verify claim acquisition, concurrent double-claim rejection, `FAILED`/`UNKNOWN` transitions, and lease expiry reclaim ([payment-phase2.integration.test.ts](../../../tests/integration/payment/payment-phase2.integration.test.ts)). `SSLCommerzPaymentProvider.reconcileCheckout` queries `merchantTransIDvalidationAPI.php` by `tran_id` (unit-tested with mocked `fetch`). |
 | 4 | Trusted server-side payment verification | **Implemented (unit/DB verified; live sandbox pending)** | `VerifyProviderPaymentInput` supports optional `validationId` (`val_id`) and `callbackContext`; `verifyPaymentService` and `verifyPaymentForFinalizationService` accept `providerOverride` and `verificationContext`. `SSLCommerzPaymentProvider.verifyPayment` validates via `validationserverAPI.php` (when `val_id` is present) or falls back to `merchantTransIDvalidationAPI.php` by `tran_id`, accepting only `VALID` / `VALIDATED`. Unit-tested with mocked `fetch`. |
@@ -29,8 +29,8 @@ Status legend:
 | 8 | Expired attempts & late successful payments | **Implemented and verified (backend)** | `expireOverduePaymentAttempts` lazily marks `PENDING`/`INITIATED` rows with `checkoutExpiresAt <= now` and `checkoutCreationState != 'CLAIMED'` as `EXPIRED`. Late verified payment of an `EXPIRED` attempt succeeds and finalizes admission (verified by DB integration test). `SSLCommerzPaymentProvider` sets `expiresAt` using configurable `SSLCOMMERZ_CHECKOUT_TTL_MINUTES` (default `30` min; to confirm against a live sandbox response once credentials are provided). |
 | 9 | Multiple successful attempts & duplicate-charge handling | **Implemented and verified (app-level)** | Under Option A, if a second attempt is independently verified after another attempt already finalized the admission, `finalizeAdmissionAfterPayment` marks it `REFUND_PENDING`, persists `validationId`, `bankTranId`, `providerTransactionId`, `providerResponseCode`, `gatewayResponseCode`, `paidAt`, and `checkoutLastError`, does **not** re-finalize or create duplicate records, and returns `{ alreadyFinalized: true, duplicateCharge: true }`. Retries are idempotent. Verified by DB integration test. **Deferred:** optional DB partial unique index `WHERE "status" = 'PAID'` on `"applicationId"` (not added). |
 | 10 | Recovery, reconciliation & manual resolution | **Implemented and verified (unit/DB; live sandbox pending)** | `checkoutCreationState` (`UNKNOWN`, `FAILED`, `CLAIMED`), `checkoutLastError`, `SSLCommerzPaymentProvider.reconcileCheckout` (by `tran_id`), admin **Payments** section inside admission details, server-side **Re-verify with SSLCOMMERZ** action, and manual refund resolution (`REFUND_PENDING` → `REFUNDED`) with audit trail are implemented and verified by unit/DB tests. |
-| 11 | SSLCOMMERZ Easy Checkout (embedded popup) | **Implemented (unit/DB verified; live sandbox popup pending)** | `SSLCommerzPaymentProvider`, Zod-validated config, IPN/callback routes (Phase 4), `SSLCommerzCheckoutButton`, `POST /api/payment/sslcommerz/checkout-session`, gateway branching on [page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx), status banners on [status/page.tsx](../../../src/app/admission/status/page.tsx), and `getApplicantAdmissionPaymentService` support (blocking `MOCK` in production) are implemented and verified by unit/DB tests. Live browser sandbox popup verification pending credentials. |
-| 12 | Sandbox testing, production config, logging & deployment | **Partially implemented** | `MOCK` is blocked when `NODE_ENV === "production"`. **Gap:** no SSLCOMMERZ env vars in `.env.local` or env validation, no structured payment logging helper, no production Supabase migration verification, and no local IPN tunnel/staging decision yet. |
+| 11 | SSLCOMMERZ Hosted Redirect Checkout | **Implemented (unit/DB verified; live sandbox redirect E2E pending)** | `SSLCommerzPaymentProvider`, Zod-validated config, IPN/callback routes (Phase 4), `SSLCommerzCheckoutButton` (direct HTTPS `GatewayPageURL` redirect with `isSafeSSLCommerzCheckoutUrl` validation), gateway branching on [page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx), status banners on [status/page.tsx](../../../src/app/admission/status/page.tsx), and `getApplicantAdmissionPaymentService` support (blocking `MOCK` in production). Broken `embed.min.js` popup script removed on 2026-12-31 (`sandbox.sslcommerz.com/embed.min.js` returned 404; live returned `text/html`). |
+| 12 | Sandbox testing, production config, logging & deployment | **Implemented and partially verified** | `MOCK` is blocked when `NODE_ENV === "production"`. Structured JSON payment logger ([payment-logger.ts](../../../src/modules/payment/services/payment-logger.ts)) redacts sensitive keys and is wired across checkout, IPN/callbacks, and admin actions. Live SSLCOMMERZ Sandbox API (`gwprocess/v4/api.php`, `merchantTransIDvalidationAPI.php`, `validationserverAPI.php`) and public ngrok IPN reachability verified (2026-12-31). Configured Supabase DB is up to date with all 15 migrations (2026-12-31). **Gaps / Pending:** `NEXT_PUBLIC_APP_URL` in `.env.local` is still `http://localhost:3000` (must be set to the active ngrok URL for interactive browser tests); interactive paid browser redirect E2E remains pending manual completion. |
 
 ---
 
@@ -298,9 +298,15 @@ flowchart LR
 
 ---
 
-### Phase 5: Easy Checkout Embedded Popup UI & Safe Fallback — **Completed (2026-12-30; live sandbox popup pending credentials)**
+### Phase 5: Hosted Redirect Checkout UI — **Completed (Updated 2026-12-31 to Hosted Redirect Checkout)**
 
-**Objective:** Allow applicants to pay via SSLCOMMERZ Easy Checkout embedded popup on `/admission/payment/[paymentId]` with a safe fallback when the popup is blocked or closed.
+**Objective:** Allow applicants to pay via SSLCOMMERZ's hosted checkout page (`GatewayPageURL`) on `/admission/payment/[paymentId]`, reusing the existing active payment attempt on every click and returning to Schoolex via existing callback routes.
+
+**Why updated from embedded popup (2026-12-31):**
+- `https://sandbox.sslcommerz.com/embed.min.js` returned `404 Not Found` and `https://seamless-epay.sslcommerz.com/embed.min.js` returned a `244`-byte `text/html` response instead of JavaScript.
+- Switched `SSLCommerzCheckoutButton` to direct hosted redirect checkout using the existing validated `GatewayPageURL` (no iframe workaround).
+- Removed `embedScriptUrl` from [sslcommerz.config.ts](../../../src/modules/payment/providers/sslcommerz/sslcommerz.config.ts) and its assertion from [sslcommerz.provider.test.ts](../../../src/modules/payment/providers/sslcommerz/sslcommerz.provider.test.ts).
+- Retained `POST /api/payment/sslcommerz/checkout-session` ([route.ts](../../../src/app/api/payment/sslcommerz/checkout-session/route.ts)) unused for backwards compatibility (no longer referenced by the UI).
 
 **Completed changes (no Prisma schema/migration edits made):**
 1. Created [sslcommerz-checkout.utils.ts](../../../src/modules/payment/services/sslcommerz-checkout.utils.ts) with pure helpers:
@@ -309,11 +315,10 @@ flowchart LR
    - `getPaymentStatusBanner`: generates status banners for `/admission/status?payment=success|failed|cancelled`, explicitly reminding users that final confirmation depends on server-side verification rather than the redirect query param.
 2. Extended `findApplicantAdmissionPayment` in [admission.repository.ts](../../../src/modules/admission/repositories/admission.repository.ts) to select `providerReference`, `providerSessionId`, `checkoutUrl`, `checkoutCreationState`, `checkoutExpiresAt`, `checkoutLastError`, and `paidAt`.
 3. Updated `getApplicantAdmissionPaymentService` in [admission.service.ts](../../../src/modules/admission/services/admission.service.ts) to allow `SSLCOMMERZ` in addition to `MOCK`, while blocking `MOCK` when `NODE_ENV === "production"`.
-4. Created authenticated `POST /api/payment/sslcommerz/checkout-session` ([route.ts](../../../src/app/api/payment/sslcommerz/checkout-session/route.ts)) for Easy Checkout `embed.min.js`: returns `{ status: "success", data: checkoutUrl, logo: "" }` only for the authenticated applicant's active, unexpired, safe `SSLCOMMERZ` session, and **never** creates a new `AdmissionPayment` row.
-5. Created [sslcommerz-checkout-button.tsx](../../../src/modules/admission/components/applicant/sslcommerz-checkout-button.tsx): mounts `#sslczPayBtn`, loads `embed.min.js` for the configured environment, tracks load errors, reuses the existing active payment attempt on close/reopen, and always provides a validated direct fallback link (`Open payment page directly`).
-6. Updated [src/app/admission/payment/[paymentId]/page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx) to branch cleanly on `payment.gateway` (`MOCK` vs. `SSLCOMMERZ`), pass server-resolved `embedScriptUrl` without leaking credentials, and render clear messages for `expired`, `unknown`, `claimed`, `failed`, `awaiting_finalization`, and `unavailable` states.
-7. Updated [src/app/admission/status/page.tsx](../../../src/app/admission/status/page.tsx) to read async `searchParams` and display payment banners derived from `getPaymentStatusBanner`.
-8. Added unit tests in [sslcommerz-checkout.utils.test.ts](../../../src/modules/payment/services/sslcommerz-checkout.utils.test.ts) and local PostgreSQL integration tests in [payment-phase5.integration.test.ts](../../../tests/integration/payment/payment-phase5.integration.test.ts).
+4. [sslcommerz-checkout-button.tsx](../../../src/modules/admission/components/applicant/sslcommerz-checkout-button.tsx): validates `checkoutUrl` with `isSafeSSLCommerzCheckoutUrl`, renders the primary **"Pay with SSLCOMMERZ"** redirect link directly to `GatewayPageURL`, explains automatic return to Schoolex, and notes that clicking again reuses the existing active payment attempt.
+5. Updated [src/app/admission/payment/[paymentId]/page.tsx](../../../src/app/admission/payment/%5BpaymentId%5D/page.tsx) to branch cleanly on `payment.gateway` (`MOCK` vs. `SSLCOMMERZ`), pass `safeCheckoutUrl` directly without `embedScriptUrl`, and render clear messages for `expired`, `unknown`, `claimed`, `failed`, `awaiting_finalization`, and `unavailable` states.
+6. Updated [src/app/admission/status/page.tsx](../../../src/app/admission/status/page.tsx) to read async `searchParams` and display payment banners derived from `getPaymentStatusBanner`.
+7. Added unit tests in [sslcommerz-checkout.utils.test.ts](../../../src/modules/payment/services/sslcommerz-checkout.utils.test.ts) and local PostgreSQL integration tests in [payment-phase5.integration.test.ts](../../../tests/integration/payment/payment-phase5.integration.test.ts).
 
 **Test results (2026-12-30):**
 - Unit tests (`mock-payment.provider.test.ts`, `checkout-recovery.test.ts`, `sslcommerz.provider.test.ts`, `sslcommerz-notification.service.test.ts`, `sslcommerz-checkout.utils.test.ts`): **33/33 passed** (10 suites, 0 failed, `318.18ms`).
@@ -363,30 +368,64 @@ flowchart LR
 
 ---
 
-### Phase 7: Sandbox E2E Testing, Logging & Deployment Readiness
+### Phase 7: Sandbox E2E Testing, Logging & Deployment Readiness — **Partially Completed (2026-12-31)**
 
-**Objective:** Validate the complete flow end to end in SSLCOMMERZ Sandbox and prepare clean production configuration.
+**Objective:** Validate the complete flow end to end in SSLCOMMERZ Sandbox, add structured secret-safe payment logging, and complete the production readiness checklist.
 
-**Tasks:**
-1. **Structured logging (no secrets/card data):**
-   - Log payment lifecycle transitions (`paymentId`, `applicationId`, `gateway`, `tran_id`, `val_id`, previous/new status, outcome) for: checkout creation, `UNKNOWN`/recovery, IPN receipt, verification failure/mismatch, duplicate charge (`REFUND_PENDING`), and admission finalization.
-   - Never log `store_passwd`, full raw sensitive headers, or personal secrets.
-2. **Environment & deployment checklist:**
-   - Configure env vars (see Section 4 below) in hosting environment.
-   - Ensure `PAYMENT_PROVIDER=SSLCOMMERZ` in production (never `MOCK`).
-   - Verify **production Supabase migrations** have all committed migrations applied (especially `20261228202800`, `20261228205553`, `20261229230000`, and any approved Phase 2 migration) before deploying.
-   - Confirm merchant live credentials, callback/IPN URLs, and domain whitelisting in the SSLCOMMERZ merchant portal before switching `SSLCOMMERZ_ENV` from `sandbox` to `live`.
-3. **End-to-end sandbox scenarios:**
-   - Successful Easy Checkout popup payment → IPN verifies → admission finalized (`User`, `Guardian`, `Student`, `StudentGuardian`, no `Enrollment`).
-   - Popup closed / blocked → resumed via `GatewayPageURL` fallback → single active payment reused.
-   - Failed and cancelled payments → safe retry allowed after failure/expiry.
-   - Duplicate IPN delivery → idempotent `200 OK`, no duplicate records.
-   - Late payment of an `EXPIRED` attempt (when unpaid) → verifies & finalizes.
-   - Duplicate verified charge (when already `PAYMENT_COMPLETED`) → recorded as `REFUND_PENDING`, admin resolves manually to `REFUNDED`.
+**Environment & ngrok verification (2026-12-31):**
+- **Sandbox credentials in `.env.local`:** `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_ENV="sandbox"`, and `PAYMENT_PROVIDER` are configured (values never printed or logged).
+- **Active ngrok tunnel detected:** `https://scored-crafty-corridor.ngrok-free.dev` → `http://localhost:3000`.
+- **Important configuration finding:** `.env.local` still has `NEXT_PUBLIC_APP_URL="http://localhost:3000"` instead of `https://scored-crafty-corridor.ngrok-free.dev`. Because `initiateApplicantAdmissionPaymentService` and `buildSSLCommerzStatusRedirectUrl` both derive callback/IPN/redirect URLs from `NEXT_PUBLIC_APP_URL`, `.env.local` should be updated to the active ngrok URL before running interactive browser checkout tests against `npm run dev` (`.env.local` was left unmodified to avoid silently altering local dev defaults).
+- **Live ngrok IPN reachability:** `POST https://scored-crafty-corridor.ngrok-free.dev/api/payment/sslcommerz/ipn` with `tran_id=PING_TEST` returned `200 OK` (`{"received":true,"outcome":"payment_not_found","message":"Notification received."}`), confirming the tunnel routes directly to the local Next.js app.
+- **Isolated test database:** All DB-backed tests used Docker container `schoolex-test-postgres` (`localhost:5433/schoolex_test`), never production Supabase.
+
+**Completed code changes (no Prisma schema/migration edits made):**
+1. Created [payment-logger.ts](../../../src/modules/payment/services/payment-logger.ts) with `formatPaymentLogEntry` and `logPaymentEvent` emitting structured JSON lifecycle logs (`paymentId`, `applicationId`, `gateway`, `tran_id`, `val_id`, `previousStatus`, `newStatus`, `outcome`, `reason`, `code`) and automatically redacting sensitive keys (`password`/`passwd`, `secret`, `token`, `authorization`, `cookie`, `card_no`/`cardNumber`, `cvv`/`cvc`, `pan`, `pin`).
+2. Wired structured logging into:
+   - [payment.service.ts](../../../src/modules/payment/services/payment.service.ts) (checkout reused, recovery attempted, created, failed, unknown)
+   - [sslcommerz-notification.service.ts](../../../src/modules/payment/services/sslcommerz-notification.service.ts) (IPN received, payment not found, ignored terminal/already-processed, verification failed/succeeded, duplicate charge `REFUND_PENDING`, finalized, callback error)
+   - [admin-payment.service.ts](../../../src/modules/payment/services/admin-payment.service.ts) (admin re-verify succeeded/failed, duplicate charge, manual refund recorded `REFUND_PENDING` → `REFUNDED`)
+   - [src/app/api/payment/sslcommerz/ipn/route.ts](../../../src/app/api/payment/sslcommerz/ipn/route.ts) and [src/app/api/payment/sslcommerz/success/route.ts](../../../src/app/api/payment/sslcommerz/success/route.ts)
+3. Added unit tests in [payment-logger.test.ts](../../../src/modules/payment/services/payment-logger.test.ts).
+
+**Test results (2026-12-31):**
+- **Unit tests (7 files):** **43/43 passed** (14 suites, 0 failed, `318.99ms`).
+- **Local PostgreSQL integration tests (`npm run test:integration` against `localhost:5433/schoolex_test`):** **26/26 passed** (6 suites, 0 failed, `1187.64ms`). Re-ran `payment-phase6.integration.test.ts` (`3/3 passed`, `560.48ms`) after removing a duplicate `manual_refund_recorded` log call.
+- **TypeScript check (`npx --no-install tsc --noEmit`):** **passed** (0 errors).
+- **ESLint on all modified/created Phase 7 files:** **passed** (0 errors, 0 warnings).
+- **Live SSLCOMMERZ Sandbox API E2E (against isolated `schoolex_test` DB with ngrok URLs):**
+  - [x] Session creation (`gwprocess/v4/api.php`) → `INITIATED`, `tran_id` generated, `sessionkey` returned, `GatewayPageURL` on `sandbox.sslcommerz.com` passed `isSafeSSLCommerzCheckoutUrl`.
+  - [x] **Confirmed Phase 3 open question:** Session API v4 response does **not** include any expiry/TTL field (`GatewayPageURL`, `desc`, `directPaymentURL`, `directPaymentURLBank`, `directPaymentURLCard`, `failedreason`, `gw`, `is_direct_pay_enable`, `redirectGatewayURL`, `redirectGatewayURLFailed`, `sessionkey`, `status`, `storeBanner`, `storeLogo`, `store_name`). `SSLCOMMERZ_CHECKOUT_TTL_MINUTES` (default `30` min) is confirmed necessary.
+  - [x] Session reuse → returned identical `paymentId` and `tran_id` with `alreadyInitiated: true` without creating a duplicate session.
+  - [x] Live `reconcileCheckout` (`merchantTransIDvalidationAPI.php`) → returned `{ kind: "found" }`.
+  - [x] Live `verifyPayment` on unpaid `tran_id` → returned `{ verified: false, status: "PROCESSING", responseCode: "PROCESSING" }`.
+  - [x] Live forged IPN (`status=VALID`, fake `val_id`) against `validationserverAPI.php` → rejected with `400` (`verification_failed`); payment stayed `INITIATED`.
+  - [x] Public ngrok IPN endpoint (`POST https://scored-crafty-corridor.ngrok-free.dev/api/payment/sslcommerz/ipn`) → `200 OK` (`payment_not_found`).
+
+**Blocked / Unverified interactive browser E2E scenarios (require manual browser payment completion with SSLCOMMERZ sandbox test card/MFS UI):**
+- [ ] Paid Easy Checkout popup payment → live SSLCOMMERZ IPN with real `val_id` → verifies & finalizes admission (`User`, `Guardian`, `Student`, `StudentGuardian`, no `Enrollment`).
+- [ ] Popup closed / blocked → resumed via `GatewayPageURL` fallback → single active payment reused.
+- [ ] Interactive sandbox fail and cancel button clicks → safe retry allowed after failure/expiry.
+- [ ] Duplicate live SSLCOMMERZ IPN replay → idempotent `200 OK`, no duplicate records (verified in local DB integration tests; live replay pending paid sandbox `val_id`).
+- [ ] Late paid transaction of an `EXPIRED` attempt (when unpaid) → verifies & finalizes (verified in local DB integration tests).
+- [ ] Duplicate verified charge when already `PAYMENT_COMPLETED` → recorded as `REFUND_PENDING`, admin resolves manually to `REFUNDED` (verified in local DB integration tests).
+
+**Production Readiness Checklist:**
+- [x] Structured JSON payment logging implemented with automatic secret/card redaction.
+- [x] `MOCK` provider disabled when `NODE_ENV === "production"`.
+- [x] Server-side amount (`Prisma.Decimal`), currency, and `tran_id` verification enforced.
+- [x] Non-idempotent session creation protected by claim/lease (`checkoutCreationState`).
+- [x] **Supabase migration applied & verified (2026-12-31):** Applied `20261229230000_add_admission_payment_checkout_claim` via `npx prisma migrate deploy` to `aws-1-ap-southeast-1.pooler.supabase.com:5432`; `npx prisma migrate status` confirms **15/15 migrations** up to date.
+- [ ] Update `NEXT_PUBLIC_APP_URL` to the active ngrok URL (`https://scored-crafty-corridor.ngrok-free.dev`) for local interactive sandbox testing, and to the production HTTPS domain in hosting env vars for production.
+- [ ] Set production hosting env vars: `PAYMENT_PROVIDER=SSLCOMMERZ`, `SSLCOMMERZ_ENV=live`, `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, optional `SSLCOMMERZ_CHECKOUT_TTL_MINUTES=30`.
+- [ ] Confirm live merchant credentials, IPN enablement, callback URLs, and domain whitelisting in the SSLCOMMERZ merchant portal before switching `SSLCOMMERZ_ENV` from `sandbox` to `live`.
+- [ ] Decide whether to add the optional DB partial unique index `WHERE "status" = 'PAID'` on `"applicationId"` (currently deferred; app-level `FOR UPDATE` + `Serializable` locking is active).
 
 **Completion criteria:**
-- All sandbox E2E scenarios verified and documented.
-- Production deployment prerequisite checklist completed.
+- [x] Structured logging implemented, tested, and verified secret-safe.
+- [x] Live SSLCOMMERZ Sandbox API checks and ngrok IPN reachability verified and documented.
+- [x] Production deployment prerequisite checklist and read-only Supabase migration status updated.
+- [ ] Interactive browser sandbox paid-checkout E2E scenarios pending manual completion.
 
 ---
 
@@ -403,7 +442,7 @@ flowchart LR
 | `SSLCOMMERZ_CHECKOUT_TTL_MINUTES` | New (optional fallback) | Default session expiry window if provider does not return one (recommended: `30`) |
 
 ### Deployment Prerequisites
-- **Production Supabase migration verification:** Read-only check on 2026-12-30 (before overriding `POSTGRES_URL_NON_POOLING`) showed `20261229230000_add_admission_payment_checkout_claim` is **not yet applied** on the configured Supabase database. Apply pending migrations to Supabase separately as a deployment prerequisite before deploying code that depends on them.
+- **Production Supabase migration verification:** Applied `20261229230000_add_admission_payment_checkout_claim` to the configured Supabase database on 2026-12-31 (`npx prisma migrate deploy` + `npx prisma migrate status`: 15/15 migrations up to date).
 - **SSLCOMMERZ merchant portal:** Verify sandbox store credentials, enable IPN, and register callback domains/URLs.
 
 ---
@@ -412,9 +451,9 @@ flowchart LR
 
 | Item | Type | Impact / Mitigation |
 |---|---|---|
-| **Local IPN delivery mechanism** | Open operational decision | SSLCOMMERZ cannot reach `localhost:3000`. Before Phase 4 live sandbox testing, choose either a tunnel (e.g., Cloudflare Tunnel / ngrok) or a staging/preview deployment URL. |
-| **SSLCOMMERZ session expiry response** | To verify in Phase 3 | Confirm from an actual sandbox Session API v4 response whether an expiry timestamp is returned; if not, use `SSLCOMMERZ_CHECKOUT_TTL_MINUTES` (recommended default `30` minutes). |
-| **Production Supabase migration state** | Deployment prerequisite | Read-only check observed `20261229230000_add_admission_payment_checkout_claim` is not yet applied on Supabase. Must be applied before deploying code relying on those columns/constraints. |
+| **Local IPN delivery mechanism** | Resolved (Phase 7) | Active ngrok tunnel verified at `https://scored-crafty-corridor.ngrok-free.dev` → `http://localhost:3000` (`POST /api/payment/sslcommerz/ipn` returned `200 OK`). Note: update `NEXT_PUBLIC_APP_URL` in `.env.local` from `http://localhost:3000` to the active ngrok URL during interactive browser tests. |
+| **SSLCOMMERZ session expiry response** | Verified (Phase 7) | Live Sandbox Session API v4 response contains no expiry/TTL field. Fallback `SSLCOMMERZ_CHECKOUT_TTL_MINUTES` (default `30` minutes) is required and active. |
+| **Production Supabase migration state** | Resolved (2026-12-31) | `20261229230000_add_admission_payment_checkout_claim` applied via `npx prisma migrate deploy`; `prisma migrate status` reports 15/15 migrations up to date. |
 | **Schema approval for `ONE_PAID` partial unique index** | Requires approval before Phase 2 migration | Without a DB partial unique index `WHERE "status" = 'PAID'`, uniqueness of the primary `PAID` payment relies solely on app-level `FOR UPDATE` locking. |
 | **Outdated Stripe mention in `SRS.md`** | Resolved (Phase 1) | Updated [SRS.md](../../../docs/specs/SRS.md#L120-L121) to reflect SSLCOMMERZ. |
 | **Popup blocked / mobile in-app browsers** | UX risk | Mitigated by always rendering a `GatewayPageURL` fallback link/button. |

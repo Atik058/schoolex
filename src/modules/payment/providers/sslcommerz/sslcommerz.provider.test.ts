@@ -96,10 +96,6 @@ describe("SSLCOMMERZ config", () => {
       live.transactionQueryApiUrl,
       "https://securepay.sslcommerz.com/validator/api/merchantTransIDvalidationAPI.php",
     );
-    assert.equal(
-      live.embedScriptUrl,
-      "https://seamless-epay.sslcommerz.com/embed.min.js",
-    );
   });
 });
 

@@ -4,6 +4,7 @@ import {
   handleSSLCommerzIpnService,
   parseSSLCommerzFormData,
 } from "@/src/modules/payment/services/sslcommerz-notification.service";
+import { logPaymentEvent } from "@/src/modules/payment/services/payment-logger";
 
 export async function POST(request: NextRequest) {
   let formData: FormData;
@@ -38,9 +39,13 @@ export async function POST(request: NextRequest) {
       { status: result.httpStatus },
     );
   } catch (error) {
-    console.error("[sslcommerz-ipn] Unexpected error", {
-      tranId: parsed.data.tran_id,
-      error: error instanceof Error ? error.message : "Unknown error",
+    logPaymentEvent("error", {
+      event: "ipn_unexpected_error",
+      gateway: "SSLCOMMERZ",
+      tran_id: parsed.data.tran_id,
+      val_id: parsed.data.val_id,
+      outcome: "error",
+      reason: error instanceof Error ? error.message : "Unknown error",
     });
 
     return NextResponse.json(

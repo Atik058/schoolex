@@ -12,6 +12,7 @@ import {
   PaymentServiceError,
   verifyPaymentForFinalizationService,
 } from "./payment.service";
+import { logPaymentEvent } from "./payment-logger";
 import {
   buildSSLCommerzStatusRedirectUrl,
   parseSSLCommerzFormData,
@@ -69,9 +70,12 @@ export async function handleSSLCommerzIpnService(
   );
 
   if (!payment) {
-    console.warn("[sslcommerz-ipn] Payment record not found", {
-      tranId: payload.tran_id,
-      valId: payload.val_id,
+    logPaymentEvent("warn", {
+      event: "ipn_payment_not_found",
+      gateway: "SSLCOMMERZ",
+      tran_id: payload.tran_id,
+      val_id: payload.val_id,
+      outcome: "payment_not_found",
     });
 
     return {
@@ -82,10 +86,13 @@ export async function handleSSLCommerzIpnService(
   }
 
   if (payment.gateway !== "SSLCOMMERZ") {
-    console.warn("[sslcommerz-ipn] Payment gateway mismatch", {
+    logPaymentEvent("warn", {
+      event: "verification_failed",
       paymentId: payment.id,
+      applicationId: payment.applicationId,
       gateway: payment.gateway,
-      tranId: payload.tran_id,
+      tran_id: payload.tran_id,
+      outcome: "gateway_mismatch",
     });
 
     return {
@@ -95,11 +102,34 @@ export async function handleSSLCommerzIpnService(
     };
   }
 
+  logPaymentEvent("info", {
+    event: "ipn_received",
+    paymentId: payment.id,
+    applicationId: payment.applicationId,
+    gateway: payment.gateway,
+    tran_id: payload.tran_id,
+    val_id: payload.val_id,
+    previousStatus: payment.status,
+    outcome: incomingStatus ?? "UNKNOWN",
+  });
+
   // Fast-path idempotent handling for already-processed notifications.
   if (
     payment.status === "PAID" &&
     payment.application.status === "PAYMENT_COMPLETED"
   ) {
+    logPaymentEvent("info", {
+      event: "ipn_ignored",
+      paymentId: payment.id,
+      applicationId: payment.applicationId,
+      gateway: payment.gateway,
+      tran_id: payload.tran_id,
+      val_id: payload.val_id,
+      previousStatus: payment.status,
+      newStatus: payment.status,
+      outcome: "already_finalized",
+    });
+
     return {
       outcome: "already_finalized",
       httpStatus: 200,
@@ -108,6 +138,18 @@ export async function handleSSLCommerzIpnService(
   }
 
   if (payment.status === "REFUND_PENDING") {
+    logPaymentEvent("info", {
+      event: "ipn_ignored",
+      paymentId: payment.id,
+      applicationId: payment.applicationId,
+      gateway: payment.gateway,
+      tran_id: payload.tran_id,
+      val_id: payload.val_id,
+      previousStatus: payment.status,
+      newStatus: payment.status,
+      outcome: "duplicate_charge",
+    });
+
     return {
       outcome: "duplicate_charge",
       httpStatus: 200,
@@ -120,6 +162,18 @@ export async function handleSSLCommerzIpnService(
     payment.status === "FAILED" ||
     payment.status === "CANCELLED"
   ) {
+    logPaymentEvent("info", {
+      event: "ipn_ignored",
+      paymentId: payment.id,
+      applicationId: payment.applicationId,
+      gateway: payment.gateway,
+      tran_id: payload.tran_id,
+      val_id: payload.val_id,
+      previousStatus: payment.status,
+      newStatus: payment.status,
+      outcome: "ignored_non_final",
+    });
+
     return {
       outcome: "ignored_non_final",
       httpStatus: 200,
@@ -174,12 +228,18 @@ export async function handleSSLCommerzIpnService(
         };
       }
 
-      console.warn("[sslcommerz-ipn] Server-side verification rejected", {
+      logPaymentEvent("warn", {
+        event: "verification_failed",
         paymentId: payment.id,
-        tranId: payload.tran_id,
-        valId: payload.val_id,
+        applicationId: payment.applicationId,
+        gateway: payment.gateway,
+        tran_id: payload.tran_id,
+        val_id: payload.val_id,
+        previousStatus: payment.status,
         code: error.code,
-        incomingStatus,
+        outcome: "verification_failed",
+        reason: error.message,
+        metadata: { incomingStatus },
       });
 
       return {
@@ -189,11 +249,16 @@ export async function handleSSLCommerzIpnService(
       };
     }
 
-    console.error("[sslcommerz-ipn] Provider verification request failed", {
+    logPaymentEvent("error", {
+      event: "verification_failed",
       paymentId: payment.id,
-      tranId: payload.tran_id,
-      valId: payload.val_id,
-      error: error instanceof Error ? error.message : "Unknown error",
+      applicationId: payment.applicationId,
+      gateway: payment.gateway,
+      tran_id: payload.tran_id,
+      val_id: payload.val_id,
+      previousStatus: payment.status,
+      outcome: "provider_error",
+      reason: error instanceof Error ? error.message : "Unknown error",
     });
 
     return {
@@ -202,6 +267,17 @@ export async function handleSSLCommerzIpnService(
       message: "Unable to verify payment right now.",
     };
   }
+
+  logPaymentEvent("info", {
+    event: "verification_succeeded",
+    paymentId: verification.paymentId,
+    applicationId: payment.applicationId,
+    gateway: payment.gateway,
+    tran_id: verification.providerReference,
+    val_id: verification.validationId,
+    previousStatus: payment.status,
+    outcome: verification.responseCode,
+  });
 
   const finalized = await finalizeAdmissionAfterPayment(
     {
@@ -217,11 +293,16 @@ export async function handleSSLCommerzIpnService(
   );
 
   if (finalized.duplicateCharge) {
-    console.warn("[sslcommerz-ipn] Duplicate verified charge recorded", {
+    logPaymentEvent("warn", {
+      event: "duplicate_charge_detected",
       paymentId: finalized.paymentId,
       applicationId: finalized.applicationId,
-      tranId: payload.tran_id,
-      valId: verification.validationId,
+      gateway: payment.gateway,
+      tran_id: payload.tran_id,
+      val_id: verification.validationId,
+      previousStatus: payment.status,
+      newStatus: "REFUND_PENDING",
+      outcome: "duplicate_charge",
     });
 
     return {
@@ -232,12 +313,36 @@ export async function handleSSLCommerzIpnService(
   }
 
   if (finalized.alreadyFinalized) {
+    logPaymentEvent("info", {
+      event: "admission_finalized",
+      paymentId: finalized.paymentId,
+      applicationId: finalized.applicationId,
+      gateway: payment.gateway,
+      tran_id: payload.tran_id,
+      val_id: verification.validationId,
+      previousStatus: payment.status,
+      newStatus: "PAID",
+      outcome: "already_finalized",
+    });
+
     return {
       outcome: "already_finalized",
       httpStatus: 200,
       message: "Payment already processed.",
     };
   }
+
+  logPaymentEvent("info", {
+    event: "admission_finalized",
+    paymentId: finalized.paymentId,
+    applicationId: finalized.applicationId,
+    gateway: payment.gateway,
+    tran_id: payload.tran_id,
+    val_id: verification.validationId,
+    previousStatus: payment.status,
+    newStatus: "PAID",
+    outcome: "finalized",
+  });
 
   return {
     outcome: "finalized",
@@ -257,7 +362,12 @@ export async function handleSSLCommerzSuccessCallbackService(
   const parsed = parseSSLCommerzFormData(formData);
 
   if (!parsed.success) {
-    console.warn("[sslcommerz-success] Invalid callback payload");
+    logPaymentEvent("warn", {
+      event: "callback_error",
+      gateway: "SSLCOMMERZ",
+      outcome: "invalid_payload",
+      reason: "Invalid success callback payload",
+    });
     return null;
   }
 
@@ -266,10 +376,13 @@ export async function handleSSLCommerzSuccessCallbackService(
   try {
     return await handleSSLCommerzIpnService(parsed.data, options);
   } catch (error) {
-    console.error("[sslcommerz-success] Verification attempt failed", {
-      tranId: parsed.data.tran_id,
-      valId: parsed.data.val_id,
-      error: error instanceof Error ? error.message : "Unknown error",
+    logPaymentEvent("error", {
+      event: "callback_error",
+      gateway: "SSLCOMMERZ",
+      tran_id: parsed.data.tran_id,
+      val_id: parsed.data.val_id,
+      outcome: "verification_attempt_failed",
+      reason: error instanceof Error ? error.message : "Unknown error",
     });
 
     return null;

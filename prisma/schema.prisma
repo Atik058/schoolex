@@ -572,6 +572,14 @@ enum PaymentGateway {
   SSLCOMMERZ
 }
 
+enum CheckoutCreationState {
+  IDLE
+  CLAIMED
+  CREATED
+  FAILED
+  UNKNOWN
+}
+
 model AdmissionApplication {
   id               String  @id @default(uuid()) @db.Uuid
   applicantClerkId String
@@ -676,10 +684,18 @@ model AdmissionPayment {
   providerResponseCode  String? @db.VarChar(100)
   checkoutUrl           String? @db.Text
 
+  // Provider checkout creation protection
+  checkoutCreationState  CheckoutCreationState @default(IDLE)
+  checkoutIdempotencyKey String                @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  checkoutClaimToken     String?               @db.Uuid
+  checkoutClaimedAt      DateTime?
+  checkoutClaimExpiresAt DateTime?
+  checkoutLastError      String?               @db.Text
+
   // Payment lifecycle
-  initiatedAt DateTime?
-  paidAt      DateTime?
-  failedAt    DateTime?
+  initiatedAt       DateTime?
+  paidAt            DateTime?
+  failedAt          DateTime?
   checkoutExpiresAt DateTime?
 
   // Refund lifecycle
@@ -697,4 +713,5 @@ model AdmissionPayment {
   @@unique([applicationId], where: raw("\"status\" IN ('PENDING', 'INITIATED')"), map: "AdmissionPayment_one_active_per_application_key")
   @@index([applicationId, status])
   @@index([status, createdAt])
+  @@index([checkoutCreationState, checkoutClaimExpiresAt])
 }

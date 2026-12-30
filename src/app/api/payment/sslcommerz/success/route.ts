@@ -4,14 +4,18 @@ import {
   buildSSLCommerzStatusRedirectUrl,
   handleSSLCommerzSuccessCallbackService,
 } from "@/src/modules/payment/services/sslcommerz-notification.service";
+import { logPaymentEvent } from "@/src/modules/payment/services/payment-logger";
 
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     await handleSSLCommerzSuccessCallbackService(formData);
   } catch (error) {
-    console.warn("[sslcommerz-success] Unable to parse callback payload", {
-      error: error instanceof Error ? error.message : "Unknown error",
+    logPaymentEvent("warn", {
+      event: "callback_error",
+      gateway: "SSLCOMMERZ",
+      outcome: "parse_error",
+      reason: error instanceof Error ? error.message : "Unknown error",
     });
   }
 

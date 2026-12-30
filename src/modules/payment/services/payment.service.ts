@@ -22,6 +22,7 @@ import {
   type VerifyProviderPaymentResult,
 } from "../providers/payment-provider.types";
 import { resolveCheckoutRecovery } from "./checkout-recovery";
+import { logPaymentEvent } from "./payment-logger";
 
 // -----------------------------------------------------------------------------
 // PAYMENT SERVICE ERRORS
@@ -153,6 +154,17 @@ export async function initiatePaymentService(
 
   // Reuse an existing checkout session if it is still valid.
   if (payment.providerReference) {
+    logPaymentEvent("info", {
+      event: "checkout_creation_reused",
+      paymentId: payment.id,
+      applicationId: payment.applicationId,
+      gateway: payment.gateway,
+      tran_id: payment.providerReference,
+      previousStatus: payment.status,
+      newStatus: payment.status,
+      outcome: "already_initiated",
+    });
+
     return {
       paymentId: payment.id,
       gateway: payment.gateway,
@@ -240,6 +252,16 @@ export async function initiatePaymentService(
         provider.checkoutCreationCapabilities,
       );
 
+      logPaymentEvent("info", {
+        event: "checkout_recovery_attempted",
+        paymentId: payment.id,
+        applicationId: payment.applicationId,
+        gateway: payment.gateway,
+        tran_id: payment.providerReference ?? undefined,
+        previousStatus: claim.previousState,
+        outcome: recovery.kind,
+      });
+
       if (recovery.kind === "complete") {
         providerResult = {
           kind: "created",
@@ -304,11 +326,33 @@ export async function initiatePaymentService(
     }, repositoryClient);
 
     if (providerError?.outcome === "DEFINITE") {
+      logPaymentEvent("warn", {
+        event: "checkout_creation_failed",
+        paymentId: payment.id,
+        applicationId: payment.applicationId,
+        gateway: payment.gateway,
+        previousStatus: payment.status,
+        newStatus: "FAILED",
+        outcome: "rejected",
+        reason: error instanceof Error ? error.message : "Provider checkout failed.",
+      });
+
       throw new PaymentServiceError(
         "PAYMENT_CHECKOUT_FAILED",
         "The payment provider rejected checkout creation.",
       );
     }
+
+    logPaymentEvent("error", {
+      event: "checkout_creation_unknown",
+      paymentId: payment.id,
+      applicationId: payment.applicationId,
+      gateway: payment.gateway,
+      previousStatus: payment.status,
+      newStatus: "UNKNOWN",
+      outcome: "ambiguous",
+      reason: error instanceof Error ? error.message : "Provider checkout failed.",
+    });
 
     throw new PaymentServiceError(
       "PAYMENT_CHECKOUT_UNKNOWN",
@@ -327,6 +371,18 @@ export async function initiatePaymentService(
         "Provider rejected checkout creation.",
     }, repositoryClient);
 
+    logPaymentEvent("warn", {
+      event: "checkout_creation_failed",
+      paymentId: payment.id,
+      applicationId: payment.applicationId,
+      gateway: payment.gateway,
+      previousStatus: payment.status,
+      newStatus: "FAILED",
+      outcome: "rejected",
+      code: providerResult.responseCode,
+      reason: providerResult.message ?? "Provider rejected checkout creation.",
+    });
+
     throw new PaymentServiceError(
       "PAYMENT_CHECKOUT_FAILED",
       "The payment provider rejected checkout creation.",
@@ -341,6 +397,17 @@ export async function initiatePaymentService(
     checkoutUrl: providerResult.checkoutUrl,
     checkoutExpiresAt: providerResult.expiresAt,
   }, repositoryClient);
+
+  logPaymentEvent("info", {
+    event: "checkout_creation_succeeded",
+    paymentId: updatedPayment.id,
+    applicationId: payment.applicationId,
+    gateway: updatedPayment.gateway,
+    tran_id: updatedPayment.providerReference ?? undefined,
+    previousStatus: payment.status,
+    newStatus: updatedPayment.status,
+    outcome: "created",
+  });
 
   return {
     paymentId: updatedPayment.id,

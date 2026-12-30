@@ -17,6 +17,7 @@ import {
   PaymentServiceError,
   verifyPaymentForFinalizationService,
 } from "./payment.service";
+import { logPaymentEvent } from "./payment-logger";
 
 export type AdminPaymentServiceErrorCode =
   | "PAYMENT_NOT_FOUND"
@@ -131,6 +132,18 @@ export async function reverifyAdminAdmissionPaymentService(
         );
       }
 
+      logPaymentEvent("warn", {
+        event: "admin_reverify_failed",
+        paymentId: payment.id,
+        applicationId: payment.applicationId,
+        gateway: payment.gateway,
+        tran_id: payment.providerReference,
+        previousStatus: payment.status,
+        code: error.code,
+        outcome: "verification_failed",
+        reason: error.message,
+      });
+
       throw new AdminPaymentServiceError(
         "PAYMENT_VERIFICATION_FAILED",
         error.message,
@@ -158,6 +171,24 @@ export async function reverifyAdminAdmissionPaymentService(
     : finalization.alreadyFinalized
       ? "Payment is verified and this admission is already finalized."
       : "Payment verified with SSLCOMMERZ and admission finalized.";
+
+  logPaymentEvent(finalization.duplicateCharge ? "warn" : "info", {
+    event: finalization.duplicateCharge
+      ? "duplicate_charge_detected"
+      : "admin_reverify_succeeded",
+    paymentId: finalization.paymentId,
+    applicationId: finalization.applicationId,
+    gateway: payment.gateway,
+    tran_id: verified.providerReference,
+    val_id: verified.validationId,
+    previousStatus: payment.status,
+    newStatus: finalization.duplicateCharge ? "REFUND_PENDING" : "PAID",
+    outcome: finalization.duplicateCharge
+      ? "duplicate_charge"
+      : finalization.alreadyFinalized
+        ? "already_finalized"
+        : "finalized",
+  });
 
   return {
     paymentId: finalization.paymentId,
@@ -297,6 +328,23 @@ export async function resolveAdminManualRefundService(
       `Refund amount cannot exceed the payment amount (${existing.currency} ${result.paymentAmount.toFixed(2)}).`,
     );
   }
+
+  logPaymentEvent("info", {
+    event: "manual_refund_recorded",
+    paymentId: result.payment.id,
+    applicationId: result.payment.applicationId,
+    gateway: existing.gateway,
+    tran_id: existing.providerReference ?? undefined,
+    previousStatus: existing.status,
+    newStatus: result.payment.status,
+    outcome: "refunded",
+    metadata: {
+      refundReference,
+      refundAmount: formattedAmount,
+      currency: existing.currency,
+      adminId: admin.id,
+    },
+  });
 
   return {
     paymentId: result.payment.id,

@@ -3030,6 +3030,12 @@ export const AdmissionPaymentScalarFieldEnum = {
   providerTransactionId: 'providerTransactionId',
   providerResponseCode: 'providerResponseCode',
   checkoutUrl: 'checkoutUrl',
+  checkoutCreationState: 'checkoutCreationState',
+  checkoutIdempotencyKey: 'checkoutIdempotencyKey',
+  checkoutClaimToken: 'checkoutClaimToken',
+  checkoutClaimedAt: 'checkoutClaimedAt',
+  checkoutClaimExpiresAt: 'checkoutClaimExpiresAt',
+  checkoutLastError: 'checkoutLastError',
   initiatedAt: 'initiatedAt',
   paidAt: 'paidAt',
   failedAt: 'failedAt',
@@ -3304,6 +3310,20 @@ export type EnumAdmissionPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInpu
  */
 export type ListEnumAdmissionPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionPaymentStatus[]'>
     
+
+
+/**
+ * Reference to a field of type 'CheckoutCreationState'
+ */
+export type EnumCheckoutCreationStateFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CheckoutCreationState'>
+
+
+
+/**
+ * Reference to a field of type 'CheckoutCreationState[]'
+ */
+export type ListEnumCheckoutCreationStateFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CheckoutCreationState[]'>
+
 
 
 /**

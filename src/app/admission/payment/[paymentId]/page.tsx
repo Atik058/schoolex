@@ -10,7 +10,6 @@ import {
 import MockPaymentConfirmationButton from "@/src/modules/admission/components/applicant/mock-payment-confirmation-button";
 import SSLCommerzCheckoutButton from "@/src/modules/admission/components/applicant/sslcommerz-checkout-button";
 import { PageLoadingFallback } from "@/src/components/layouts/page-loading-fallback";
-import { getSSLCommerzEndpoints } from "@/src/modules/payment/providers/sslcommerz/sslcommerz.config";
 import {
   getSSLCommerzCheckoutViewState,
   isSafeSSLCommerzCheckoutUrl,
@@ -61,7 +60,6 @@ async function AdmissionPaymentContent({
 
   const sslcommerzEnv =
     process.env.SSLCOMMERZ_ENV === "live" ? "live" : "sandbox";
-  const sslcommerzEndpoints = getSSLCommerzEndpoints(sslcommerzEnv);
   const sslcommerzViewState =
     payment.gateway === "SSLCOMMERZ"
       ? getSSLCommerzCheckoutViewState({
@@ -282,11 +280,7 @@ async function AdmissionPaymentContent({
 
           {sslcommerzViewState === "ready" && safeCheckoutUrl && (
             <div className="mt-6">
-              <SSLCommerzCheckoutButton
-                paymentId={payment.id}
-                embedScriptUrl={sslcommerzEndpoints.embedScriptUrl}
-                checkoutUrl={safeCheckoutUrl}
-              />
+              <SSLCommerzCheckoutButton checkoutUrl={safeCheckoutUrl} />
             </div>
           )}
         </section>

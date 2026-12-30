@@ -43,7 +43,6 @@ export type SSLCommerzEndpoints = {
   sessionApiUrl: string;
   validationApiUrl: string;
   transactionQueryApiUrl: string;
-  embedScriptUrl: string;
 };
 
 export function getSSLCommerzEndpoints(
@@ -56,7 +55,6 @@ export function getSSLCommerzEndpoints(
         "https://securepay.sslcommerz.com/validator/api/validationserverAPI.php",
       transactionQueryApiUrl:
         "https://securepay.sslcommerz.com/validator/api/merchantTransIDvalidationAPI.php",
-      embedScriptUrl: "https://seamless-epay.sslcommerz.com/embed.min.js",
     };
   }
 
@@ -66,7 +64,6 @@ export function getSSLCommerzEndpoints(
       "https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php",
     transactionQueryApiUrl:
       "https://sandbox.sslcommerz.com/validator/api/merchantTransIDvalidationAPI.php",
-    embedScriptUrl: "https://sandbox.sslcommerz.com/embed.min.js",
   };
 }
 

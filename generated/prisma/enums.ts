@@ -133,3 +133,14 @@ export const PaymentGateway = {
 } as const
 
 export type PaymentGateway = (typeof PaymentGateway)[keyof typeof PaymentGateway]
+
+
+export const CheckoutCreationState = {
+  IDLE: 'IDLE',
+  CLAIMED: 'CLAIMED',
+  CREATED: 'CREATED',
+  FAILED: 'FAILED',
+  UNKNOWN: 'UNKNOWN'
+} as const
+
+export type CheckoutCreationState = (typeof CheckoutCreationState)[keyof typeof CheckoutCreationState]

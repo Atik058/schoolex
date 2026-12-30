@@ -3,7 +3,10 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import { prisma } from "@/src/lib/prisma";
-import type { Prisma } from "@/generated/prisma/browser";
+import type {
+  Prisma,
+  PrismaClient,
+} from "@/generated/prisma/client";
 import { lockAdmissionApplication } from "./admission-payment-lock.repository";
 
 // -----------------------------------------------------------------------------
@@ -63,11 +66,12 @@ export type FinalizeAdmissionInput = {
 
 export async function finalizeAdmissionAfterPayment(
   input: FinalizeAdmissionInput,
+  repositoryClient: PrismaClient = prisma,
 ) {
   // Retry serialization conflicts caused by concurrent requests.
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      return await prisma.$transaction(
+      return await repositoryClient.$transaction(
         async (tx) => {
           await lockAdmissionApplication(tx, input.applicationId);
 
@@ -128,20 +132,75 @@ export async function finalizeAdmissionAfterPayment(
               );
             }
 
-            if (payment.status !== "PAID") {
-              throw new Error(
-                "Completed application has an unpaid payment record.",
-              );
+            if (payment.status === "PAID") {
+              return {
+                applicationId: application.id,
+                paymentId: payment.id,
+                userId: application.userId,
+                studentId: existingStudent.id,
+                guardianId: existingStudent.guardians[0]?.guardianId ?? null,
+                alreadyFinalized: true,
+                duplicateCharge: false,
+              };
             }
 
-            return {
-              applicationId: application.id,
-              paymentId: payment.id,
-              userId: application.userId,
-              studentId: existingStudent.id,
-              guardianId: existingStudent.guardians[0]?.guardianId ?? null,
-              alreadyFinalized: true,
-            };
+            if (payment.status === "REFUND_PENDING") {
+              return {
+                applicationId: application.id,
+                paymentId: payment.id,
+                userId: application.userId,
+                studentId: existingStudent.id,
+                guardianId: existingStudent.guardians[0]?.guardianId ?? null,
+                alreadyFinalized: true,
+                duplicateCharge: true,
+              };
+            }
+
+            if (
+              payment.status === "PENDING" ||
+              payment.status === "INITIATED" ||
+              payment.status === "EXPIRED"
+            ) {
+              const duplicateUpdate = await tx.admissionPayment.updateMany({
+                where: {
+                  id: input.paymentId,
+                  applicationId: input.applicationId,
+                  providerReference: input.providerReference,
+                  status: {
+                    in: ["PENDING", "INITIATED", "EXPIRED"],
+                  },
+                },
+                data: {
+                  status: "REFUND_PENDING",
+                  providerTransactionId: input.providerTransactionId,
+                  providerResponseCode: input.responseCode,
+                  gatewayResponseCode: input.responseCode,
+                  paidAt: new Date(),
+                  validationId: input.validationId,
+                  bankTranId: input.bankTranId,
+                  checkoutLastError:
+                    "Duplicate verified charge: admission was already finalized by another payment attempt. Manual refund required.",
+                },
+              });
+
+              if (duplicateUpdate.count !== 1) {
+                throw new Error("Unable to record duplicate verified charge.");
+              }
+
+              return {
+                applicationId: application.id,
+                paymentId: payment.id,
+                userId: application.userId,
+                studentId: existingStudent.id,
+                guardianId: existingStudent.guardians[0]?.guardianId ?? null,
+                alreadyFinalized: true,
+                duplicateCharge: true,
+              };
+            }
+
+            throw new Error(
+              "Completed application received an unexpected payment record status.",
+            );
           }
 
           // 4. The application must have been approved.
@@ -292,6 +351,7 @@ export async function finalizeAdmissionAfterPayment(
             studentId: student.id,
             guardianId: guardian.id,
             alreadyFinalized: false,
+            duplicateCharge: false,
           };
         },
         {

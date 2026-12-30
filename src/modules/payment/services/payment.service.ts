@@ -1,16 +1,27 @@
 import "server-only";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+
 import {
+  acquireCheckoutCreationClaim,
+  completeCheckoutCreation,
   createOrReusePaymentRecord,
   findPaymentById,
   findPaymentForVerification,
   markPaymentAsPaid,
   PaymentRepositoryError,
-  savePaymentCheckoutDetails,
+  recordCheckoutCreationFailure,
 } from "../repositories/payment.repository";
 
 import { getPaymentProvider } from "../providers/payment-provider.factory";
 
-import type { CreateProviderPaymentInput } from "../providers/payment-provider.types";
+import {
+  ProviderCheckoutError,
+  type CreateProviderPaymentInput,
+  type CreateProviderPaymentOutcome,
+  type PaymentProvider,
+  type VerifyProviderPaymentResult,
+} from "../providers/payment-provider.types";
+import { resolveCheckoutRecovery } from "./checkout-recovery";
 
 // -----------------------------------------------------------------------------
 // PAYMENT SERVICE ERRORS
@@ -23,6 +34,9 @@ export type PaymentServiceErrorCode =
   | "PAYMENT_PROVIDER_MISMATCH"
   | "PAYMENT_ACTIVE_ATTEMPT_CONFLICT"
   | "PAYMENT_CHECKOUT_ALREADY_CREATED"
+  | "PAYMENT_CHECKOUT_CLAIMED"
+  | "PAYMENT_CHECKOUT_FAILED"
+  | "PAYMENT_CHECKOUT_UNKNOWN"
   | "PAYMENT_REFERENCE_MISSING"
   | "PAYMENT_VERIFICATION_FAILED";
 
@@ -38,9 +52,10 @@ export class PaymentServiceError extends Error {
 
 async function createOrReusePayment(
   input: Parameters<typeof createOrReusePaymentRecord>[0],
+  repositoryClient?: PrismaClient,
 ) {
   try {
-    return await createOrReusePaymentRecord(input);
+    return await createOrReusePaymentRecord(input, repositoryClient);
   } catch (error) {
     if (error instanceof PaymentRepositoryError) {
       throw new PaymentServiceError(error.code, error.message);
@@ -50,19 +65,43 @@ async function createOrReusePayment(
   }
 }
 
+async function reconcileCheckoutForClaim(input: {
+  paymentId: string;
+  idempotencyKey: string;
+  providerReference?: string;
+  providerSessionId?: string;
+  providerTransactionId?: string;
+}, provider: PaymentProvider) {
+  if (
+    !provider.reconcileCheckout ||
+    provider.checkoutCreationCapabilities.reconciliation === "none"
+  ) {
+    return {
+      kind: "unknown" as const,
+      message: "Provider checkout reconciliation is unavailable.",
+    };
+  }
+
+  return provider.reconcileCheckout(input);
+}
+
 // -----------------------------------------------------------------------------
 // INITIATE PAYMENT
 // -----------------------------------------------------------------------------
 
 type InitiatePaymentInput = Omit<
   CreateProviderPaymentInput,
-  "amount" | "currency"
+  "amount" | "currency" | "idempotencyKey"
 > & {
   paymentId: string;
 };
 
-export async function initiatePaymentService(input: InitiatePaymentInput) {
-  let payment = await findPaymentById(input.paymentId);
+export async function initiatePaymentService(
+  input: InitiatePaymentInput,
+  providerOverride?: PaymentProvider,
+  repositoryClient?: PrismaClient,
+) {
+  let payment = await findPaymentById(input.paymentId, repositoryClient);
 
   if (!payment) {
     throw new PaymentServiceError(
@@ -85,7 +124,7 @@ export async function initiatePaymentService(input: InitiatePaymentInput) {
     );
   }
 
-  const provider = getPaymentProvider();
+  const provider = providerOverride ?? getPaymentProvider();
 
   if (payment.gateway !== provider.name) {
     throw new PaymentServiceError(
@@ -101,12 +140,15 @@ export async function initiatePaymentService(input: InitiatePaymentInput) {
     payment.checkoutExpiresAt.getTime() <= Date.now()
   ) {
     // Expire the old attempt and obtain a new payment record.
-    payment = await createOrReusePayment({
-      applicationId: payment.applicationId,
-      gateway: payment.gateway,
-      amount: payment.amount,
-      currency: payment.currency,
-    });
+    payment = await createOrReusePayment(
+      {
+        applicationId: payment.applicationId,
+        gateway: payment.gateway,
+        amount: payment.amount,
+        currency: payment.currency,
+      },
+      repositoryClient,
+    );
   }
 
   // Reuse an existing checkout session if it is still valid.
@@ -122,9 +164,49 @@ export async function initiatePaymentService(input: InitiatePaymentInput) {
     };
   }
 
-  // Create a new checkout session through the configured provider.
-  const providerResult = await provider.createPayment({
+  const claim = await acquireCheckoutCreationClaim(
+    payment.id,
+    repositoryClient,
+  );
+
+  if (claim.kind === "unavailable") {
+    const currentPayment = claim.payment;
+
+    if (currentPayment.providerReference) {
+      return {
+        paymentId: currentPayment.id,
+        gateway: currentPayment.gateway,
+        status: currentPayment.status,
+        providerReference: currentPayment.providerReference,
+        providerSessionId: currentPayment.providerSessionId,
+        checkoutUrl: currentPayment.checkoutUrl,
+        alreadyInitiated: true,
+      };
+    }
+
+    if (currentPayment.status === "PAID") {
+      throw new PaymentServiceError(
+        "PAYMENT_ALREADY_COMPLETED",
+        "This payment has already been completed.",
+      );
+    }
+
+    if (currentPayment.checkoutCreationState === "UNKNOWN") {
+      throw new PaymentServiceError(
+        "PAYMENT_CHECKOUT_UNKNOWN",
+        "The previous checkout creation result is unknown.",
+      );
+    }
+
+    throw new PaymentServiceError(
+      "PAYMENT_CHECKOUT_CLAIMED",
+      "Another request is creating this payment checkout.",
+    );
+  }
+
+  const creationInput = {
     paymentId: payment.id,
+    idempotencyKey: claim.payment.checkoutIdempotencyKey,
     amount: payment.amount.toString(),
     currency: payment.currency,
     customerName: input.customerName,
@@ -133,16 +215,131 @@ export async function initiatePaymentService(input: InitiatePaymentInput) {
     successUrl: input.successUrl,
     cancelUrl: input.cancelUrl,
     failureUrl: input.failureUrl,
-  });
+  };
 
-  // Save the provider checkout details and expiry time.
-  const updatedPayment = await savePaymentCheckoutDetails({
+  let providerResult: CreateProviderPaymentOutcome | undefined;
+
+  try {
+    const requiresReconciliation =
+      claim.previousState === "UNKNOWN" ||
+      claim.previousState === "CLAIMED";
+
+    if (requiresReconciliation) {
+      const reconciliation = await reconcileCheckoutForClaim({
+        paymentId: creationInput.paymentId,
+        idempotencyKey: creationInput.idempotencyKey,
+        providerReference: payment.providerReference ?? undefined,
+        providerSessionId: payment.providerSessionId ?? undefined,
+        providerTransactionId:
+          payment.providerTransactionId ?? undefined,
+      }, provider);
+
+      const recovery = resolveCheckoutRecovery(
+        reconciliation,
+        provider.checkoutCreationCapabilities,
+      );
+
+      if (recovery.kind === "complete") {
+        providerResult = {
+          kind: "created",
+          providerReference: recovery.result.providerReference,
+          sessionId: recovery.result.sessionId,
+          checkoutUrl: recovery.result.checkoutUrl,
+          expiresAt: recovery.result.expiresAt,
+        };
+      } else if (recovery.kind === "create") {
+        providerResult = await provider.createPayment(creationInput);
+      } else {
+        await recordCheckoutCreationFailure({
+          paymentId: payment.id,
+          claimToken: claim.claimToken,
+          outcome: "UNKNOWN",
+          errorMessage: recovery.message,
+        }, repositoryClient);
+
+        throw new PaymentServiceError(
+          "PAYMENT_CHECKOUT_UNKNOWN",
+          "The previous checkout creation result is unknown.",
+        );
+      }
+    }
+
+    if (
+      !providerResult &&
+      claim.previousState === "FAILED" &&
+      !provider.checkoutCreationCapabilities.createIsIdempotent
+    ) {
+      await recordCheckoutCreationFailure({
+        paymentId: payment.id,
+        claimToken: claim.claimToken,
+        outcome: "UNKNOWN",
+        errorMessage:
+          "Provider does not guarantee idempotent checkout creation retries.",
+      }, repositoryClient);
+
+      throw new PaymentServiceError(
+        "PAYMENT_CHECKOUT_UNKNOWN",
+        "The payment provider cannot safely retry checkout creation.",
+      );
+    }
+
+    if (!providerResult) {
+      providerResult = await provider.createPayment(creationInput);
+    }
+  } catch (error) {
+    if (error instanceof PaymentServiceError) {
+      throw error;
+    }
+
+    const providerError =
+      error instanceof ProviderCheckoutError ? error : null;
+
+    await recordCheckoutCreationFailure({
+      paymentId: payment.id,
+      claimToken: claim.claimToken,
+      outcome: providerError?.outcome === "DEFINITE" ? "FAILED" : "UNKNOWN",
+      errorMessage:
+        error instanceof Error ? error.message : "Provider checkout failed.",
+    }, repositoryClient);
+
+    if (providerError?.outcome === "DEFINITE") {
+      throw new PaymentServiceError(
+        "PAYMENT_CHECKOUT_FAILED",
+        "The payment provider rejected checkout creation.",
+      );
+    }
+
+    throw new PaymentServiceError(
+      "PAYMENT_CHECKOUT_UNKNOWN",
+      "The payment provider checkout result is unknown.",
+    );
+  }
+
+  if (providerResult.kind === "rejected") {
+    await recordCheckoutCreationFailure({
+      paymentId: payment.id,
+      claimToken: claim.claimToken,
+      outcome: "FAILED",
+      errorMessage:
+        providerResult.message ??
+        providerResult.responseCode ??
+        "Provider rejected checkout creation.",
+    }, repositoryClient);
+
+    throw new PaymentServiceError(
+      "PAYMENT_CHECKOUT_FAILED",
+      "The payment provider rejected checkout creation.",
+    );
+  }
+
+  const updatedPayment = await completeCheckoutCreation({
     paymentId: payment.id,
+    claimToken: claim.claimToken,
     providerReference: providerResult.providerReference,
     providerSessionId: providerResult.sessionId,
     checkoutUrl: providerResult.checkoutUrl,
     checkoutExpiresAt: providerResult.expiresAt,
-  });
+  }, repositoryClient);
 
   return {
     paymentId: updatedPayment.id,
@@ -158,38 +355,49 @@ export async function initiatePaymentService(input: InitiatePaymentInput) {
 // CREATE OR REUSE PAYMENT AND INITIATE CHECKOUT
 // -----------------------------------------------------------------------------
 
-export async function createAndInitiatePaymentService(input: {
-  applicationId: string;
-  amount: string;
-  currency: string;
-  customerName: string;
-  customerEmail?: string | null;
-  customerPhone?: string | null;
-  successUrl: string;
-  cancelUrl: string;
-  failureUrl: string;
-}) {
+export async function createAndInitiatePaymentService(
+  input: {
+    applicationId: string;
+    amount: string;
+    currency: string;
+    customerName: string;
+    customerEmail?: string | null;
+    customerPhone?: string | null;
+    successUrl: string;
+    cancelUrl: string;
+    failureUrl: string;
+  },
+  providerOverride?: PaymentProvider,
+  repositoryClient?: PrismaClient,
+) {
   // Select the configured provider on the server.
-  const provider = getPaymentProvider();
+  const provider = providerOverride ?? getPaymentProvider();
 
   // Create or reuse a payment record using the selected provider.
-  const payment = await createOrReusePayment({
-    applicationId: input.applicationId,
-    gateway: provider.name,
-    amount: input.amount,
-    currency: input.currency,
-  });
+  const payment = await createOrReusePayment(
+    {
+      applicationId: input.applicationId,
+      gateway: provider.name,
+      amount: input.amount,
+      currency: input.currency,
+    },
+    repositoryClient,
+  );
 
   // Initiate checkout through the shared payment service.
-  const initiatedPayment = await initiatePaymentService({
-    paymentId: payment.id,
-    customerName: input.customerName,
-    customerEmail: input.customerEmail,
-    customerPhone: input.customerPhone,
-    successUrl: input.successUrl,
-    cancelUrl: input.cancelUrl,
-    failureUrl: input.failureUrl,
-  });
+  const initiatedPayment = await initiatePaymentService(
+    {
+      paymentId: payment.id,
+      customerName: input.customerName,
+      customerEmail: input.customerEmail,
+      customerPhone: input.customerPhone,
+      successUrl: input.successUrl,
+      cancelUrl: input.cancelUrl,
+      failureUrl: input.failureUrl,
+    },
+    provider,
+    repositoryClient,
+  );
 
   return {
     ...initiatedPayment,
@@ -202,9 +410,84 @@ export async function createAndInitiatePaymentService(input: {
 // VERIFY PAYMENT
 // -----------------------------------------------------------------------------
 
-export async function verifyPaymentService(paymentId: string) {
+export type PaymentVerificationContext = {
+  validationId?: string;
+  callbackContext?: Record<string, string | undefined>;
+};
+
+function assertVerificationMatchesPayment(
+  verification: VerifyProviderPaymentResult,
+  payment: {
+    providerReference: string;
+    amount: Prisma.Decimal;
+    currency: string;
+  },
+) {
+  if (!verification.verified) {
+    throw new PaymentServiceError(
+      "PAYMENT_VERIFICATION_FAILED",
+      "Payment could not be verified.",
+    );
+  }
+
+  if (
+    !verification.providerReference ||
+    verification.providerReference !== payment.providerReference
+  ) {
+    throw new PaymentServiceError(
+      "PAYMENT_VERIFICATION_FAILED",
+      "Verified payment reference does not match.",
+    );
+  }
+
+  if (
+    !verification.currency ||
+    verification.currency.trim().toUpperCase() !==
+      payment.currency.trim().toUpperCase()
+  ) {
+    throw new PaymentServiceError(
+      "PAYMENT_VERIFICATION_FAILED",
+      "Verified payment currency does not match.",
+    );
+  }
+
+  if (!verification.amount) {
+    throw new PaymentServiceError(
+      "PAYMENT_VERIFICATION_FAILED",
+      "Verified payment amount is missing.",
+    );
+  }
+
+  let verifiedAmount: Prisma.Decimal;
+
+  try {
+    verifiedAmount = new Prisma.Decimal(verification.amount.trim());
+  } catch {
+    throw new PaymentServiceError(
+      "PAYMENT_VERIFICATION_FAILED",
+      "Verified payment amount is invalid.",
+    );
+  }
+
+  if (!verifiedAmount.isFinite() || !verifiedAmount.equals(payment.amount)) {
+    throw new PaymentServiceError(
+      "PAYMENT_VERIFICATION_FAILED",
+      "Verified payment amount does not match.",
+    );
+  }
+}
+
+export async function verifyPaymentService(
+  paymentId: string,
+  repositoryClient?: PrismaClient,
+  providerOverride?: PaymentProvider,
+  verificationContext?: PaymentVerificationContext,
+) {
   // 1. Find the payment record.
-  const payment = await findPaymentForVerification(paymentId);
+  const payment = await findPaymentForVerification(
+    paymentId,
+    repositoryClient,
+  );
 
   if (!payment) {
     throw new PaymentServiceError(
@@ -244,7 +527,7 @@ export async function verifyPaymentService(paymentId: string) {
   }
 
   // 5. Select and validate the configured provider.
-  const provider = getPaymentProvider();
+  const provider = providerOverride ?? getPaymentProvider();
 
   if (payment.gateway !== provider.name) {
     throw new PaymentServiceError(
@@ -259,22 +542,29 @@ export async function verifyPaymentService(paymentId: string) {
     providerReference: payment.providerReference,
     amount: payment.amount.toString(),
     currency: payment.currency,
+    validationId: verificationContext?.validationId,
+    callbackContext: verificationContext?.callbackContext,
   });
 
-  if (!verification.verified) {
-    throw new PaymentServiceError(
-      "PAYMENT_VERIFICATION_FAILED",
-      "Payment could not be verified.",
-    );
-  }
-
-  // 7. Mark the payment as paid using a conditional database update.
-  const result = await markPaymentAsPaid({
-    paymentId: payment.id,
+  // 7. Enforce strict server-side reference, currency, and decimal amount match.
+  assertVerificationMatchesPayment(verification, {
     providerReference: payment.providerReference,
-    providerTransactionId: verification.providerTransactionId,
-    responseCode: verification.responseCode,
+    amount: payment.amount,
+    currency: payment.currency,
   });
+
+  // 8. Mark the payment as paid using a conditional database update.
+  const result = await markPaymentAsPaid(
+    {
+      paymentId: payment.id,
+      providerReference: payment.providerReference,
+      providerTransactionId: verification.providerTransactionId,
+      responseCode: verification.responseCode,
+      validationId: verification.validationId,
+      bankTranId: verification.bankTranId,
+    },
+    repositoryClient,
+  );
 
   return {
     paymentId: payment.id,
@@ -288,9 +578,17 @@ export async function verifyPaymentService(paymentId: string) {
   };
 }
 
-export async function verifyPaymentForFinalizationService(paymentId: string) {
+export async function verifyPaymentForFinalizationService(
+  paymentId: string,
+  repositoryClient?: PrismaClient,
+  providerOverride?: PaymentProvider,
+  verificationContext?: PaymentVerificationContext,
+) {
   // 1. Find the payment record.
-  const payment = await findPaymentForVerification(paymentId);
+  const payment = await findPaymentForVerification(
+    paymentId,
+    repositoryClient,
+  );
 
   if (!payment) {
     throw new PaymentServiceError(
@@ -314,6 +612,8 @@ export async function verifyPaymentForFinalizationService(paymentId: string) {
       providerReference: payment.providerReference,
       providerTransactionId: payment.providerTransactionId ?? undefined,
       responseCode: payment.providerResponseCode ?? undefined,
+      validationId: payment.validationId ?? undefined,
+      bankTranId: payment.bankTranId ?? undefined,
       alreadyPaid: true,
     };
   }
@@ -333,7 +633,7 @@ export async function verifyPaymentForFinalizationService(paymentId: string) {
   }
 
   // 5. Select and validate the configured provider.
-  const provider = getPaymentProvider();
+  const provider = providerOverride ?? getPaymentProvider();
 
   if (payment.gateway !== provider.name) {
     throw new PaymentServiceError(
@@ -348,18 +648,20 @@ export async function verifyPaymentForFinalizationService(paymentId: string) {
     providerReference: payment.providerReference,
     amount: payment.amount.toString(),
     currency: payment.currency,
+    validationId: verificationContext?.validationId,
+    callbackContext: verificationContext?.callbackContext,
   });
 
-  if (!verification.verified) {
-    throw new PaymentServiceError(
-      "PAYMENT_VERIFICATION_FAILED",
-      "Payment could not be verified.",
-    );
-  }
+  // 7. Enforce strict server-side reference, currency, and decimal amount match.
+  assertVerificationMatchesPayment(verification, {
+    providerReference: payment.providerReference,
+    amount: payment.amount,
+    currency: payment.currency,
+  });
 
-  // 7. Return verified details.
-  // Admission finalization will mark the payment as PAID
-  // inside its database transaction.
+  // 8. Return verified details.
+  // Admission finalization will mark the payment as PAID (or REFUND_PENDING
+  // if another attempt already finalized the admission) inside its transaction.
   return {
     paymentId: payment.id,
     providerReference: payment.providerReference,

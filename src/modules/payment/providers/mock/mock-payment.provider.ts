@@ -1,10 +1,8 @@
 import "server-only";
 
-import { randomUUID } from "node:crypto";
-
 import type {
   CreateProviderPaymentInput,
-  CreateProviderPaymentResult,
+  CreateProviderPaymentOutcome,
   PaymentProvider,
   VerifyProviderPaymentInput,
   VerifyProviderPaymentResult,
@@ -12,14 +10,20 @@ import type {
 
 export class MockPaymentProvider implements PaymentProvider {
   readonly name = "MOCK" as const;
+  readonly checkoutCreationCapabilities = {
+    createIsIdempotent: true,
+    reconciliation: "none",
+    safeToCreateAfterDefiniteNotFound: false,
+  } as const;
 
   async createPayment(
     input: CreateProviderPaymentInput,
-  ): Promise<CreateProviderPaymentResult> {
-    // Generate a unique reference for this mock payment attempt.
-    const providerReference = `MOCK-${input.paymentId}-${randomUUID()}`;
+  ): Promise<CreateProviderPaymentOutcome> {
+    const providerReference =
+      `MOCK-${input.paymentId}-${input.idempotencyKey}`;
 
     return {
+      kind: "created",
       providerReference,
     };
   }
@@ -45,6 +49,10 @@ export class MockPaymentProvider implements PaymentProvider {
 
     return {
       verified: true,
+      providerReference: input.providerReference,
+      amount: input.amount,
+      currency: input.currency,
+      status: "VALID",
       providerTransactionId: input.providerReference,
       responseCode: "MOCK_SUCCESS",
     };

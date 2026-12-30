@@ -1,7 +1,12 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import { prisma } from "@/src/lib/prisma";
-import type { Prisma } from "@/generated/prisma/browser";
+import type {
+  Prisma,
+  PrismaClient,
+} from "@/generated/prisma/client";
 
 import { lockAdmissionApplication } from "@/src/modules/admission/repositories/admission-payment-lock.repository";
 
@@ -10,6 +15,20 @@ import type { PaymentProviderName } from "../providers/payment-provider.types";
 const ACTIVE_PAYMENT_UNIQUE_INDEX =
   "AdmissionPayment_one_active_per_application_key";
 const TRANSACTION_RETRY_LIMIT = 3;
+const CHECKOUT_CLAIM_LEASE_MS = 2 * 60 * 1000;
+
+export type SerializableTransactionRunner = <T>(
+  operation: (tx: Prisma.TransactionClient) => Promise<T>,
+) => Promise<T>;
+
+function defaultSerializableTransactionRunner(
+  repositoryClient: PrismaClient,
+): SerializableTransactionRunner {
+  return (operation) =>
+    repositoryClient.$transaction(operation, {
+      isolationLevel: "Serializable",
+    });
+}
 
 export type PaymentRepositoryErrorCode =
   | "PAYMENT_ALREADY_COMPLETED"
@@ -38,53 +57,153 @@ const paymentSelect = {
   currency: true,
   providerReference: true,
   providerSessionId: true,
+  providerTransactionId: true,
   checkoutUrl: true,
   initiatedAt: true,
   checkoutExpiresAt: true,
+  checkoutCreationState: true,
+  checkoutIdempotencyKey: true,
+  checkoutClaimToken: true,
+  checkoutClaimedAt: true,
+  checkoutClaimExpiresAt: true,
+  checkoutLastError: true,
 } satisfies Prisma.AdmissionPaymentSelect;
 
 // -----------------------------------------------------------------------------
 // CREATE PAYMENT RECORD
 // -----------------------------------------------------------------------------
 
-export async function createPaymentRecord(input: {
-  applicationId: string;
-  gateway: PaymentProviderName;
-  amount: Prisma.AdmissionPaymentUncheckedCreateInput["amount"];
-  currency: string;
-}) {
-  return createOrReusePaymentRecord(input);
+export async function createPaymentRecord(
+  input: {
+    applicationId: string;
+    gateway: PaymentProviderName;
+    amount: Prisma.AdmissionPaymentUncheckedCreateInput["amount"];
+    currency: string;
+  },
+  repositoryClient: PrismaClient = prisma,
+) {
+  return createOrReusePaymentRecord(input, repositoryClient);
 }
 
 // -----------------------------------------------------------------------------
 // FIND PAYMENT
 // -----------------------------------------------------------------------------
 
-export async function findPaymentById(paymentId: string) {
-  return prisma.admissionPayment.findUnique({
+export async function findPaymentById(
+  paymentId: string,
+  repositoryClient: PrismaClient = prisma,
+) {
+  return repositoryClient.admissionPayment.findUnique({
     where: { id: paymentId },
     select: paymentSelect,
   });
 }
 
 // -----------------------------------------------------------------------------
-// SAVE PROVIDER CHECKOUT DETAILS
+// PROVIDER CHECKOUT CREATION CLAIM
 // -----------------------------------------------------------------------------
 
-export async function savePaymentCheckoutDetails(input: {
-  paymentId: string;
-  providerReference: string;
-  providerSessionId?: string;
-  checkoutUrl?: string;
-  checkoutExpiresAt?: Date;
-}) {
-  const result = await prisma.admissionPayment.updateMany({
+export type CheckoutCreationClaim =
+  | {
+      kind: "claimed";
+      payment: SelectedAdmissionPayment;
+      claimToken: string;
+      previousState: SelectedAdmissionPayment["checkoutCreationState"];
+    }
+  | {
+      kind: "unavailable";
+      payment: SelectedAdmissionPayment;
+    };
+
+export async function acquireCheckoutCreationClaim(
+  paymentId: string,
+  repositoryClient: PrismaClient = prisma,
+): Promise<CheckoutCreationClaim> {
+  const now = new Date();
+  const claimToken = randomUUID();
+  return repositoryClient.$transaction(async (tx) => {
+    const lockedPayments = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "AdmissionPayment"
+      WHERE "id" = ${paymentId}::uuid
+      FOR UPDATE
+    `;
+
+    if (lockedPayments.length === 0) {
+      throw new Error("Payment record was not found.");
+    }
+
+    const payment = await tx.admissionPayment.findUnique({
+      where: { id: paymentId },
+      select: paymentSelect,
+    });
+
+    if (!payment) {
+      throw new Error("Payment record was not found.");
+    }
+
+    const canClaim =
+      (payment.status === "PENDING" ||
+        payment.status === "INITIATED") &&
+      payment.providerReference === null &&
+      (payment.checkoutCreationState === "IDLE" ||
+        payment.checkoutCreationState === "FAILED" ||
+        payment.checkoutCreationState === "UNKNOWN" ||
+        (payment.checkoutCreationState === "CLAIMED" &&
+          payment.checkoutClaimExpiresAt !== null &&
+          payment.checkoutClaimExpiresAt.getTime() <= now.getTime()));
+
+    if (!canClaim) {
+      return {
+        kind: "unavailable",
+        payment,
+      };
+    }
+
+    const previousState = payment.checkoutCreationState;
+    const claimedPayment = await tx.admissionPayment.update({
+      where: { id: paymentId },
+      data: {
+        checkoutCreationState: "CLAIMED",
+        checkoutClaimToken: claimToken,
+        checkoutClaimedAt: now,
+        checkoutClaimExpiresAt: new Date(
+          now.getTime() + CHECKOUT_CLAIM_LEASE_MS,
+        ),
+        checkoutLastError: null,
+      },
+      select: paymentSelect,
+    });
+
+    return {
+      kind: "claimed",
+      payment: claimedPayment,
+      claimToken,
+      previousState,
+    };
+  });
+}
+
+export async function completeCheckoutCreation(
+  input: {
+    paymentId: string;
+    claimToken: string;
+    providerReference: string;
+    providerSessionId?: string;
+    checkoutUrl?: string;
+    checkoutExpiresAt?: Date;
+  },
+  repositoryClient: PrismaClient = prisma,
+) {
+  const result = await repositoryClient.admissionPayment.updateMany({
     where: {
       id: input.paymentId,
       status: {
         in: ["PENDING", "INITIATED"],
       },
       providerReference: null,
+      checkoutCreationState: "CLAIMED",
+      checkoutClaimToken: input.claimToken,
     },
     data: {
       status: "INITIATED",
@@ -93,24 +212,54 @@ export async function savePaymentCheckoutDetails(input: {
       checkoutUrl: input.checkoutUrl,
       checkoutExpiresAt: input.checkoutExpiresAt ?? null,
       initiatedAt: new Date(),
+      checkoutCreationState: "CREATED",
+      checkoutClaimToken: null,
+      checkoutClaimedAt: null,
+      checkoutClaimExpiresAt: null,
+      checkoutLastError: null,
     },
   });
 
-  const payment = await findPaymentById(input.paymentId);
+  const payment = await findPaymentById(input.paymentId, repositoryClient);
 
   if (!payment) {
     throw new Error("Payment record was not found.");
   }
 
-  if (!payment.providerReference) {
-    throw new Error(
-      result.count === 0
-        ? "Unable to save payment checkout details."
-        : "Payment checkout details were not saved.",
-    );
+  if (result.count === 1) {
+    return payment;
   }
 
-  return payment;
+  if (payment.providerReference) {
+    return payment;
+  }
+
+  throw new Error("Unable to complete payment checkout creation.");
+}
+
+export async function recordCheckoutCreationFailure(
+  input: {
+    paymentId: string;
+    claimToken: string;
+    outcome: "FAILED" | "UNKNOWN";
+    errorMessage: string;
+  },
+  repositoryClient: PrismaClient = prisma,
+) {
+  await repositoryClient.admissionPayment.updateMany({
+    where: {
+      id: input.paymentId,
+      checkoutCreationState: "CLAIMED",
+      checkoutClaimToken: input.claimToken,
+    },
+    data: {
+      checkoutCreationState: input.outcome,
+      checkoutClaimToken: null,
+      checkoutClaimedAt: null,
+      checkoutClaimExpiresAt: null,
+      checkoutLastError: input.errorMessage.slice(0, 4000),
+    },
+  });
 }
 
 // -----------------------------------------------------------------------------
@@ -135,15 +284,38 @@ type ActivePaymentDecision =
   | { kind: "gateway-conflict" };
 
 function isPrismaErrorCode(error: unknown, code: string): boolean {
-  return (
+  if (
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
     error.code === code
-  );
+  ) {
+    return true;
+  }
+
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "cause" in error
+  ) {
+    const cause = error.cause;
+
+    if (
+      typeof cause === "object" &&
+      cause !== null &&
+      "originalCode" in cause &&
+      cause.originalCode === "40001"
+    ) {
+      return code === "P2034";
+    }
+
+    return isPrismaErrorCode(cause, code);
+  }
+
+  return false;
 }
 
-function isExpectedActivePaymentConflict(error: unknown): boolean {
+export function isExpectedActivePaymentConflict(error: unknown): boolean {
   if (
     typeof error !== "object" ||
     error === null ||
@@ -199,6 +371,9 @@ async function expireOverduePaymentAttempts(
       status: {
         in: ["PENDING", "INITIATED"],
       },
+      checkoutCreationState: {
+        not: "CLAIMED",
+      },
       checkoutExpiresAt: {
         lte: now,
       },
@@ -251,21 +426,22 @@ async function findActivePaymentAttempt(
 
 async function findWinningPaymentAttempt(
   input: CreateOrReusePaymentInput,
+  repositoryClient: PrismaClient = prisma,
+  transactionRunner?: SerializableTransactionRunner,
 ) {
+  const runTransaction =
+    transactionRunner ??
+    defaultSerializableTransactionRunner(repositoryClient);
+
   for (let attempt = 1; attempt <= TRANSACTION_RETRY_LIMIT; attempt++) {
     try {
-      return await prisma.$transaction(
-        async (tx) => {
-          await lockAdmissionApplication(tx, input.applicationId);
-          const now = new Date();
+      return await runTransaction(async (tx) => {
+        await lockAdmissionApplication(tx, input.applicationId);
+        const now = new Date();
 
-          await expireOverduePaymentAttempts(tx, input.applicationId, now);
-          return findActivePaymentAttempt(tx, input);
-        },
-        {
-          isolationLevel: "Serializable",
-        },
-      );
+        await expireOverduePaymentAttempts(tx, input.applicationId, now);
+        return findActivePaymentAttempt(tx, input);
+      });
     } catch (error) {
       if (isPrismaErrorCode(error, "P2034")) {
         if (attempt < TRANSACTION_RETRY_LIMIT) {
@@ -284,37 +460,38 @@ async function findWinningPaymentAttempt(
 
 export async function createOrReusePaymentRecord(
   input: CreateOrReusePaymentInput,
+  repositoryClient: PrismaClient = prisma,
+  transactionRunner?: SerializableTransactionRunner,
 ) {
+  const runTransaction =
+    transactionRunner ??
+    defaultSerializableTransactionRunner(repositoryClient);
+
   for (let attempt = 1; attempt <= TRANSACTION_RETRY_LIMIT; attempt++) {
     try {
-      const decision = await prisma.$transaction(
-        async (tx) => {
-          await lockAdmissionApplication(tx, input.applicationId);
-          const now = new Date();
-          await expireOverduePaymentAttempts(tx, input.applicationId, now);
+      const decision = await runTransaction(async (tx) => {
+        await lockAdmissionApplication(tx, input.applicationId);
+        const now = new Date();
+        await expireOverduePaymentAttempts(tx, input.applicationId, now);
 
-          const activePayment = await findActivePaymentAttempt(tx, input);
-          if (activePayment.kind !== "none") {
-            return activePayment;
-          }
+        const activePayment = await findActivePaymentAttempt(tx, input);
+        if (activePayment.kind !== "none") {
+          return activePayment;
+        }
 
-          const payment = await tx.admissionPayment.create({
-            data: {
-              applicationId: input.applicationId,
-              gateway: input.gateway,
-              amount: input.amount,
-              currency: input.currency,
-              status: "PENDING",
-            },
-            select: paymentSelect,
-          });
+        const payment = await tx.admissionPayment.create({
+          data: {
+            applicationId: input.applicationId,
+            gateway: input.gateway,
+            amount: input.amount,
+            currency: input.currency,
+            status: "PENDING",
+          },
+          select: paymentSelect,
+        });
 
-          return { kind: "active" as const, payment };
-        },
-        {
-          isolationLevel: "Serializable",
-        },
-      );
+        return { kind: "active" as const, payment };
+      });
 
       if (decision.kind === "paid") {
         throwPaymentAlreadyCompleted();
@@ -339,7 +516,11 @@ export async function createOrReusePaymentRecord(
       }
 
       if (isExpectedActivePaymentConflict(error)) {
-        const winner = await findWinningPaymentAttempt(input);
+        const winner = await findWinningPaymentAttempt(
+          input,
+          repositoryClient,
+          transactionRunner,
+        );
 
         if (winner.kind === "active") {
           return winner.payment;
@@ -365,8 +546,11 @@ export async function createOrReusePaymentRecord(
 // FIND PAYMENT FOR VERIFICATION
 // -----------------------------------------------------------------------------
 
-export async function findPaymentForVerification(paymentId: string) {
-  return prisma.admissionPayment.findUnique({
+export async function findPaymentForVerification(
+  paymentId: string,
+  repositoryClient: PrismaClient = prisma,
+) {
+  return repositoryClient.admissionPayment.findUnique({
     where: { id: paymentId },
     select: {
       id: true,
@@ -378,6 +562,8 @@ export async function findPaymentForVerification(paymentId: string) {
       providerReference: true,
       providerTransactionId: true,
       providerResponseCode: true,
+      validationId: true,
+      bankTranId: true,
       paidAt: true,
     },
   });
@@ -387,13 +573,18 @@ export async function findPaymentForVerification(paymentId: string) {
 // MARK PAYMENT AS PAID
 // -----------------------------------------------------------------------------
 
-export async function markPaymentAsPaid(input: {
-  paymentId: string;
-  providerReference: string;
-  providerTransactionId?: string;
-  responseCode?: string;
-}) {
-  const paymentToUpdate = await prisma.admissionPayment.findUnique({
+export async function markPaymentAsPaid(
+  input: {
+    paymentId: string;
+    providerReference: string;
+    providerTransactionId?: string;
+    responseCode?: string;
+    validationId?: string;
+    bankTranId?: string;
+  },
+  repositoryClient: PrismaClient = prisma,
+) {
+  const paymentToUpdate = await repositoryClient.admissionPayment.findUnique({
     where: {
       id: input.paymentId,
     },
@@ -408,7 +599,7 @@ export async function markPaymentAsPaid(input: {
 
   for (let attempt = 1; attempt <= TRANSACTION_RETRY_LIMIT; attempt++) {
     try {
-      return await prisma.$transaction(
+      return await repositoryClient.$transaction(
         async (tx) => {
           await lockAdmissionApplication(tx, paymentToUpdate.applicationId);
 
@@ -426,6 +617,8 @@ export async function markPaymentAsPaid(input: {
               providerTransactionId: input.providerTransactionId,
               providerResponseCode: input.responseCode,
               gatewayResponseCode: input.responseCode,
+              validationId: input.validationId,
+              bankTranId: input.bankTranId,
               paidAt: new Date(),
             },
           });
@@ -444,6 +637,8 @@ export async function markPaymentAsPaid(input: {
               providerReference: true,
               providerTransactionId: true,
               providerResponseCode: true,
+              validationId: true,
+              bankTranId: true,
               paidAt: true,
             },
           });

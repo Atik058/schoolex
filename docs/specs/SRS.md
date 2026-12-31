@@ -117,8 +117,8 @@ The detailed permissions for each operation remain governed by feature-level aut
 - Administrators can review and approve or reject admission applications.
 - Approved applications must complete the configured mandatory admission fee.
 - The applicant identity, application status, payment status, uploaded files, and official records remain separable lifecycle states.
-- The mock payment provider is used for development until Stripe is implemented.
-- Stripe is a planned future payment provider and is not an active provider for the current implementation.
+- The mock payment provider is used for local development and automated tests; it is disabled in production.
+- SSLCOMMERZ (Sandbox Easy Checkout embedded popup with safe redirect fallback) is the target payment gateway. Stripe is out of scope.
 - Production payment verification must not rely on a browser redirect alone.
 - A verified payment must not create duplicate official records or require repeated payment through repeated callbacks/retries.
 

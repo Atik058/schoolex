@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:integration": "tsx --conditions=react-server tests/integration/run-tests.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.9",
@@ -41,6 +42,9 @@
     "typescript": "^5"
   },
   "overrides": {
-    "effect": "3.22.1"
+    "effect": "3.22.1",
+    "prisma": {
+      "mysql2": "^3.25.0"
+    }
   }
 }

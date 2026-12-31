@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -561,6 +562,7 @@ enum AdmissionPaymentStatus {
   PAID
   FAILED
   CANCELLED
+  EXPIRED
   REFUND_PENDING
   REFUNDED
 }
@@ -568,6 +570,14 @@ enum AdmissionPaymentStatus {
 enum PaymentGateway {
   MOCK
   SSLCOMMERZ
+}
+
+enum CheckoutCreationState {
+  IDLE
+  CLAIMED
+  CREATED
+  FAILED
+  UNKNOWN
 }
 
 model AdmissionApplication {
@@ -674,10 +684,19 @@ model AdmissionPayment {
   providerResponseCode  String? @db.VarChar(100)
   checkoutUrl           String? @db.Text
 
+  // Provider checkout creation protection
+  checkoutCreationState  CheckoutCreationState @default(IDLE)
+  checkoutIdempotencyKey String                @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  checkoutClaimToken     String?               @db.Uuid
+  checkoutClaimedAt      DateTime?
+  checkoutClaimExpiresAt DateTime?
+  checkoutLastError      String?               @db.Text
+
   // Payment lifecycle
-  initiatedAt DateTime?
-  paidAt      DateTime?
-  failedAt    DateTime?
+  initiatedAt       DateTime?
+  paidAt            DateTime?
+  failedAt          DateTime?
+  checkoutExpiresAt DateTime?
 
   // Refund lifecycle
   refundReference String?   @db.VarChar(100)
@@ -691,6 +710,8 @@ model AdmissionPayment {
 
   application AdmissionApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
 
+  @@unique([applicationId], where: raw("\"status\" IN ('PENDING', 'INITIATED')"), map: "AdmissionPayment_one_active_per_application_key")
   @@index([applicationId, status])
   @@index([status, createdAt])
+  @@index([checkoutCreationState, checkoutClaimExpiresAt])
 }

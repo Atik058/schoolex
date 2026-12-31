@@ -389,7 +389,9 @@ The signed manifest implementation uses HMAC SHA-256 and timing-safe signature c
 - `PAYMENT_COMPLETED`
 - `REJECTED`
 
-`AdmissionPaymentStatus` covers pending, initiated, paid, failed, cancelled, refund-pending, and refunded states.
+`AdmissionPaymentStatus` covers pending, initiated, paid, failed, cancelled, expired,
+refund-pending, and refunded states. An expired checkout attempt may still be verified
+with the provider and marked paid only after successful verification.
 
 ### 12.2 Admission Workflow
 
@@ -408,6 +410,13 @@ The detailed admission module guide is [schoolex-admission-student-module-develo
 ### 12.3 Payment Provider Pattern
 
 The [payment module](../../src/modules/payment) uses a provider interface/factory. The verified implementation includes a mock provider and disables it in production. Only `MOCK` is active in the factory. `SSLCOMMERZ` is present in type/schema fields and appears in comments or enum migrations, but no live provider implementation is currently verified.
+
+Provider checkout creation is protected by a persisted idempotency key and database-backed
+claim/lease on `AdmissionPayment`. Provider calls remain outside database transactions.
+Provider implementations must explicitly declare whether creation is idempotent, whether
+reconciliation is supported, and whether a definite provider-side not-found result authorizes
+a safe retry. The current MOCK implementation is deterministic for repeated creation calls,
+but does not claim provider reconciliation support.
 
 ## 13. Shared Frontend Components
 

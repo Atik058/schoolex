@@ -71,6 +71,34 @@ export async function initiateAdmissionPaymentAction(): Promise<AdmissionPayment
             success: false,
             message: "Your admission payment has already been completed.",
           };
+
+        case "PAYMENT_ACTIVE_ATTEMPT_CONFLICT":
+          return {
+            success: false,
+            message:
+              "An active payment attempt already exists with another provider. Continue that checkout or wait for it to expire.",
+          };
+
+        case "PAYMENT_CHECKOUT_CLAIMED":
+          return {
+            success: false,
+            message:
+              "Payment checkout creation is already in progress. Please try again shortly.",
+          };
+
+        case "PAYMENT_CHECKOUT_FAILED":
+          return {
+            success: false,
+            message:
+              "The payment provider rejected checkout creation. Please try again.",
+          };
+
+        case "PAYMENT_CHECKOUT_UNKNOWN":
+          return {
+            success: false,
+            message:
+              "Payment checkout status is being confirmed. Please try again shortly.",
+          };
       }
     }
 

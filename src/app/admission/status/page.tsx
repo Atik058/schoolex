@@ -15,16 +15,22 @@ import RejectionDetails from "@/src/modules/admission/components/applicant/rejec
 import SubmittedDocuments from "@/src/modules/admission/components/applicant/submitted-documents";
 import ApplicantEnrollmentInformation from "@/src/modules/admission/components/applicant/applicant-enrollment-information";
 import { PageLoadingFallback } from "@/src/components/layouts/page-loading-fallback";
+import { getPaymentStatusBanner } from "@/src/modules/payment/services/sslcommerz-checkout.utils";
 
+type Props = {
+  searchParams: Promise<{
+    payment?: string | string[];
+  }>;
+};
 
-
-async function AdmissionStatusContent() {
+async function AdmissionStatusContent({ searchParams }: Props) {
   const { userId } = await auth();
 
   if (!userId) {
     redirect("/sign-in");
   }
 
+  const resolvedSearchParams = await searchParams;
   const application = await getApplicantAdmissionStatusService(userId);
 
   if (!application) {
@@ -65,6 +71,11 @@ async function AdmissionStatusContent() {
     );
   }
 
+  const paymentBanner = getPaymentStatusBanner(
+    resolvedSearchParams.payment,
+    application.status,
+  );
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
@@ -76,6 +87,26 @@ async function AdmissionStatusContent() {
           Track the progress of your admission application.
         </p>
       </div>
+
+      {paymentBanner && (
+        <div
+          role="status"
+          className={
+            paymentBanner.tone === "success"
+              ? "rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4"
+              : paymentBanner.tone === "warning"
+                ? "rounded-xl border border-amber-500/30 bg-amber-500/10 p-4"
+                : "rounded-xl border border-border bg-muted p-4"
+          }
+        >
+          <p className="text-sm font-semibold text-foreground">
+            {paymentBanner.title}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {paymentBanner.description}
+          </p>
+        </div>
+      )}
 
       <ApplicationStatusCard
         status={application.status}
@@ -116,10 +147,10 @@ async function AdmissionStatusContent() {
   );
 }
 
-export default function AdmissionStatusPage() {
+export default function AdmissionStatusPage(props: Props) {
   return (
     <Suspense fallback={<PageLoadingFallback />}>
-      <AdmissionStatusContent />
+      <AdmissionStatusContent {...props} />
     </Suspense>
   );
 }

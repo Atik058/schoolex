@@ -9,7 +9,10 @@ import {
 
 import { findApplicantApplicationForPayment } from "../repositories/admission.repository";
 
-import { createAndInitiatePaymentService } from "@/src/modules/payment/services/payment.service";
+import {
+  createAndInitiatePaymentService,
+  PaymentServiceError,
+} from "@/src/modules/payment/services/payment.service";
 
 import type { CreateAdmissionDocumentData } from "../repositories/admission.repository";
 
@@ -28,6 +31,10 @@ export type AdmissionServiceErrorCode =
   | "APPLICATION_NOT_FOUND"
   | "APPLICATION_NOT_APPROVED"
   | "PAYMENT_ALREADY_COMPLETED"
+  | "PAYMENT_ACTIVE_ATTEMPT_CONFLICT"
+  | "PAYMENT_CHECKOUT_CLAIMED"
+  | "PAYMENT_CHECKOUT_FAILED"
+  | "PAYMENT_CHECKOUT_UNKNOWN"
   | "PAYMENT_NOT_FOUND"
   | "PAYMENT_NOT_PAYABLE"
   | "MOCK_PAYMENT_DISABLED";
@@ -169,10 +176,7 @@ export async function initiateApplicantAdmissionPaymentService(
   }
 
   // 2. Check whether payment has already been completed.
-  if (
-    application.status === "PAYMENT_COMPLETED" ||
-    application.payments.length > 0
-  ) {
+  if (application.status === "PAYMENT_COMPLETED") {
     throw new AdmissionServiceError(
       "PAYMENT_ALREADY_COMPLETED",
       "Admission payment has already been completed.",
@@ -187,6 +191,13 @@ export async function initiateApplicantAdmissionPaymentService(
     );
   }
 
+  if (application.payments.length > 0) {
+    throw new AdmissionServiceError(
+      "PAYMENT_ALREADY_COMPLETED",
+      "Admission payment has already been completed.",
+    );
+  }
+
   // 4. Prepare provider return URLs.
   const appUrl =
     process.env.NEXT_PUBLIC_APP_URL ??
@@ -197,37 +208,60 @@ export async function initiateApplicantAdmissionPaymentService(
   }
 
   const successUrl = new URL(
-    "/admission/status?payment=success",
+    "/api/payment/sslcommerz/success",
     appUrl,
   ).toString();
 
   const cancelUrl = new URL(
-    "/admission/status?payment=cancelled",
+    "/api/payment/sslcommerz/cancel",
     appUrl,
   ).toString();
 
   const failureUrl = new URL(
-    "/admission/status?payment=failed",
+    "/api/payment/sslcommerz/fail",
+    appUrl,
+  ).toString();
+
+  const ipnUrl = new URL(
+    "/api/payment/sslcommerz/ipn",
     appUrl,
   ).toString();
 
   // 5. Initiate payment through the shared payment module.
-  const payment = await createAndInitiatePaymentService({
-    applicationId: application.id,
-    amount: application.admissionFee.toString(),
-    currency: application.currency,
+  let payment: Awaited<ReturnType<typeof createAndInitiatePaymentService>>;
 
-    customerName: [application.guardianFirstName, application.guardianLastName]
-      .filter(Boolean)
-      .join(" "),
+  try {
+    payment = await createAndInitiatePaymentService({
+      applicationId: application.id,
+      amount: application.admissionFee.toString(),
+      currency: application.currency,
 
-    customerEmail: application.applicantEmail,
-    customerPhone: application.guardianPhone,
+      customerName: [application.guardianFirstName, application.guardianLastName]
+        .filter(Boolean)
+        .join(" "),
 
-    successUrl,
-    cancelUrl,
-    failureUrl,
-  });
+      customerEmail: application.applicantEmail,
+      customerPhone: application.guardianPhone,
+
+      successUrl,
+      cancelUrl,
+      failureUrl,
+      ipnUrl,
+    });
+  } catch (error) {
+    if (
+      error instanceof PaymentServiceError &&
+      (error.code === "PAYMENT_ALREADY_COMPLETED" ||
+        error.code === "PAYMENT_ACTIVE_ATTEMPT_CONFLICT" ||
+        error.code === "PAYMENT_CHECKOUT_CLAIMED" ||
+        error.code === "PAYMENT_CHECKOUT_FAILED" ||
+        error.code === "PAYMENT_CHECKOUT_UNKNOWN")
+    ) {
+      throw new AdmissionServiceError(error.code, error.message);
+    }
+
+    throw error;
+  }
 
   return {
     id: payment.paymentId,
@@ -239,7 +273,7 @@ export async function initiateApplicantAdmissionPaymentService(
 }
 
 // -----------------------------------------------------------------------------
-// APPLICANT: GET MOCK PAYMENT DETAILS
+// APPLICANT: GET ADMISSION PAYMENT DETAILS
 // -----------------------------------------------------------------------------
 
 export async function getApplicantAdmissionPaymentService(
@@ -255,9 +289,13 @@ export async function getApplicantAdmissionPaymentService(
     return null;
   }
 
-  // Only the mock provider is supported at this stage.
+  // Only supported gateways can be opened in checkout.
+  if (payment.gateway !== "MOCK" && payment.gateway !== "SSLCOMMERZ") {
+    return null;
+  }
 
-  if (payment.gateway !== "MOCK") {
+  // Never allow MOCK checkout pages in production.
+  if (payment.gateway === "MOCK" && process.env.NODE_ENV === "production") {
     return null;
   }
 
@@ -272,7 +310,11 @@ export async function getApplicantAdmissionPaymentService(
 
   // Only unfinished payments can be opened in checkout.
 
-  if (payment.status !== "PENDING" && payment.status !== "INITIATED") {
+  if (
+    payment.status !== "PENDING" &&
+    payment.status !== "INITIATED" &&
+    payment.status !== "EXPIRED"
+  ) {
     return null;
   }
 

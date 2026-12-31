@@ -2,7 +2,10 @@
 import "server-only";
 
 import { prisma } from "@/src/lib/prisma";
-import { Prisma } from "@/generated/prisma/browser";
+import {
+  Prisma,
+  type PrismaClient,
+} from "@/generated/prisma/client";
 
 import { randomUUID } from "node:crypto";
 // -----------------------------------------------------------------------------
@@ -186,8 +189,9 @@ export async function findApplicantAdmissionApplication(
 export async function findApplicantAdmissionPayment(
   paymentId: string,
   applicantClerkId: string,
+  repositoryClient: PrismaClient = prisma,
 ) {
-  return prisma.admissionPayment.findFirst({
+  return repositoryClient.admissionPayment.findFirst({
     where: {
       id: paymentId,
       application: {
@@ -200,6 +204,13 @@ export async function findApplicantAdmissionPayment(
       status: true,
       amount: true,
       currency: true,
+      providerReference: true,
+      providerSessionId: true,
+      checkoutUrl: true,
+      checkoutCreationState: true,
+      checkoutExpiresAt: true,
+      checkoutLastError: true,
+      paidAt: true,
       createdAt: true,
       application: {
         select: {

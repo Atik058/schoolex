@@ -1,6 +1,8 @@
 
 import "server-only";
 
+import type { PrismaClient } from "@/generated/prisma/client";
+
 import { findApplicantAdmissionPayment } from "../repositories/admission.repository";
 import {
   finalizeAdmissionAfterPayment,
@@ -8,7 +10,9 @@ import {
 
 import {
   verifyPaymentForFinalizationService,
+  type PaymentVerificationContext,
 } from "@/src/modules/payment/services/payment.service";
+import type { PaymentProvider } from "@/src/modules/payment/providers/payment-provider.types";
 
 // -----------------------------------------------------------------------------
 // ERRORS
@@ -34,14 +38,20 @@ export class AdmissionFinalizationServiceError extends Error {
 // FINALIZE APPLICANT ADMISSION
 // -----------------------------------------------------------------------------
 
-export async function finalizeApplicantAdmissionService(input: {
-  paymentId: string;
-  applicantClerkId: string;
-}) {
+export async function finalizeApplicantAdmissionService(
+  input: {
+    paymentId: string;
+    applicantClerkId: string;
+  },
+  repositoryClient?: PrismaClient,
+  providerOverride?: PaymentProvider,
+  verificationContext?: PaymentVerificationContext,
+) {
   // 1. Verify payment ownership.
   const applicantPayment = await findApplicantAdmissionPayment(
     input.paymentId,
     input.applicantClerkId,
+    repositoryClient,
   );
 
   if (!applicantPayment) {
@@ -74,15 +84,24 @@ export async function finalizeApplicantAdmissionService(input: {
   // 3. Verify payment with the configured provider.
   // This does not update the payment record.
   const verification =
-    await verifyPaymentForFinalizationService(input.paymentId);
+    await verifyPaymentForFinalizationService(
+      input.paymentId,
+      repositoryClient,
+      providerOverride,
+      verificationContext,
+    );
 
   // 4. Atomically update payment and finalize admission.
-  return finalizeAdmissionAfterPayment({
-    paymentId: verification.paymentId,
-    applicationId: application.id,
-    providerReference: verification.providerReference,
-    providerTransactionId:
-      verification.providerTransactionId,
-    responseCode: verification.responseCode,
-  });
+  return finalizeAdmissionAfterPayment(
+    {
+      paymentId: verification.paymentId,
+      applicationId: application.id,
+      providerReference: verification.providerReference,
+      providerTransactionId: verification.providerTransactionId,
+      responseCode: verification.responseCode,
+      validationId: verification.validationId,
+      bankTranId: verification.bankTranId,
+    },
+    repositoryClient,
+  );
 }

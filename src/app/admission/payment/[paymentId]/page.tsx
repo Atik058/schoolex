@@ -8,7 +8,12 @@ import {
   getApplicantAdmissionPaymentService,
 } from "@/src/modules/admission/services/admission.service";
 import MockPaymentConfirmationButton from "@/src/modules/admission/components/applicant/mock-payment-confirmation-button";
+import SSLCommerzCheckoutButton from "@/src/modules/admission/components/applicant/sslcommerz-checkout-button";
 import { PageLoadingFallback } from "@/src/components/layouts/page-loading-fallback";
+import {
+  getSSLCommerzCheckoutViewState,
+  isSafeSSLCommerzCheckoutUrl,
+} from "@/src/modules/payment/services/sslcommerz-checkout.utils";
 
 
 type Props = {
@@ -49,9 +54,24 @@ async function AdmissionPaymentContent({
   // It may still need admission finalization.
   const { payment } = result;
 
-  if (payment.gateway !== "MOCK") {
+  if (payment.gateway !== "MOCK" && payment.gateway !== "SSLCOMMERZ") {
     notFound();
   }
+
+  const sslcommerzEnv =
+    process.env.SSLCOMMERZ_ENV === "live" ? "live" : "sandbox";
+  const sslcommerzViewState =
+    payment.gateway === "SSLCOMMERZ"
+      ? getSSLCommerzCheckoutViewState({
+          status: payment.status,
+          checkoutCreationState: payment.checkoutCreationState,
+          checkoutUrl: payment.checkoutUrl,
+          checkoutExpiresAt: payment.checkoutExpiresAt,
+        })
+      : null;
+  const safeCheckoutUrl = isSafeSSLCommerzCheckoutUrl(payment.checkoutUrl)
+    ? payment.checkoutUrl
+    : null;
 
   const studentName = [
     payment.application.studentFirstName,
@@ -143,44 +163,128 @@ async function AdmissionPaymentContent({
         </div>
       </section>
 
-      {/* Mock gateway information */}
+      {/* Gateway checkout section */}
 
-      <section className="rounded-xl border border-border bg-surface p-6">
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-lg">
-            🧪
+      {payment.gateway === "MOCK" ? (
+        <section className="rounded-xl border border-border bg-surface p-6">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-lg">
+              🧪
+            </div>
+
+            <div>
+              <h2 className="font-semibold text-foreground">
+                Mock Payment Gateway
+              </h2>
+
+              <p className="text-xs text-muted-foreground">
+                Development and testing mode
+              </p>
+            </div>
           </div>
 
-          <div>
-            <h2 className="font-semibold text-foreground">
-              Mock Payment Gateway
-            </h2>
-
-            <p className="text-xs text-muted-foreground">
-              Development and testing mode
-            </p>
-          </div>
-        </div>
-
-        <p className="mt-4 text-sm leading-6 text-muted-foreground">
-          This is a simulated payment environment. No actual money
-          will be charged. Confirm below to simulate successful
-          payment verification and complete your admission.
-        </p>
-
-        {result.alreadyPaid && (
-          <p className="mt-4 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
-            Your payment has already been confirmed. You can retry
-            admission completion if the previous attempt was interrupted.
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">
+            This is a simulated payment environment. No actual money
+            will be charged. Confirm below to simulate successful
+            payment verification and complete your admission.
           </p>
-        )}
 
-        <div className="mt-6">
-          <MockPaymentConfirmationButton
-            paymentId={payment.id}
-          />
-        </div>
-      </section>
+          {result.alreadyPaid && (
+            <p className="mt-4 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+              Your payment has already been confirmed. You can retry
+              admission completion if the previous attempt was interrupted.
+            </p>
+          )}
+
+          <div className="mt-6">
+            <MockPaymentConfirmationButton
+              paymentId={payment.id}
+            />
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-xl border border-border bg-surface p-6">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-lg">
+              💳
+            </div>
+
+            <div>
+              <h2 className="font-semibold text-foreground">
+                SSLCOMMERZ Checkout
+              </h2>
+
+              <p className="text-xs text-muted-foreground">
+                {sslcommerzEnv === "live"
+                  ? "Secure online payment gateway"
+                  : "Sandbox test environment"}
+              </p>
+            </div>
+          </div>
+
+          {payment.providerReference && (
+            <p className="mt-4 text-xs text-muted-foreground">
+              Transaction Reference:{" "}
+              <span className="font-mono text-foreground">
+                {payment.providerReference}
+              </span>
+            </p>
+          )}
+
+          {sslcommerzViewState === "awaiting_finalization" && (
+            <div className="mt-5 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+              Your payment has been confirmed by the gateway and is awaiting
+              final admission processing. Please check your application status
+              shortly or contact the school office if it does not update.
+            </div>
+          )}
+
+          {sslcommerzViewState === "expired" && (
+            <div className="mt-5 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+              This payment attempt has expired. Return to your application
+              status page to start a new payment attempt. If you already
+              completed a transfer on this attempt, do not pay again until
+              verification finishes.
+            </div>
+          )}
+
+          {sslcommerzViewState === "unknown" && (
+            <div className="mt-5 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+              We are confirming the status of this payment session with
+              SSLCOMMERZ. Please wait a few minutes and check your application
+              status before trying again.
+            </div>
+          )}
+
+          {sslcommerzViewState === "claimed" && (
+            <div className="mt-5 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+              Your payment session is currently being prepared. Please refresh
+              this page in a moment.
+            </div>
+          )}
+
+          {sslcommerzViewState === "failed" && (
+            <div className="mt-5 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+              The payment session could not be created.
+              {payment.checkoutLastError ? ` (${payment.checkoutLastError})` : ""}{" "}
+              Please return to your application status page and try again.
+            </div>
+          )}
+
+          {sslcommerzViewState === "unavailable" && (
+            <div className="mt-5 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-foreground">
+              This payment session is currently unavailable. Please return to
+              your application status page to check the latest status.
+            </div>
+          )}
+
+          {sslcommerzViewState === "ready" && safeCheckoutUrl && (
+            <div className="mt-6">
+              <SSLCommerzCheckoutButton checkoutUrl={safeCheckoutUrl} />
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Back navigation */}
 
